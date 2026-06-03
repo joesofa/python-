@@ -6,7 +6,7 @@
 若原计划执行做空(0) 但当前预测下一根为涨(1)，则改为执行做多(1)（不卖出；空仓则按多信号买入）。
 由 XGBoost159949策略.py 日线版另存改编：标签为「下一根60m K 涨跌」。
 标的：159949.SZ；回测请在 QMT 中选择「60分钟」周期与主图一致。
-实盘：做多时**总仓位（含手工仓）**按柜台总持股数计入初始资金预算上限；剩余可买 = 上限股数 ? 当前总持股。**live_strategy_shares** 仍在成交回报中增减，供核对。**空仓信号卖出**：可卖量与预算上限股数取小（不单卖「纯策略记录」而留手工仓）；卖出仍每日最多一次。
+实盘：持仓与可用资金以 OSS position.json 账本为准（含 _available_cash），不读柜台 POSITION；成交由 deal_callback 更新账本。
 回测：信号空仓时**全仓卖出**（与回测账户持仓一致）；空仓时全仓买、持仓不加仓。
 实盘时点：按「刚走完那根 K」的交易所时间推算下一交易窗口的预约时刻（如 15:00 收线→次日见 LIVE_OVERNIGHT_EXEC_MODE；10:30→当日 10:32；11:30→13:02；14:00→14:02），再叠加 LIVE_EXEC_DELAY_AFTER_DETECT_MIN。
 说明：沪深 60m 第一根为 9:30–10:30 收线，在此之前行情「最后一根」往往仍是昨日 15:00，索引不变则无法靠索引差检测收线。
@@ -14,8 +14,8 @@
 故增加 catch-up：索引未变但当前时间已过该根的预约执行时点时，直接按该根训练并预约；索引随后从昨日 15:00 推到今日 10:30 时若已处理过同一根则不再重复训练。
 若已过预约时点则当次定时器内仍会立刻下单。
 若 BROKER_FORBIDS_FILE_IO=False：策略记录股数写入策略同目录下 JSON，重启后从文件与柜台持仓恢复；同一 JSON 可写入 live_last_trained_completed_bar 避免 catch-up 重复预约。
-若 BROKER_FORBIDS_FILE_IO=True：写 JSON 仍跳过时**可读** `{策略名}_live_strategy_shares.json`。无存档时 init 将 **live_strategy_shares 与 min(柜台总持股, 预算上限股数)** 对齐，便于与总仓位口径一致。见 restore。
-实盘「本日已卖」标记 xgb_sell_done_ymd：有 JSON 时从文件恢复；禁止文件 IO 时启动会从当日柜台委托中查找本策略标的已成交/部成卖单并恢复，避免重启后再卖一遍。LIVE_SELL_TIME_WINDOW_ENABLED=False 时不限制卖出时段（全天可发卖单，仍受预约执行时点与交易所规则约束）；为 True 时见 LIVE_SELL_TIME_*。
+若 BROKER_FORBIDS_FILE_IO=True：状态走 OSS position.json（含 _available_cash、持仓股数、xgb 辅助字段）；禁止本地 JSON 写入。
+实盘「本日已卖」标记 xgb_sell_done_ymd：优先从 OSS 账本恢复；为空时启动会从当日柜台委托中查找本策略卖单并恢复。
 使用前请安装: pip install xgboost pandas numpy
 风险提示：市场有风险，投资需谨慎。策略仅供学习，不构成投资建议。
 '''
@@ -67,11 +67,8 @@ PROXY_ENABLED = False
 PROXY_URL = 'http://127.0.0.1:8899'
 OSS_OBJECT_PREFIX = 'XGBoost15994960mRepredict/'
 STRATEGY_NAME = 'XGBoost15994960mRepredict'
-# 实盘状态文件 `{STRATEGY_NAME}_live_strategy_shares.json` 所在子目录（相对脚本所在目录）；空字符串=与脚本同目录。
-# 读取时若子目录中无文件，会回退尝试脚本旁、以及 STRATEGY_PATH 下与 position.json 同目录等（QMT 实盘脚本目录常与编辑 JSON 的工作区不一致）。
-LIVE_STRATEGY_STATE_SUBDIR = 'XGBoost15994960mRepredict'
-# 可选：状态 JSON 的绝对路径（非空则优先读；允许写盘时也写此路径）。找不到文件时在日志中列出已尝试路径。
-LIVE_STRATEGY_STATE_ABS_FILE = ''
+# OSS position.json 保留键（非证券代码）
+OSS_POSITION_META_KEYS = ('_available_cash', 'xgb_sell_done_ymd', 'live_last_trained_completed_bar')
 
 # K 线周期（须与回测主图、数据下载周期一致）
 BAR_PERIOD = '60m'
@@ -119,11 +116,16 @@ gvar.position_file = None
 gvar.tradelog_file = None
 gvar.quick_trade = 0
 gvar.strategy_position = {}
+gvar.strategy_available_cash = float(ACCOUNT_MONEY)
+gvar.use_oss_for_state = False
+gvar._oss_position_deferred = False
+gvar._oss_position_last_blob = None
+gvar._oss_empty_reload_warned = False
 gvar.canceling_order_id_list = []
 gvar.model = None
 gvar.signal_for_today = None   # 上一根 K 收盘时算出的信号：1 多 / 0 空
 gvar.last_executed_bar = None  # 实盘：同一根 K 内定时器去重
-gvar.live_strategy_shares = 0   # 实盘：成交回报累计；买卖额度与总仓位以柜台总持股/可卖+预算上限为准
+gvar.live_strategy_shares = 0   # 兼容日志；实盘持仓以 OSS 账本 strategy_position 为准
 # 实盘：K 线推进与延迟下单
 gvar.live_data_last_index = None   # 行情最后一根 K 索引（用于检测「刚走完」的那根）
 gvar.live_exec_at = None           # 该信号应执行的本地时间 datetime
@@ -268,52 +270,121 @@ def _init_oss_for_strategy():
             print('[OSS-诊断] socket连接 %s:%d 成功' % (proxy_host, proxy_port))
         except Exception as e:
             print('[OSS-诊断] socket连接 %s:%d 失败: %s' % (proxy_host, proxy_port, e))
-    gvar.oss_key_position = OSS_OBJECT_PREFIX + 'live_strategy_shares.json'
+    gvar.oss_key_position = OSS_OBJECT_PREFIX + 'position.json'
     gvar.oss_key_tradelog = OSS_OBJECT_PREFIX + 'tradelog.txt'
+    gvar.use_oss_for_state = True
+    gvar.position_file = None
+    gvar.tradelog_file = None
     gvar.oss_tradelog_batch_active = True
     gvar._oss_tradelog_pending = []
-    print('[OSS] 实盘状态读写已启用 prefix=%s' % OSS_OBJECT_PREFIX)
+    print('[OSS] 实盘账本已启用 prefix=%s key_pos=%s' % (OSS_OBJECT_PREFIX, gvar.oss_key_position))
 
 
-def _live_strategy_state_path_candidates():
-    name = STRATEGY_NAME + '_live_strategy_shares.json'
-    out = []
-    seen = set()
+def _reserved_position_key(code):
+    c = str(code).strip()
+    return c.startswith('_') or c in OSS_POSITION_META_KEYS
 
-    def add(p):
-        if not p:
-            return
-        np = os.path.normpath(p)
-        if np not in seen:
-            seen.add(np)
-            out.append(np)
 
-    extra = (LIVE_STRATEGY_STATE_ABS_FILE or '').strip()
-    if extra:
-        add(extra)
+def _ledger_hold_volume():
+    '''OSS 账本持仓股数（不读柜台）。'''
+    target = STOCK_CODE.upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    for k, ent in (gvar.strategy_position or {}).items():
+        if _reserved_position_key(k) or not isinstance(ent, dict):
+            continue
+        kn = str(k).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        if kn == target:
+            return int(ent.get('volume', 0) or 0)
+    return 0
+
+
+def _collect_strategy_position_dict():
+    to_save = {}
+    for code, pos_info in (gvar.strategy_position or {}).items():
+        if _reserved_position_key(code) or not isinstance(pos_info, dict):
+            continue
+        to_save[code] = {'volume': int(pos_info.get('volume', 0) or 0)}
+    if getattr(gvar, 'use_oss_for_state', False):
+        to_save['_available_cash'] = round(float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY)), 2)
+        if getattr(gvar, 'xgb_sell_done_ymd', None):
+            to_save['xgb_sell_done_ymd'] = str(gvar.xgb_sell_done_ymd)
+        lt = getattr(gvar, 'live_last_trained_completed_bar', None)
+        if lt:
+            to_save['live_last_trained_completed_bar'] = str(lt)
+    return to_save
+
+
+def _position_json_blob(to_save):
+    return json.dumps(to_save, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def _position_blob_from_oss_raw(raw):
+    to_save = {}
+    if not isinstance(raw, dict):
+        return _position_json_blob({})
+    cash_meta = raw.get('_available_cash')
+    if cash_meta is not None:
+        try:
+            to_save['_available_cash'] = round(float(cash_meta), 2)
+        except (TypeError, ValueError):
+            pass
+    for mk in ('xgb_sell_done_ymd', 'live_last_trained_completed_bar'):
+        if raw.get(mk) is not None:
+            to_save[mk] = raw.get(mk)
+    for code, info in raw.items():
+        if _reserved_position_key(code) or not isinstance(info, dict):
+            continue
+        to_save[code] = {'volume': int(info.get('volume', 0) or 0)}
+    return _position_json_blob(to_save)
+
+
+def _oss_put_position_if_changed(to_save):
+    blob = _position_json_blob(to_save)
+    if blob == getattr(gvar, '_oss_position_last_blob', None):
+        return False
+    _oss_put_utf8_body(gvar.oss_key_position, blob, 'application/json; charset=utf-8')
+    gvar._oss_position_last_blob = blob
+    return True
+
+
+def _oss_position_write_log():
+    log_info('[OSS] 已写入 position.json key=%s cash=%.2f pos=%s' % (
+        gvar.oss_key_position,
+        float(getattr(gvar, 'strategy_available_cash', 0)),
+        gvar.strategy_position,
+    ))
+
+
+def flush_deferred_oss_position(ContextInfo):
+    if getattr(gvar, 'is_backtest', False):
+        return
+    if not getattr(gvar, 'use_oss_for_state', False):
+        return
+    if not getattr(gvar, '_oss_position_deferred', False):
+        return
     try:
-        base = os.path.dirname(os.path.abspath(__file__))
-    except Exception:
-        base = STRATEGY_PATH if os.path.isdir(STRATEGY_PATH) else os.getcwd()
-    sub = (LIVE_STRATEGY_STATE_SUBDIR or '').strip()
-    if sub:
-        add(os.path.join(base, sub, name))
-    add(os.path.join(base, name))
-    if STRATEGY_PATH and os.path.isdir(STRATEGY_PATH):
-        add(os.path.join(STRATEGY_PATH, STRATEGY_NAME, name))
-        if sub:
-            add(os.path.join(STRATEGY_PATH, sub, name))
-        add(os.path.join(STRATEGY_PATH, name))
-    return out
+        to_save = _collect_strategy_position_dict()
+        if _oss_put_position_if_changed(to_save):
+            gvar._oss_position_deferred = False
+            _oss_position_write_log()
+        else:
+            gvar._oss_position_deferred = False
+    except Exception as e:
+        log_info('[OSS] 延迟刷新 position.json 失败（将下周期重试）: %s' % e)
 
 
-def _live_strategy_state_path():
-    '''优先写入路径：若配置了 LIVE_STRATEGY_STATE_ABS_FILE 则用其；否则为候选列表第一项。'''
-    extra = (LIVE_STRATEGY_STATE_ABS_FILE or '').strip()
-    if extra:
-        return os.path.normpath(extra)
-    c = _live_strategy_state_path_candidates()
-    return c[0] if c else os.path.join(os.getcwd(), STRATEGY_NAME + '_live_strategy_shares.json')
+def reload_strategy_position_from_oss():
+    if gvar.is_backtest or not getattr(gvar, 'use_oss_for_state', False):
+        return
+    load_strategy_position(quiet=True)
+
+
+def _seed_ledger_cash_from_account_money():
+    gvar.strategy_position = {}
+    gvar.strategy_available_cash = float(ACCOUNT_MONEY)
+
+
+def _sync_live_strategy_shares_from_ledger():
+    gvar.live_strategy_shares = _ledger_hold_volume()
 
 
 def _norm_code_u(code):
@@ -394,36 +465,6 @@ def _live_prune_sell_done_if_not_today():
         gvar.xgb_sell_done_ymd = None
 
 
-def _counter_position_shares_60m():
-    try:
-        for p in get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION') or []:
-            ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
-            code = '%s.%s' % (p.m_strInstrumentID, ex)
-            if code.upper() == STOCK_CODE.upper():
-                v = int(getattr(p, 'm_nCanUseVolume', 0) or getattr(p, 'm_nVolume', 0) or 0)
-                return int(v / 100) * 100
-    except Exception:
-        pass
-    return 0
-
-
-def _total_position_shares_etf():
-    '''
-    标的总持股（整百，用 m_nVolume），含 T+1 当日买入暂不可卖部分。
-    「总仓位不超过初始资金对应股数」占用口径用总持股，不单用可卖量。
-    '''
-    try:
-        for p in get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION') or []:
-            ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
-            code = '%s.%s' % (p.m_strInstrumentID, ex)
-            if code.upper() == STOCK_CODE.upper():
-                v = int(getattr(p, 'm_nVolume', 0) or 0)
-                return int(v / 100) * 100
-    except Exception:
-        pass
-    return 0
-
-
 def _normalize_bar_ts_str(s):
     if s is None:
         return None
@@ -431,62 +472,26 @@ def _normalize_bar_ts_str(s):
     return t if len(t) >= 14 else None
 
 
-def _load_persisted_live_state_60m():
-    '''返回 (shares_or_none, sell_done_ymd, last_trained_bar_or_none)。无数据或读失败时 shares 为 None。
-    优先从 OSS 读取；OSS 失败时回退本地文件。
-    '''
-    # 优先 OSS
-    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_position') and gvar.oss_key_position:
-        try:
-            text = _oss_read_utf8_body(gvar.oss_key_position)
-            if text:
-                d = json.loads(text)
-                v = int(d.get('live_strategy_shares', 0) or 0)
-                shares = max(0, int(v / 100) * 100)
-                sy = d.get('sell_done_ymd')
-                sy = str(sy) if sy else None
-                if sy and len(sy) != 8:
-                    sy = None
-                lt = _normalize_bar_ts_str(d.get('live_last_trained_completed_bar'))
-                log_info('[OSS] 读取状态成功 live_strategy_shares=%d sell_done=%s last_trained=%s' % (shares, sy, lt))
-                return shares, sy, lt
-            else:
-                log_info('[OSS] 状态文件不存在（首次运行），将初始化')
-        except Exception as e:
-            log_info('[OSS] 读取状态失败: %s，回退本地' % e)
-    # 回退本地文件
-    candidates = _live_strategy_state_path_candidates()
-    last_err = None
-    for p in candidates:
-        if not os.path.isfile(p):
-            continue
-        try:
-            with open(p, 'r', encoding='utf-8-sig') as f:
-                d = json.load(f)
-            v = int(d.get('live_strategy_shares', 0) or 0)
-            shares = max(0, int(v / 100) * 100)
-            sy = d.get('sell_done_ymd')
-            sy = str(sy) if sy else None
-            if sy and len(sy) != 8:
-                sy = None
-            lt = _normalize_bar_ts_str(d.get('live_last_trained_completed_bar'))
-            return shares, sy, lt
-        except Exception as e:
-            last_err = e
-            continue
-    if not gvar.is_backtest and candidates:
-        miss = [p for p in candidates if not os.path.isfile(p)]
-        if len(miss) == len(candidates):
-            log_info(
-                '实盘：未找到 live_strategy_shares JSON，已搜索 %d 个路径（首项=%s）。'
-                % (len(candidates), candidates[0])
-            )
-        elif last_err is not None:
-            log_info(
-                '实盘：JSON 存在但解析失败（最后错误=%s）。已尝试路径数=%d'
-                % (last_err, len(candidates))
-            )
-    return None, None, None
+def save_live_strategy_shares_persist_60m():
+    '''写入 OSS position.json（含持仓、_available_cash、xgb 辅助字段）。'''
+    if gvar.is_backtest:
+        return
+    save_strategy_position(defer_oss=False)
+
+
+def _log_ledger_state_on_init():
+    if gvar.is_backtest:
+        return
+    _sync_live_strategy_shares_from_ledger()
+    log_info(
+        '[OSS账本] 初始化: _available_cash=%.2f 持仓=%d sell_done=%s last_trained=%s'
+        % (
+            float(getattr(gvar, 'strategy_available_cash', 0)),
+            _ledger_hold_volume(),
+            getattr(gvar, 'xgb_sell_done_ymd', None),
+            getattr(gvar, 'live_last_trained_completed_bar', None),
+        )
+    )
 
 
 def _silent_file_io_error(e):
@@ -499,92 +504,6 @@ def _silent_file_io_error(e):
         or 'foribdde' in s
         or '禁止' in str(e)
     )
-
-
-def save_live_strategy_shares_persist_60m():
-    if gvar.is_backtest:
-        return
-    payload = {
-        'live_strategy_shares': int(gvar.live_strategy_shares),
-        'sell_done_ymd': gvar.xgb_sell_done_ymd,
-        'live_last_trained_completed_bar': getattr(
-            gvar, 'live_last_trained_completed_bar', None
-        ),
-    }
-    # 优先 OSS
-    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_position') and gvar.oss_key_position:
-        try:
-            _oss_put_utf8_body(gvar.oss_key_position, json.dumps(payload, ensure_ascii=False), 'application/json')
-            return
-        except Exception as e:
-            print('[OSS] save_live_strategy_shares_persist_60m PUT 失败: %s' % e)
-    # 回退本地
-    if BROKER_FORBIDS_FILE_IO:
-        return
-    try:
-        p = _live_strategy_state_path()
-        dn = os.path.dirname(p)
-        if dn:
-            os.makedirs(dn, exist_ok=True)
-        with open(p, 'w', encoding='utf-8') as f:
-            json.dump(payload, f, ensure_ascii=False)
-    except Exception as e:
-        if not _silent_file_io_error(e):
-            print('save_live_strategy_shares_persist_60m: %s' % e)
-
-
-def restore_live_strategy_shares_on_init_60m(ContextInfo=None):
-    if gvar.is_backtest:
-        return
-    saved_shares, sell_ymd, saved_last_trained = _load_persisted_live_state_60m()
-    gvar.xgb_sell_done_ymd = sell_ymd
-    if saved_last_trained:
-        gvar.live_last_trained_completed_bar = saved_last_trained
-        log_info(
-            '实盘初始化：已从存档恢复已训练K线 live_last_trained_completed_bar=%s（避免重启重复预约）'
-            % saved_last_trained
-        )
-    pos = _counter_position_shares_60m()
-    tot = _total_position_shares_etf()
-    px = _live_last_price_for_budget(ContextInfo)
-    cap = _live_max_strategy_shares_for_budget(px) if (px is not None and px > 0) else None
-    if tot <= 0:
-        gvar.live_strategy_shares = 0
-        save_live_strategy_shares_persist_60m()
-        if saved_shares is not None:
-            log_info('实盘初始化：当前无持股，策略记录股数已清零（上次存档=%d）' % saved_shares)
-        return
-    if saved_shares is not None:
-        gvar.live_strategy_shares = min(saved_shares, tot)
-        if cap is not None and cap >= 100:
-            gvar.live_strategy_shares = min(gvar.live_strategy_shares, cap)
-        log_info(
-            '实盘初始化：恢复策略记录 存档=%d 总持股=%d 可卖=%d 预算上限=%s 采用=%d'
-            % (
-                saved_shares,
-                tot,
-                pos,
-                cap if cap is not None else '未取价不截断',
-                gvar.live_strategy_shares,
-            )
-        )
-    else:
-        if cap is not None and cap >= 100:
-            gvar.live_strategy_shares = min(tot, cap)
-            log_info(
-                '实盘初始化：无存档可读，策略记录=min(总持股=%d, 预算上限=%d)=%d（手工与策略同源计入总仓位）'
-                % (tot, cap, gvar.live_strategy_shares)
-            )
-        elif cap is not None and cap < 100:
-            gvar.live_strategy_shares = 0
-            log_info('实盘初始化：无存档且预算不足一手，策略记录=0（总持股=%d）' % tot)
-        else:
-            gvar.live_strategy_shares = tot
-            log_info(
-                '实盘初始化：无存档且未能取价，策略记录=总持股=%d（若超预算请核对 %s）'
-                % (tot, os.path.basename(_live_strategy_state_path()))
-            )
-    save_live_strategy_shares_persist_60m()
 
 
 def _parse_bar_ts_to_datetime(bar_ts):
@@ -834,12 +753,11 @@ def _do_xgb_position_orders(ContextInfo, signal_to_execute, is_backtest, bar_ts_
     if gvar.is_backtest:
         position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
         position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
-    elif BROKER_FORBIDS_FILE_IO:
-        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
-        position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
+        hold_vol = _hold_volume_for_stock(position_dict)
     else:
-        position_dict = gvar.strategy_position
-    hold_vol = _hold_volume_for_stock(position_dict)
+        if getattr(gvar, 'use_oss_for_state', False):
+            reload_strategy_position_from_oss()
+        hold_vol = _ledger_hold_volume()
 
     if is_backtest:
         price_dict = ContextInfo.get_market_data_ex(
@@ -881,22 +799,15 @@ def _do_xgb_position_orders(ContextInfo, signal_to_execute, is_backtest, bar_ts_
                         )
                 return
         if is_backtest:
-            # 回测：信号空仓时全仓卖出（不按实盘策略仓/预算截断）
+            # 回测：信号空仓时全仓卖出
             sell_vol = hold_vol
         else:
-            cap = _live_max_strategy_shares_for_budget(price)
-            sell_vol = int(min(hold_vol, cap) / 100) * 100
+            sell_vol = int(hold_vol / 100) * 100
             if sell_vol < 100:
-                log_info(
-                    '信号=空仓 实盘跳过卖出：可卖=%d 预算上限=%d股@%.3f 取整不足100股'
-                    % (hold_vol, cap, price)
-                )
+                log_info('信号=空仓 实盘跳过卖出：账本持仓=%d 不足100股' % hold_vol)
                 sell_vol = 0
             else:
-                log_info(
-                    '信号=空仓 实盘卖出: 委托=%d (可卖=%d 预算上限股=%d，不超过初始资金对应仓位)'
-                    % (sell_vol, hold_vol, cap)
-                )
+                log_info('信号=空仓 实盘卖出: 账本持仓=%d' % sell_vol)
         if sell_vol >= 100:
             if is_backtest:
                 pr_t, ord_px = PRTYPE_OPPOSITEBEST, -1
@@ -932,53 +843,26 @@ def _do_xgb_position_orders(ContextInfo, signal_to_execute, is_backtest, bar_ts_
                 else:
                     log_info('资金不足，无法买入 (需至少 100 份)')
         else:
-            # 实盘：总持股（含手工）计入初始资金预算；剩余可买 = 上限股数 ? 总持股
+            if hold_vol > 0:
+                log_info('实盘：账本持仓=%d 信号=做多，不加仓（仅空仓时全仓买）' % hold_vol)
+                return
+            cash = float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY))
+            volume = int(0.999 * cash / price / 100) * 100
             cap = _live_max_strategy_shares_for_budget(price)
-            total_pos = _total_position_shares_etf()
-            if cap < 100:
-                log_info('实盘：初始资金预算按当前价不足一手，跳过买入')
-                return
-            if total_pos >= cap:
-                log_info(
-                    '实盘：总持仓已达初始资金预算股数上限（总持股=%d ≥ 上限=%d股@%.3f），跳过买入'
-                    % (total_pos, cap, price)
-                )
-                return
-            room = cap - total_pos
-            if room < 100:
-                log_info(
-                    '实盘：距预算上限不足一手（总持股=%d 上限=%d），跳过买入' % (total_pos, cap)
-                )
-                return
-            cash_budget = _live_initial_cash_budget()
-            volume = int(cash_budget / price / 100.0) * 100
-            try:
-                acct = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
-                av = float(getattr(acct, 'm_dAvailable', 0) or 0)
-                max_v = int(0.999 * av / price / 100.0) * 100
-                if volume > max_v:
-                    log_info('实盘一次性买入 计划=%d股，可用资金不足下调为=%d股' % (volume, max_v))
-                    volume = max_v
-            except Exception:
-                pass
-            room100 = int(room / 100) * 100
-            if volume > room100:
-                log_info(
-                    '实盘：计划 %d 股超过剩余额度 %d 股（上限=%d 总持股=%d），按额度买入'
-                    % (volume, room100, cap, total_pos)
-                )
-                volume = room100
+            if cap >= 100 and volume > cap:
+                log_info('实盘：计划 %d 股超过预算上限 %d 股，按上限买入' % (volume, cap))
+                volume = cap
             if volume >= 100:
                 pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, True)
                 ref_note = ord_px if (pr_t == PRTYPE_FIXED and ord_px > 0) else price
-                msg = '信号=做多 实盘一次性买入 [%s] %d 份，参考价: %.3f (prtype=%s 委托价=%s)' % (
-                    STOCK_CODE, volume, ref_note, pr_t, ord_px if ord_px > 0 else '对手价')
+                msg = '信号=做多 实盘一次性买入 [%s] %d 份，参考价: %.3f (账本现金=%.0f prtype=%s 委托价=%s)' % (
+                    STOCK_CODE, volume, ref_note, cash, pr_t, ord_px if ord_px > 0 else '对手价')
                 log_info(msg)
                 uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
                 passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
                           pr_t, ord_px, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
             else:
-                log_info('资金不足，一次性买入无法成交 (需至少 100 份)')
+                log_info('资金不足，无法买入 (账本现金=%.0f 需至少 100 份)' % cash)
     else:
         log_info('持仓=%d, 信号=%s，无需操作' % (hold_vol, signal_to_execute))
 
@@ -1106,6 +990,7 @@ def on_timer_xgb_60m_live(ContextInfo):
     finally:
         if OSS_STATE_ENABLED and getattr(gvar, 'oss_key_tradelog', None):
             _oss_flush_tradelog_batch()
+        flush_deferred_oss_position(ContextInfo)
 
 
 def bar_end_time_str(ContextInfo):
@@ -1156,7 +1041,7 @@ def init(ContextInfo):
         load_strategy_position()
         verify_and_update_position()
         handle_history_orders(ContextInfo)
-        restore_live_strategy_shares_on_init_60m(ContextInfo)
+        _log_ledger_state_on_init()
         _live_prune_sell_done_if_not_today()
         if gvar.xgb_sell_done_ymd is None:
             _sync_xgb_sell_done_from_todays_orders()
@@ -1165,6 +1050,7 @@ def init(ContextInfo):
         ContextInfo.run_time('on_timer_xgb_60m_live', '10nSecond', rt)
         ContextInfo.run_time('handle_pending_orders', '10nSecond', rt)
         ContextInfo.run_time('handle_canceling_orders', '2nSecond', rt)
+        ContextInfo.run_time('flush_deferred_oss_position', '2nSecond', rt)
 
 
 def handlebar(ContextInfo):
@@ -1380,8 +1266,71 @@ def init_strategy_files():
     gvar.tradelog_file = os.path.join(gvar.strategy_folder, 'tradelog.txt')
 
 
-def load_strategy_position():
-    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+def load_strategy_position(quiet=False):
+    if gvar.is_backtest:
+        gvar.strategy_position = {}
+        return
+    if getattr(gvar, 'use_oss_for_state', False):
+        try:
+            raw_text = _oss_read_utf8_body(gvar.oss_key_position).strip()
+            if not raw_text:
+                if gvar.strategy_position or getattr(gvar, '_oss_position_deferred', False):
+                    if not getattr(gvar, '_oss_empty_reload_warned', False):
+                        log_info('[OSS] 刷新时 %s 仍为空，保留内存账本' % gvar.oss_key_position)
+                        gvar._oss_empty_reload_warned = True
+                    return
+                log_info('[OSS] 云端尚无 position.json，将用 ACCOUNT_MONEY=%.0f 初始化 key=%s' % (
+                    float(ACCOUNT_MONEY), gvar.oss_key_position))
+                _seed_ledger_cash_from_account_money()
+                try:
+                    save_strategy_position()
+                    log_info('[OSS] 已创建初始 position.json（含 _available_cash=%.0f）' % float(ACCOUNT_MONEY))
+                except Exception as e:
+                    log_info('[OSS] 创建初始 position.json 失败: %s' % e)
+                return
+            raw = json.loads(raw_text)
+            new_blob = _position_blob_from_oss_raw(raw)
+            old_blob = getattr(gvar, '_oss_position_last_blob', None)
+            if quiet and old_blob is not None and new_blob == old_blob:
+                return
+            gvar.strategy_position = {}
+            if not isinstance(raw, dict):
+                raise ValueError('position.json 根节点须为字典')
+            cash_meta = raw.get('_available_cash')
+            if cash_meta is not None:
+                try:
+                    gvar.strategy_available_cash = max(0.0, float(cash_meta))
+                except (TypeError, ValueError):
+                    gvar.strategy_available_cash = float(ACCOUNT_MONEY)
+            else:
+                gvar.strategy_available_cash = float(ACCOUNT_MONEY)
+                log_info('[OSS] position.json 未含 _available_cash，已按 ACCOUNT_MONEY=%.0f 初始化' % float(ACCOUNT_MONEY))
+            sy = raw.get('xgb_sell_done_ymd')
+            gvar.xgb_sell_done_ymd = str(sy) if sy else None
+            if gvar.xgb_sell_done_ymd and len(gvar.xgb_sell_done_ymd) != 8:
+                gvar.xgb_sell_done_ymd = None
+            lt = _normalize_bar_ts_str(raw.get('live_last_trained_completed_bar'))
+            if lt:
+                gvar.live_last_trained_completed_bar = lt
+            for code, info in raw.items():
+                if _reserved_position_key(code) or not isinstance(info, dict):
+                    continue
+                gvar.strategy_position[code] = {'volume': int(info.get('volume', 0) or 0)}
+            gvar._oss_position_last_blob = new_blob
+            _sync_live_strategy_shares_from_ledger()
+            if quiet:
+                if old_blob != new_blob:
+                    log_info('[OSS] 账本已从 OSS 更新: pos=%s cash=%.2f' % (
+                        gvar.strategy_position, gvar.strategy_available_cash))
+            else:
+                log_info('[OSS] 加载账本成功: pos=%s cash=%.2f' % (
+                    gvar.strategy_position, gvar.strategy_available_cash))
+        except Exception as e:
+            log_info('[OSS] 加载账本失败: %s' % e)
+            gvar.strategy_position = {}
+            gvar.strategy_available_cash = float(ACCOUNT_MONEY)
+        return
+    if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
         gvar.strategy_position = {}
         return
     if os.path.exists(gvar.position_file):
@@ -1394,20 +1343,34 @@ def load_strategy_position():
         gvar.strategy_position = {}
 
 
-def save_strategy_position():
-    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+def save_strategy_position(defer_oss=False):
+    if gvar.is_backtest:
         return
     try:
+        to_save = _collect_strategy_position_dict()
+        if getattr(gvar, 'use_oss_for_state', False):
+            if defer_oss:
+                gvar._oss_position_deferred = True
+                return
+            gvar._oss_position_deferred = False
+            if _oss_put_position_if_changed(to_save):
+                _oss_position_write_log()
+            return
+        if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+            return
         with open(gvar.position_file, 'w', encoding='utf-8') as f:
-            json.dump(gvar.strategy_position, f)
+            json.dump(to_save, f)
     except Exception as e:
         if not _silent_file_io_error(e):
-            print('保存持仓失败: %s' % e)
+            log_info('保存账本失败: %s' % e)
         gvar.position_file = None
 
 
 def verify_and_update_position():
     if gvar.is_backtest:
+        return
+    if getattr(gvar, 'use_oss_for_state', False):
+        log_info('[OSS] 跳过柜台持仓校验；持仓与 _available_cash 仅以 OSS position.json 为准')
         return
     if BROKER_FORBIDS_FILE_IO:
         gvar.strategy_position = {}
@@ -1415,11 +1378,45 @@ def verify_and_update_position():
     position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
     pos_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: p.m_nVolume for p in position_list}
     for code in list(gvar.strategy_position.keys()):
+        if _reserved_position_key(code):
+            continue
         if code not in pos_dict or pos_dict[code] < gvar.strategy_position[code].get('volume', 0):
             gvar.strategy_position[code]['volume'] = pos_dict.get(code, 0)
     if STOCK_CODE in pos_dict and pos_dict[STOCK_CODE] > 0 and STOCK_CODE not in gvar.strategy_position:
         gvar.strategy_position[STOCK_CODE] = {'volume': pos_dict[STOCK_CODE]}
     save_strategy_position()
+
+
+def update_strategy_position(code, direction, volume, deal_price=None, trade_ymd=None):
+    if gvar.is_backtest:
+        return
+    vol = int(volume)
+    if vol <= 0:
+        return
+    if code not in gvar.strategy_position:
+        gvar.strategy_position[code] = {'volume': 0}
+    old_vol = int(gvar.strategy_position[code].get('volume', 0) or 0)
+    try:
+        dp = float(deal_price or 0)
+    except (TypeError, ValueError):
+        dp = 0.0
+    if direction.upper() == 'BUY':
+        gvar.strategy_position[code]['volume'] = old_vol + vol
+        if dp > 0:
+            gvar.strategy_available_cash = max(0.0, float(gvar.strategy_available_cash) - vol * dp)
+    else:
+        sold = min(vol, old_vol)
+        gvar.strategy_position[code]['volume'] = old_vol - sold
+        if dp >= 0:
+            gvar.strategy_available_cash = float(gvar.strategy_available_cash) + sold * dp
+        if trade_ymd:
+            gvar.xgb_sell_done_ymd = str(trade_ymd)[:8]
+        else:
+            gvar.xgb_sell_done_ymd = datetime.now().strftime('%Y%m%d')
+        if gvar.strategy_position[code]['volume'] <= 0:
+            del gvar.strategy_position[code]
+    _sync_live_strategy_shares_from_ledger()
+    save_strategy_position(defer_oss=getattr(gvar, 'use_oss_for_state', False))
 
 
 def handle_history_orders(ContextInfo):
@@ -1486,10 +1483,8 @@ def handle_canceling_orders(ContextInfo):
                 continue
             pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, False)
             uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
-            px = _live_last_price_for_budget(ContextInfo) or 0
-            cap = _live_max_strategy_shares_for_budget(px) if px > 0 else 10 ** 9
-            hold = _counter_position_shares_60m()
-            sell_abs = int(min(abs(remaining_volume), hold, cap) / 100) * 100
+            hold = _ledger_hold_volume()
+            sell_abs = int(min(abs(remaining_volume), hold) / 100) * 100
             if sell_abs < 100:
                 continue
             passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE, pr_t, ord_px, sell_abs, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
@@ -1510,13 +1505,9 @@ def deal_callback(ContextInfo, dealInfo):
     side_cn = '买入' if direction == 'BUY' else '卖出'
     px = float(getattr(dealInfo, 'm_dPrice', 0) or 0)
     vol = int(getattr(dealInfo, 'm_nVolume', 0) or 0)
-    if vol > 0:
-        if direction == 'BUY':
-            gvar.live_strategy_shares = int(getattr(gvar, 'live_strategy_shares', 0) or 0) + vol
-        else:
-            gvar.live_strategy_shares = max(0, int(getattr(gvar, 'live_strategy_shares', 0) or 0) - vol)
-        save_live_strategy_shares_persist_60m()
-
+    if vol <= 0:
+        return
+    update_strategy_position(code, direction, vol, px, getattr(dealInfo, 'm_strTradeDate', None))
     exs = getattr(gvar, 'last_exec_signal', None)
     if exs == 1:
         sig_cn = '做多(1)'
@@ -1525,21 +1516,11 @@ def deal_callback(ContextInfo, dealInfo):
     else:
         sig_cn = '-'
     pup = float(getattr(gvar, 'last_pred_p_up', -1) or -1)
-    rec = int(getattr(gvar, 'live_strategy_shares', 0) or 0)
-    bk = _counter_position_shares_60m()
     log_info(
-        '成交回报 %s %s 数量=%d 价格=%.4f | 执行信号=%s | 预测P涨=%.3f | 策略记录股=%d 柜台整百=%d'
-        % (code, side_cn, vol, px, sig_cn, pup, rec, bk)
+        '成交回报 %s %s 数量=%d 价格=%.4f | 执行信号=%s | 预测P涨=%.3f | 账本持仓=%d 现金=%.2f'
+        % (
+            code, side_cn, vol, px, sig_cn, pup,
+            _ledger_hold_volume(),
+            float(getattr(gvar, 'strategy_available_cash', 0)),
+        )
     )
-    if code not in gvar.strategy_position:
-        gvar.strategy_position[code] = {'volume': 0}
-    if direction == 'BUY':
-        gvar.strategy_position[code]['volume'] += dealInfo.m_nVolume
-    else:
-        gvar.strategy_position[code]['volume'] -= dealInfo.m_nVolume
-        td = str(getattr(dealInfo, 'm_strTradeDate', '') or '')
-        if len(td) >= 8:
-            gvar.xgb_sell_done_ymd = td[:8]
-    if gvar.strategy_position[code]['volume'] <= 0:
-        del gvar.strategy_position[code]
-    save_strategy_position()
