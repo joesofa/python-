@@ -1,0 +1,1621 @@
+#encoding:gbk
+'''
+策略：ETF效率动量轮动策略V2（回测实盘一体版）
+开发者：公众号【量化君也】
+微信WeChat：quantman01
+风险提示：市场有风险，投资需谨慎。
+所有策略思路和策略源码仅供参考和学习，不构成投资建议，
+策略回测仅代表历史收益，不代表未来收益。
+
+【止损】参考趋势线思路：跟踪止损 STRATEGY_TRS_STOP_PCT（默认 5%），
+一律用 TRS_STOP_BAR_PERIOD（默认 5m）K 线的 low/close 判定；与动量日 K 排名解耦；回测在主图 K 上触发检查但取价用 5m，实盘定时器约每 10 秒。
+
+【手工仓保护】仅实盘生效：MANUAL_PROTECT_CODES、manual_protect.json、或 position.json 里 "manual": true；标记标的仍参与动量排名，但轮动与止损不卖出（回测不加载保护列表）。
+
+【动量单标的阈值】MOMENTUM_CEILING_BY_CODE：各代码动量（%）超过该值则轮动卖出、且该次不予买入；自得分排名向下选取「未超各自阈值」的 SELECT_NUM 只。
+'''
+import os
+import json
+import math
+import numpy as np
+import pandas as pd
+import time as ttime
+from datetime import datetime, time, timedelta
+from sklearn.linear_model import LinearRegression
+
+# ===========参数设置==================
+# 资金账号，填写自己的股票资金账号
+ACCOUNT_ID = '162011872'
+# 账号类型：股票
+ACCOUNT_TYPE = 'STOCK'
+# 总仓位模式：打算用多少钱跑这个策略，可选值为MONEY和RATIO
+# MONEY-按固定金额，不会随着账户资金变化而变化
+# RATIO-按占整个账户的比例，会随着账户资金变化而变化
+ACCOUNT_MODE = 'MONEY'
+# 按固定金额配置总仓位，ACCOUNT_MODE为MONEY时有效
+ACCOUNT_MONEY = 150000 # 15万元
+# 按固定比例配置总仓位，ACCOUNT_MODE为RATIO时有效
+ACCOUNT_RATIO = 1 # 占整个账户资金的30%，数值在0~1.0之间
+# 策略进行交易的时间，格式为HH:MM:SS，必须在交易时间段内
+STRATEGY_TRADETIME = '09:40:00' # 09:40:00开始交易
+# 订单超时时间，单位为秒
+ORDER_TIMEOUT = 60  # 超过60秒未成交的订单，自动撤单再重新下单
+# 回测轮动买入：可买资金 = 本系数 ×卖出成交并刷新后的 m_dAvailable（不在此叠加名义卖出额）
+BACKTEST_ROTATION_BUY_CASH_FACTOR = 0.999
+# 回测：轮动卖出委托后等待秒数，再读账户买新标的（与实盘「先卖再等成交」一致；过短可能 m_dAvailable 未更新）
+BACKTEST_POST_SELL_SLEEP_SEC = 2.0
+# 回测按「09:40 交易价×本系数」再按最小价差向上取整，估算可买股数
+BACKTEST_BUY_PRICE_PAD = 1.015
+# 回测在上述股数上再减多少整手（1=减100股），进一步避免废单
+BACKTEST_BUY_LOT_TRIM = 2
+# 回测：分给该标的的现金再减这么多「元」后再算股数（含佣金/冻结误差）
+BACKTEST_BUY_YUAN_RESERVE = 300.0
+# 回测：价格向上取整到的最小价差（A股 ETF 多为 0.001）
+BACKTEST_BUY_PRICE_TICK = 0.001
+# 实盘：轮动卖出后轮询本策略卖单直至「未结」消失或超时，避免卖未完就买、买单废单（固定 2s 不可靠）
+LIVE_ROTATION_POST_SELL_MAX_WAIT_SEC = 10.0
+LIVE_ROTATION_POST_SELL_POLL_SEC = 0.5
+# 实盘：发完卖单后先短暂停顿再查委托（秒），避免柜台尚未回报挂单
+LIVE_ROTATION_POST_SELL_INITIAL_SLEEP_SEC = 0.5
+# 策略相关文件的存储路径，策略持仓文件、交易日志文件等都保存在这个路径下
+STRATEGY_PATH = r'D:\迅投QMT实盘交易端_一创证券版\python'  # 请修改为自己的路径
+# 券商禁止本地文件读写时设为 True（不写日志文件、不读写持仓文件，持仓改为从柜台接口实时获取）
+BROKER_FORBIDS_FILE_IO = True
+# 策略名称，一旦开启实盘之后，策略名称不要随意修改，不然无法识别策略持仓文件
+# 策略名称中可以包含中文和英文，但不要包含下划线、空格等特殊字符
+STRATEGY_NAME = 'ETF效率动量轮动策略V2'
+# 候选池ETF列表
+CODE_LIST = [
+    '159949.SZ',  # 创业板ETF，代表成长
+    '513100.SH',  # 纳指ETF，代表外盘
+    '518880.SH',   # 黄金ETF，代表商品
+    '159928.SZ',   #消费
+    '516510.SH',   #云计算
+    '515980.SH',   #人工智能
+    '512710.SH',   #军工龙头
+    '515880.SH',   #通信
+    '588000.SH',   #科创50
+    '515790.SH',   #光伏
+    '515630.SH',   #证保
+    '159869.SZ',   #游戏
+    '159796.SZ',   #电池
+    '562800.SH',   #稀有金属
+    '159766.SZ',   #旅游
+    '159851.SZ',   #金融科技
+    '562500.SH',   #机器人
+    '588200.SH',   #科创芯片
+    '561560.SH',   #电力
+	'159865.SZ',   #畜牧
+	'159622.SZ'    #创新药
+]
+# 手工持有保护（仅实盘，回测忽略）：须为 CODE_LIST 内代码；以下任一方式生效后，该标的不会因轮动或跟踪止损被卖出（仍参与排名）
+# 1) 本列表 2) 与本脚本同目录 manual_protect.json 3) position.json 里 "manual": true
+MANUAL_PROTECT_CODES = [
+    '512710.SH',
+    '516510.SH',
+]
+
+# 动量和效率系数计算长度
+N_DAYS = 20
+# 持仓动量下降退出：momentum_delta = 当前动量 - 前一交易日动量；小于该阈值才卖出
+MOMENTUM_DROP_EXIT_THRESHOLD = -1.0
+# 持仓动量下降退出后：在按 momentum 排名前 N 的候选里，选 momentum_delta 数值最大的标的
+MOMENTUM_REPLACEMENT_TOP_N = 5
+# 新买入标的要求 momentum_delta > 0
+BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE = False
+# 市场环境过滤：沪深300近 N 日收益率绝对值低于阈值，认为震荡，目标仓位降为 0
+MARKET_FILTER_INDEX = '000300.SH'
+MARKET_FILTER_LOOKBACK_DAYS = 5
+# 判定震荡：|近 N 日收益率|（%）小于本值则目标空仓；须为正数，否则 abs(x) < 负阈值恒不成立
+MARKET_FILTER_ABS_RETURN_THRESHOLD = 0.2
+# 选入ETF数目
+SELECT_NUM = 1
+# 单标的动量上限（%）：动量 > 此值视为过热，轮动中卖出，且**不得**选入新仓；为 None 表示该标的不做上限
+# 缺码时用 MOMENTUM_CEILING
+MOMENTUM_CEILING = 16
+# 各ETF分别阈值（动量=100*ln(末/初pivot)）；买入只从「动量≤各自阈值」的标的中按得分从高到低选 SELECT_NUM
+MOMENTUM_CEILING_BY_CODE = {
+    '159622.SZ': 19,
+    '159766.SZ': 11,
+    '159796.SZ': 29,
+    '515980.SH': 48,
+    '159851.SZ': 18,
+    '159865.SZ': 8,
+    '159869.SZ': 18,
+    '159928.SZ': 7,
+    '159949.SZ': 24,
+    '512710.SH': 28,
+    '513100.SH': 14,
+    '515200.SH': 18,
+    '515630.SH': 9,
+    '515790.SH': 20,
+    '515880.SH': 38,
+    '518880.SH': 18,
+    '561560.SH': 14,
+    '562500.SH': 16,
+    '562800.SH': 20,
+    '588000.SH': 21,
+    '588200.SH': 30,
+}
+# 单笔跟踪止损（%）：与趋势线策略一致，用收盘价上移锚点，最低价跌破止损价则卖出；设 None 关闭
+STRATEGY_TRS_STOP_PCT = 5.0
+# 分品种跟踪止损（%）：高波动品种适当放宽；未列出则使用 STRATEGY_TRS_STOP_PCT
+TRS_STOP_PCT_BY_CODE = {
+    '515790.SH': 5.0,  # 光伏，高波动，放宽止损
+    '588200.SH': 5.0,  # 科创芯片
+    '518880.SH': 5.0,  # 黄金，较稳定但有突破行情
+}
+# 跟踪止损统一用该周期 K 线取 low/close（不用日 K；动量排名仍用日线）
+TRS_STOP_BAR_PERIOD = '5m'
+
+# 实盘 init：启动时预先 download_history_data，避免本地未完成下载导致日线/分时停在旧交易日、得分僵化
+STARTUP_DOWNLOAD_RECENT_ENABLED = True
+STARTUP_DOWNLOAD_LOOKBACK_DAYS = 7
+STARTUP_DOWNLOAD_PERIODS = ('1d', '5m', '1m')
+
+# ===========全局变量==================
+# 全局变量
+class GlobalVariable(object):
+    pass
+gvar = GlobalVariable()
+gvar.stg_start_dt = None  # 本次策略程序启动的日期时间
+gvar.is_backtest = True  # 是否为回测模式
+gvar.strategy_folder = r'D:\迅投QMT实盘交易端_一创证券版\userdata\users\ETF效率动量轮动策略V2'  # 策略文件夹路径
+gvar.position_file = r'D:\迅投QMT实盘交易端_一创证券版\userdata\users\ETF效率动量轮动策略V2\position.json'  # 持仓文件路径
+gvar.tradelog_file = r'D:\迅投QMT实盘交易端_一创证券版\userdata\users\ETF效率动量轮动策略V2\tradelog.txt'  # 交易日志文件路径
+gvar.quick_trade = 0 # passorder函数的快速下单模式，0-否，1-是
+gvar.strategy_position = {}  # 策略持仓
+gvar.trs_stop_by_code = {}  # 代码 -> 跟踪止损价（与趋势线 TRS 逻辑一致）
+gvar.bt_rotation_date = None  # 回测：已执行过轮动交易的交易日（与止损解耦，每日至多一次）
+gvar.bt_handlebar_banner_date = None  # 回测：handlebar 日期横幅已打印到的交易日，避免 5m 每根 K 刷屏
+gvar.manual_protect_set = frozenset()  # 手工保护代码集合，init 时 _build_manual_protect_set 填充
+gvar.canceling_order_id_list = [] # 用于存储需待撤单成功的委托单ID，防止重复撤单
+gvar.momentum_by_code = {}  # 最近一次 calculate_etf_scores 计算得到的 代码->动量(%)，供轮动超阈值判断
+gvar.prev_momentum_by_code = {}  # 最近一次计算得到的前一交易日动量，供持仓动量下降退出判断
+gvar.ranked_list = []  # 最近一次得分排名
+gvar.momentum_ranked_list = []  # 最近一次按 momentum 从高到低排序
+gvar.score_df = None  # 最近一次得分表
+gvar.market_filter_is_range = False  # 沪深300震荡过滤是否触发
+gvar.market_filter_momentum = None  # 沪深300近 N 日收益率（%）
+gvar.trs_stop_sold_by_date = {}  # 日期 -> 当日已被跟踪止损卖出的代码集合；当日轮动不再买回
+
+#======passorder下单常用函数参数(勿改)======
+#交易类型：买入
+OPTYPE_BUY = 23
+#交易类型：卖出
+OPTYPE_SELL = 24
+#下单类型：股/手方式下单
+ORDER_TYPE_VOLUME = 1101
+#下单类型：金额（元）方式下单
+ORDER_TYPE_MONEY = 1102
+# 下单选价类型：
+# 对手价(对方一档价格)
+PRTYPE_OPPOSITEBEST = 14 
+# 指定价
+PRTYPE_FIXED = 11
+#======order对象的枚举值(勿改)======
+ORDER_DIRECTION = {
+    'BUY': 48, # 买入
+    'SELL': 49, # 卖出
+}
+# 委托状态字典
+ORDER_STATUS = {
+    'WAIT_REPORTING': 49, # 待报
+    'REPORTED': 50, # 已报（已报出到柜台，待成交）
+    'REPORTED_CANCEL': 51, # 已报待撤（对已报状态的委托撤单吗，等待柜台处理撤单请求）
+    'PARTSUCC_CANCEL': 52, # 部成待撤（已报到柜台，已有部分成交，已发出对剩余部分的撤单，待柜台处理撤单请求）
+    'PART_CANCELED': 53, # 部撤（已报到柜台，已有部分成交，剩余部分已撤）
+    'CANCELED': 54, # 已撤
+    'PART_SUCC': 55, # 部成（已报到柜台，已有部分成交）
+    'SUCCEEDED': 56, # 已成
+    'JUNK': 57 # 废单（不符合报单条件，委托被打回，相关信息再委托的废单原因字段查看）
+}
+
+
+def _strategy_script_dir():
+    try:
+        return os.path.dirname(os.path.abspath(__file__))
+    except Exception:
+        return os.getcwd()
+
+
+def _build_manual_protect_set():
+    s = set()
+    for c in MANUAL_PROTECT_CODES:
+        if not isinstance(c, str):
+            continue
+        c = c.strip()
+        if c and c in CODE_LIST:
+            s.add(c)
+        elif c and c not in CODE_LIST:
+            log_info(f'[手工保护] 参数 MANUAL_PROTECT_CODES 中 {c} 不在 CODE_LIST，已忽略')
+    jp = os.path.join(_strategy_script_dir(), 'manual_protect.json')
+    if os.path.isfile(jp):
+        try:
+            with open(jp, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            arr = data if isinstance(data, list) else (data.get('codes') if isinstance(data, dict) else None)
+            if not isinstance(arr, list):
+                arr = []
+            for c in arr:
+                if isinstance(c, str) and c.strip() in CODE_LIST:
+                    s.add(c.strip())
+        except Exception as e:
+            log_info(f'[手工保护] 读取 manual_protect.json 失败: {e}')
+    return frozenset(s)
+
+
+def _is_manual_protect(code):
+    if code in gvar.manual_protect_set:
+        return True
+    try:
+        return bool(gvar.strategy_position.get(code, {}).get('manual'))
+    except Exception:
+        return False
+
+
+def _context_date_key(ContextInfo):
+    if gvar.is_backtest:
+        try:
+            timetag = ContextInfo.get_bar_timetag(getattr(ContextInfo, 'barpos', 0))
+            d = timetag_to_datetime(timetag, '%Y%m%d')
+            if d:
+                return str(d)[:8]
+        except Exception:
+            pass
+    return datetime.now().strftime('%Y%m%d')
+
+
+def _mark_trs_stop_sold(ContextInfo, code):
+    d = _context_date_key(ContextInfo)
+    if not d:
+        return
+    if not isinstance(getattr(gvar, 'trs_stop_sold_by_date', None), dict):
+        gvar.trs_stop_sold_by_date = {}
+    s = gvar.trs_stop_sold_by_date.get(d)
+    if not isinstance(s, set):
+        s = set(s or [])
+    s.add(code)
+    gvar.trs_stop_sold_by_date[d] = s
+
+
+def _trs_stop_sold_codes(date_key):
+    d = str(date_key)[:8] if date_key else ''
+    s = getattr(gvar, 'trs_stop_sold_by_date', {}).get(d, set())
+    return set(s or [])
+
+
+def _trs_stop_pct_for_code(code):
+    pct = TRS_STOP_PCT_BY_CODE.get(code, STRATEGY_TRS_STOP_PCT)
+    try:
+        return float(pct)
+    except (TypeError, ValueError):
+        return None
+
+
+def _momentum_delta_for_code(code):
+    try:
+        if getattr(gvar, 'score_df', None) is None:
+            return None
+        v = gvar.score_df.loc[code, 'momentum_delta']
+        f = float(v)
+        return f if f == f else None
+    except Exception:
+        return None
+
+
+def _buy_delta_ok(code):
+    if not BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE:
+        return True
+    d = _momentum_delta_for_code(code)
+    return d is not None and d > 0
+
+
+def _calc_market_filter_momentum(ContextInfo, end_date):
+    try:
+        lookback = max(1, int(MARKET_FILTER_LOOKBACK_DAYS))
+    except (TypeError, ValueError):
+        lookback = 5
+    try:
+        data = ContextInfo.get_market_data_ex(
+            fields=['close'],
+            stock_code=[MARKET_FILTER_INDEX],
+            period='1d',
+            end_time=end_date,
+            count=lookback + 1,
+            dividend_type='none',
+            fill_data=False,
+            subscribe=False,
+        )
+        df = data.get(MARKET_FILTER_INDEX) if data else None
+        if df is None or len(df) < lookback + 1:
+            return None
+        close = df['close'].astype(float)
+        first = float(close.iloc[0])
+        last = float(close.iloc[-1])
+        if first <= 0:
+            return None
+        return 100.0 * (last / first - 1.0)
+    except Exception as e:
+        log_info(f'[市场过滤] 计算{MARKET_FILTER_INDEX}近{MARKET_FILTER_LOOKBACK_DAYS}日收益率失败: {e}')
+        return None
+
+
+def _startup_download_recent_history():
+    '''
+    仅实盘：启动时批量 download_history_data，补全 CODE_LIST 及市场过滤指数近期 1d/5m/1m。
+    end 为空表示下载到客户端当前可用的最新区间。
+    '''
+    if getattr(gvar, 'is_backtest', True):
+        return
+    if not STARTUP_DOWNLOAD_RECENT_ENABLED:
+        return
+    try:
+        n = max(1, int(STARTUP_DOWNLOAD_LOOKBACK_DAYS))
+    except (TypeError, ValueError):
+        n = 7
+    periods = tuple(STARTUP_DOWNLOAD_PERIODS) if STARTUP_DOWNLOAD_PERIODS else ('1d', '5m', '1m')
+    try:
+        start = (datetime.now().date() - timedelta(days=n)).strftime('%Y%m%d')
+    except Exception:
+        start = datetime.now().strftime('%Y%m%d')
+    codes = list(CODE_LIST)
+    ix = MARKET_FILTER_INDEX.strip() if isinstance(MARKET_FILTER_INDEX, str) else ''
+    if ix and ix not in codes:
+        codes.append(ix)
+    total = len(codes) * len(periods)
+    ok = 0
+    failed = []
+
+    log_info('[行情预下载] 启动：约 %d 日历天 periods=%s codes=%d tasks=%d start=%s end=latest'
+             % (n, ','.join(periods), len(codes), total, start))
+
+    for code in codes:
+        for period in periods:
+            try:
+                download_history_data(code, period, start, '')
+                ok += 1
+            except Exception as e:
+                failed.append((code, period, str(e)))
+
+    log_info('[行情预下载] 完成：成功 %d / %d' % (ok, total))
+    if failed:
+        for code, period, err in failed[:20]:
+            log_info('[行情预下载] 失败 %s %s : %s' % (code, period, err))
+        if len(failed) > 20:
+            log_info('[行情预下载] … 另有 %d 条失败省略' % (len(failed) - 20))
+
+
+def init(ContextInfo):
+    '''
+    策略初始化函数
+    '''
+    # 设定交易账号
+    ContextInfo.set_account(ACCOUNT_ID)
+    
+    # 记录程序启动时间，将时间提前，防止本地电脑时间比服务器的快
+    gvar.stg_start_dt = datetime.now() - timedelta(seconds=10)
+    
+    # 判断是否为回测模式
+    gvar.is_backtest = ContextInfo.do_back_test
+
+    if gvar.is_backtest:
+        log_info('目前是回测模式')
+        gvar.quick_trade = 0
+        gvar.bt_rotation_date = None
+        gvar.bt_handlebar_banner_date = None
+        gvar.manual_protect_set = frozenset()
+        gvar.prev_momentum_by_code = {}
+        gvar.ranked_list = []
+        gvar.momentum_ranked_list = []
+        gvar.score_df = None
+        gvar.market_filter_is_range = False
+        gvar.market_filter_momentum = None
+        gvar.trs_stop_sold_by_date = {}
+    else:
+        log_info('目前是实盘模式')
+        gvar.quick_trade = 1
+        gvar.prev_momentum_by_code = {}
+        gvar.ranked_list = []
+        gvar.momentum_ranked_list = []
+        gvar.score_df = None
+        gvar.market_filter_is_range = False
+        gvar.market_filter_momentum = None
+        gvar.trs_stop_sold_by_date = {}
+
+        _startup_download_recent_history()
+
+        gvar.manual_protect_set = _build_manual_protect_set()
+        if gvar.manual_protect_set:
+            log_info(f'[手工保护] 轮动与止损不卖出: {sorted(gvar.manual_protect_set)}')
+
+        # 初始化策略相关文件
+        init_strategy_files()
+        # 加载策略持仓文件
+        load_strategy_position()
+        # 获取实际账户持仓并校验持仓数据
+        verify_and_update_position()
+        # 检查和处理历史订单
+        handle_history_orders(ContextInfo)
+        
+        # 设置定时任务
+        if datetime.now().strftime('%H:%M:%S') <= STRATEGY_TRADETIME:
+            stg_run_time = gvar.stg_start_dt.strftime('%Y-%m-%d') + ' ' + STRATEGY_TRADETIME
+            log_info(f'策略[{STRATEGY_NAME}]将在 [{stg_run_time}] 开始交易，请等待...')
+        else:
+            if datetime.now().strftime('%H:%M:%S') < '15:00:00':
+                stg_run_time = (datetime.now() + timedelta(seconds=3)).strftime('%Y-%m-%d %H:%M:%S')
+                log_info(f'策略[{STRATEGY_NAME}]立即开始交易...')
+            else:
+                stg_run_time = (gvar.stg_start_dt + timedelta(days=1)).strftime('%Y-%m-%d') + ' ' + STRATEGY_TRADETIME
+                log_info(f'今日市场已收盘，策略[{STRATEGY_NAME}]将在 [{stg_run_time}] 开始交易，请等待...')
+
+        # 定时执行ETF轮动策略，在设定的时间执行一次
+        ContextInfo.run_time('execute_rotation_trade', '1nDay', stg_run_time)
+        
+        # 每隔10秒检查一次委托单，对超时未全部成交的委托进行撤单
+        ContextInfo.run_time('handle_pending_orders', '10nSecond', stg_run_time)
+
+        # 每隔2秒检查一次待撤单，对已撤单成功的委托进行重新下单
+        ContextInfo.run_time('handle_canceling_orders', '2nSecond', stg_run_time)
+
+        # 跟踪止损（与趋势线 TRS 同类逻辑），盘中定时检查
+        ContextInfo.run_time('check_trailing_stop_and_sell', '10nSecond', stg_run_time)
+
+        
+def handlebar(ContextInfo):
+    '''
+    K线处理函数
+    '''
+    
+    # 实盘模式下不使用handlebar函数执行交易
+    if not gvar.is_backtest:
+        return
+    
+    barpos = getattr(ContextInfo, 'barpos', 0)
+    timetag = ContextInfo.get_bar_timetag(barpos)
+    today = timetag_to_datetime(timetag, '%Y%m%d')
+    hhmmss_str = timetag_to_datetime(timetag, '%H%M%S')
+    hhmmss = int(hhmmss_str) if hhmmss_str and hhmmss_str.isdigit() else 0
+    period = getattr(ContextInfo, 'period', '1d')
+    is_daily = _is_daily_period(period)
+
+    if gvar.bt_handlebar_banner_date != today:
+        gvar.bt_handlebar_banner_date = today
+        log_info(f'------------{today}------------')
+
+    # 止损：与动量轮动解耦；主图 K 仅作触发节奏，取价用 TRS_STOP_BAR_PERIOD（5m）
+    if STRATEGY_TRS_STOP_PCT is not None or TRS_STOP_PCT_BY_CODE:
+        if is_daily or _in_a_share_trading_session(hhmmss):
+            check_trailing_stop_and_sell(ContextInfo)
+
+    # 轮动：与实盘 1nDay+STRATEGY_TRADETIME 对齐，每个交易日至多一次
+    if _should_run_rotation_backtest(today, hhmmss, is_daily):
+        execute_rotation_trade(ContextInfo)
+
+
+def calculate_etf_scores(ContextInfo):
+    '''
+    计算候选池所有ETF的动量得分
+    '''
+    # 当前交易日
+    today = timetag_to_datetime(ContextInfo.get_bar_timetag(ContextInfo.barpos), '%Y%m%d')
+    # 上一个交易日
+    previous_date = get_previous_nth_trading_date(ContextInfo, today) 
+
+    # 获取ETF的历史价格数据：多取 1 天，用于比较当前动量与前一交易日动量
+    price_dict = ContextInfo.get_market_data_ex(fields=['open','high','low','close'], stock_code=CODE_LIST, period='1d', end_time=previous_date, 
+                                                count=N_DAYS + 1, dividend_type='back', fill_data=False, subscribe=False)
+    
+    score_df = pd.DataFrame(np.nan, index=CODE_LIST, columns=['score', 'momentum', 'prev_momentum', 'momentum_delta'])
+
+    for code in score_df.index:
+        try:
+            df = price_dict[code]  
+            
+            if (df is None) or (df.shape[0] < N_DAYS):
+                continue
+            
+            df = df.copy()
+            # 价格中枢
+            df['pivot'] = (df['open'] + df['high'] + df['low'] + df['close']) / 4.0
+            df_curr = df.iloc[-N_DAYS:]
+            
+            # 动量（斜率过大易回调，用阈值过滤）
+            momentum = 100 * np.log(df_curr['pivot'].iloc[-1] / df_curr['pivot'].iloc[0])
+            prev_momentum = np.nan
+            if df.shape[0] >= N_DAYS + 1:
+                df_prev = df.iloc[-N_DAYS - 1:-1]
+                prev_momentum = 100 * np.log(df_prev['pivot'].iloc[-1] / df_prev['pivot'].iloc[0])
+            
+            # 效率系数
+            direction = abs(np.log(df_curr['pivot'].iloc[-1]) - np.log(df_curr['pivot'].iloc[0]))
+            volatility = np.log(df_curr['pivot']).diff().abs().sum()
+            efficiency_ratio = direction / volatility if volatility > 0 else np.nan
+            
+            # ETF动量得分 = 动量 x 效率系数
+            score = momentum * efficiency_ratio
+            score_df.loc[code, 'score'] = score
+            score_df.loc[code, 'momentum'] = momentum
+            score_df.loc[code, 'prev_momentum'] = prev_momentum
+            score_df.loc[code, 'momentum_delta'] = momentum - prev_momentum if prev_momentum == prev_momentum else np.nan
+        except Exception as e:
+            log_info(f'[{code}] 得分计算遇到错误: {str(e)}')
+
+    # 分数从大到小排列
+    score_df = score_df.dropna(subset=['score']).sort_values(by='score', ascending=False)
+    ranked_list = score_df.index.tolist()
+    momentum_ranked_list = score_df.sort_values(by='momentum', ascending=False).index.tolist()
+
+    gvar.momentum_by_code = {c: float(score_df.loc[c, 'momentum']) for c in score_df.index}
+    gvar.prev_momentum_by_code = {
+        c: float(score_df.loc[c, 'prev_momentum'])
+        for c in score_df.index
+        if score_df.loc[c, 'prev_momentum'] == score_df.loc[c, 'prev_momentum']
+    }
+    gvar.ranked_list = ranked_list
+    gvar.momentum_ranked_list = momentum_ranked_list
+    gvar.score_df = score_df
+
+    hs300_mom = _calc_market_filter_momentum(ContextInfo, previous_date)
+    gvar.market_filter_momentum = hs300_mom
+    gvar.market_filter_is_range = False
+    if hs300_mom is not None and abs(float(hs300_mom)) < float(MARKET_FILTER_ABS_RETURN_THRESHOLD):
+        gvar.market_filter_is_range = True
+        gvar.select_list = []
+        log_info(
+            f'[市场过滤] {MARKET_FILTER_INDEX}近{MARKET_FILTER_LOOKBACK_DAYS}日收益率={hs300_mom:.2f}% '
+            f'< {MARKET_FILTER_ABS_RETURN_THRESHOLD:.2f}%，判定震荡，目标仓位降为0'
+        )
+        log_info(f'[{today}]得分排序结果:\n{score_df}')
+        log_info(f'[{today}]选中的ETF: {gvar.select_list}')
+        return
+
+    # 只买入「动量未超过各标的自身阈值」的 ETF：自高分向下跳过超阈，直至凑满 SELECT_NUM
+    select_list = []
+    skipped_over_ceiling = []
+    stop_sold_today = _trs_stop_sold_codes(today)
+    skipped_stop_sold = []
+    for code in ranked_list:
+        if code in stop_sold_today:
+            skipped_stop_sold.append(code)
+            continue
+        mom = float(score_df.loc[code, 'momentum'])
+        cap = MOMENTUM_CEILING_BY_CODE.get(code, MOMENTUM_CEILING)
+        if cap is not None and mom > cap:
+            skipped_over_ceiling.append((code, mom, cap))
+            continue
+        select_list.append(code)
+        if len(select_list) >= SELECT_NUM:
+            break
+    if skipped_over_ceiling:
+        log_info(
+            '[轮动筛选] 动量>单标的阈不买: '
+            + '; '.join(f'{c} 动{mom:.1f}>阈{cap}' for c, mom, cap in skipped_over_ceiling)
+        )
+    if skipped_stop_sold:
+        log_info(
+            '[轮动筛选] 当日已跟踪止损卖出，不再买回: '
+            + ', '.join(skipped_stop_sold)
+        )
+    gvar.select_list = select_list
+    if len(select_list) < SELECT_NUM:
+        log_info(
+            f'[{today}] 未选满 {SELECT_NUM} 只（多数动量已超各标的阈值或数据不足），实际目标: {gvar.select_list}'
+        )
+
+    log_info(f'[{today}]得分排序结果:\n{score_df}')
+    log_info(f'[{today}]选中的ETF: {gvar.select_list}')
+
+
+def _backtest_bar_close(price_dict, code):
+    '''
+    回测中取 5m close。无数据或空表返回 None；有数据时用 iloc[-1]（与 count 根中最后一根对齐 end_time）。
+    '''
+    ent = price_dict.get(code)
+    if ent is None:
+        return None
+    try:
+        col = ent['close']
+    except (KeyError, TypeError):
+        return None
+    if col is None or len(col) < 1:
+        return None
+    try:
+        return float(col.iloc[-1])
+    except (TypeError, ValueError):
+        return None
+
+
+def _backtest_bar_field(price_dict, code, field):
+    '''
+    回测中取指定字段的 5m K 价格。日 K 主图轮动时，行情已锚定到 STRATEGY_TRADETIME。
+    '''
+    ent = price_dict.get(code)
+    if ent is None:
+        return None
+    try:
+        col = ent[field]
+    except (KeyError, TypeError):
+        return None
+    if col is None or len(col) < 1:
+        return None
+    try:
+        return float(col.iloc[-1])
+    except (TypeError, ValueError):
+        return None
+
+
+def _backtest_rotation_buy_price(price_dict, code):
+    '''
+    回测轮动买入用交易时点价格估算股数：优先取 09:40 这根 5m K 的 open，
+    避免用该 K 未来 close 算量导致柜台按交易时点价校验时资金不足。
+    '''
+    px = _backtest_bar_field(price_dict, code, 'open')
+    if px is not None and px > 0:
+        return px
+    return _backtest_bar_close(price_dict, code)
+
+
+def _live_has_pending_strategy_sells_for_codes(code_set):
+    '''本策略对上述代码是否存在未全部成交的卖出委托（用于轮动先卖后买等待）。异常时返回 None 表示未知。'''
+    if not code_set:
+        return False
+    try:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    except Exception as e:
+        log_info('实盘轮动：查询委托列表失败 %s' % e)
+        return None
+    if not order_list:
+        return False
+    pending_status = (
+        ORDER_STATUS['WAIT_REPORTING'],
+        ORDER_STATUS['REPORTED'],
+        ORDER_STATUS['REPORTED_CANCEL'],
+        ORDER_STATUS['PARTSUCC_CANCEL'],
+        ORDER_STATUS['PART_SUCC'],
+    )
+    for order in order_list:
+        try:
+            code = order.m_strInstrumentID + '.' + order.m_strExchangeID
+            if code not in code_set:
+                continue
+            if int(getattr(order, 'm_nOffsetFlag', 0) or 0) != int(ORDER_DIRECTION['SELL']):
+                continue
+            st = int(getattr(order, 'm_nOrderStatus', -1))
+            if st in pending_status:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _live_wait_after_rotation_sells(sold_codes_set):
+    '''轮动发卖后等待：直至上述代码无未结卖单或超时，再给 m_dAvailable 一点时间后买入。'''
+    if gvar.is_backtest:
+        return
+    if not sold_codes_set:
+        ttime.sleep(0.2)
+        return
+    try:
+        init_sleep = max(0.0, float(LIVE_ROTATION_POST_SELL_INITIAL_SLEEP_SEC))
+    except (TypeError, ValueError):
+        init_sleep = 0.5
+    if init_sleep > 0:
+        ttime.sleep(init_sleep)
+    try:
+        max_wait = max(0.5, float(LIVE_ROTATION_POST_SELL_MAX_WAIT_SEC))
+    except (TypeError, ValueError):
+        max_wait = 20.0
+    try:
+        poll = max(0.1, float(LIVE_ROTATION_POST_SELL_POLL_SEC))
+    except (TypeError, ValueError):
+        poll = 0.5
+    deadline = ttime.time() + max_wait
+    logged = False
+    while ttime.time() < deadline:
+        pending = _live_has_pending_strategy_sells_for_codes(sold_codes_set)
+        if pending is None:
+            log_info('实盘轮动：委托查询不可用，额外等待 3s 后按当前可用买入')
+            ttime.sleep(3.0)
+            return
+        if not pending:
+            ttime.sleep(0.2)
+            log_info('实盘轮动：本策略对上述标的的卖单已了结或已无挂单，继续按可用资金买入')
+            return
+        if not logged:
+            log_info(
+                '实盘轮动：检测到未结卖单，轮询等待（最长 %.0fs，每 %.1fs 查一次）…'
+                % (max_wait, poll)
+            )
+            logged = True
+        ttime.sleep(poll)
+    log_info(
+        '实盘轮动：等待卖单结束已达 %.0fs，仍将按当前 m_dAvailable 下买单（若卖未全成可能资金仍不足）'
+        % max_wait
+    )
+    ttime.sleep(0.2)
+
+
+def execute_rotation_trade(ContextInfo):
+    '''
+    执行轮动交易（止损由 handlebar 每 K / 实盘定时器单独检查）
+    '''
+    today = timetag_to_datetime(ContextInfo.get_bar_timetag(ContextInfo.barpos), '%Y%m%d')
+    
+    # 计算候选池所有ETF的动量得分并选择前SELECT_NUM个ETF
+    calculate_etf_scores(ContextInfo)
+    
+    # 获取当前持仓（实盘在禁止文件IO时直接从柜台获取，否则使用策略内存持仓）
+    if gvar.is_backtest:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
+    elif BROKER_FORBIDS_FILE_IO:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
+    else:
+        position_dict = gvar.strategy_position
+    hold_list = list(position_dict.keys())
+
+    momentum_drop_hold_codes = set()
+    try:
+        drop_threshold = float(MOMENTUM_DROP_EXIT_THRESHOLD)
+    except (TypeError, ValueError):
+        drop_threshold = -1.0
+    for code in hold_list:
+        if code not in CODE_LIST:
+            continue
+        mom = gvar.momentum_by_code.get(code) if isinstance(gvar.momentum_by_code, dict) else None
+        prev_mom = gvar.prev_momentum_by_code.get(code) if isinstance(gvar.prev_momentum_by_code, dict) else None
+        if mom is None or prev_mom is None:
+            continue
+        try:
+            mom_f = float(mom)
+            prev_f = float(prev_mom)
+        except (TypeError, ValueError):
+            continue
+        delta_f = mom_f - prev_f
+        if delta_f < drop_threshold:
+            momentum_drop_hold_codes.add(code)
+
+    if momentum_drop_hold_codes:
+        log_info(
+            '[持仓动量下降退出] '
+            + '; '.join(
+                '%s 当前%.2f 前日%.2f delta=%.2f < %.2f'
+                % (
+                    c,
+                    float(gvar.momentum_by_code.get(c)),
+                    float(gvar.prev_momentum_by_code.get(c)),
+                    float(gvar.momentum_by_code.get(c)) - float(gvar.prev_momentum_by_code.get(c)),
+                    drop_threshold,
+                )
+                for c in sorted(momentum_drop_hold_codes)
+            )
+        )
+        old_select = list(gvar.select_list)
+        stop_sold_today = _trs_stop_sold_codes(today)
+        if getattr(gvar, 'market_filter_is_range', False):
+            gvar.select_list = []
+            log_info(f'[持仓动量下降退出] 市场震荡过滤生效，目标从 {old_select} 调整为空仓')
+        else:
+            try:
+                top_n = max(1, int(MOMENTUM_REPLACEMENT_TOP_N))
+            except (TypeError, ValueError):
+                top_n = 5
+            replacement_pool = []
+            for candidate in (getattr(gvar, 'momentum_ranked_list', []) or [])[:top_n]:
+                if candidate in momentum_drop_hold_codes or candidate in stop_sold_today:
+                    continue
+                mom = gvar.momentum_by_code.get(candidate) if isinstance(gvar.momentum_by_code, dict) else None
+                if mom is None:
+                    continue
+                cap = MOMENTUM_CEILING_BY_CODE.get(candidate, MOMENTUM_CEILING)
+                if cap is not None and float(mom) > float(cap):
+                    continue
+                delta = _momentum_delta_for_code(candidate)
+                if delta is None or delta <= 0:
+                    continue
+                replacement_pool.append((candidate, delta))
+            replacement_pool.sort(key=lambda x: x[1], reverse=True)
+            new_select = [c for c, _delta in replacement_pool[:SELECT_NUM]]
+            gvar.select_list = new_select
+            if replacement_pool:
+                log_info(
+                    '[持仓动量下降退出] 替代池=动量前%d，按 momentum_delta 最大且>0选择: %s'
+                    % (top_n, '; '.join('%s delta=%.2f' % (c, d) for c, d in replacement_pool))
+                )
+            log_info(f'[持仓动量下降退出] 目标从 {old_select} 调整为 {gvar.select_list}')
+    elif getattr(gvar, 'market_filter_is_range', False):
+        gvar.select_list = []
+        log_info('[市场过滤] 震荡期不新开仓，目标持仓为空')
+    
+    log_info(f'当前持仓: {hold_list}')
+    log_info(f'目标持仓: {gvar.select_list}')
+    
+    # 获取最新行情数据（只需候选池，只卖策略池内的ETF）
+    if gvar.is_backtest:
+        # 回测：轮动锚定 STRATEGY_TRADETIME，买入用该 5m K 的 open 估算和委托
+        rot_end = _rotation_backtest_price_end_time(ContextInfo)
+        price_dict_bt = ContextInfo.get_market_data_ex(fields=['open', 'close'], stock_code=CODE_LIST, period='5m',
+                                                end_time=rot_end, count=1, dividend_type=ContextInfo.dividend_type, fill_data=True, subscribe=True)
+        price_dict = price_dict_bt
+    else:
+        price_dict = ContextInfo.get_full_tick(CODE_LIST)
+    
+    # 只卖出策略池内、且不在目标持仓内的ETF；非策略池持仓保留不卖
+    sell_volume = 0
+    sell_proceeds_est = 0.0  # 仅日志：本轮名义卖出额；买量一律以等待后账户 m_dAvailable 为准
+    sold_codes_for_wait = set()  # 实盘：本轮已下卖单的代码，用于先卖后买轮询等结单
+    for code in hold_list:
+        if code not in CODE_LIST:
+            log_info(f'[{code}] 非策略池持仓，保留')
+            continue
+        if _is_manual_protect(code):
+            log_info(f'[{code}] 手工保护持仓，轮动不卖出')
+            continue
+        cap = MOMENTUM_CEILING_BY_CODE.get(code, MOMENTUM_CEILING)
+        mom = gvar.momentum_by_code.get(code) if isinstance(gvar.momentum_by_code, dict) else None
+        overheat = (mom is not None and cap is not None and float(mom) > float(cap))
+        momentum_drop = code in momentum_drop_hold_codes
+        should_sell = (code not in gvar.select_list) or overheat or momentum_drop
+        if not should_sell:
+            log_info(f'继续持有[{code}]')
+            continue
+        if overheat:
+            log_info(f'[{code}] 动量{float(mom):.2f} > 单标的阈值{cap}，轮动卖出')
+        if momentum_drop:
+            prev_mom = gvar.prev_momentum_by_code.get(code)
+            log_info(
+                f'[{code}] 持仓动量下降 delta={float(mom) - float(prev_mom):.2f} < {float(MOMENTUM_DROP_EXIT_THRESHOLD):.2f}，轮动卖出'
+            )
+        if code not in price_dict or price_dict[code] is None:
+            log_info(f'跳过卖出 [{code}]：无行情数据')
+            continue
+        volume = position_dict[code]['volume']
+        if gvar.is_backtest:
+            price = _backtest_bar_close(price_dict, code)
+            if price is None:
+                log_info(f'跳过卖出 [{code}]：当前 bar 无收盘价')
+                continue
+        else:
+            price = price_dict[code]['lastPrice']
+
+        if volume > 0:
+            sell_volume += volume
+            try:
+                sell_proceeds_est += float(volume) * float(price)
+            except (TypeError, ValueError):
+                pass
+            if momentum_drop:
+                tag = ' 持仓动量下降'
+            elif overheat:
+                tag = ' 超阈值'
+            else:
+                tag = ' 轮动换仓'
+            msg = f'卖出 [{code}] {volume} 份，最新价格: {price:.3f}{tag}'
+            log_info(msg)
+            uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+            passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, code,
+                     PRTYPE_OPPOSITEBEST, -1, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+            if not gvar.is_backtest:
+                sold_codes_for_wait.add(code)
+    
+    if sell_volume > 0:
+        if gvar.is_backtest:
+            sec = float(BACKTEST_POST_SELL_SLEEP_SEC)
+            if sell_proceeds_est > 0:
+                log_info('回测轮动：本轮名义卖出合计约 %.2f 元，等待 %.1fs 后再用可用资金委托买入' % (sell_proceeds_est, sec))
+            else:
+                log_info('回测轮动：等待 %.1fs 后再用可用资金委托买入' % sec)
+            ttime.sleep(sec)
+        else:
+            _live_wait_after_rotation_sells(sold_codes_for_wait)
+    
+    # 买入目标持仓的ETF
+    buy_list = [code for code in gvar.select_list if code not in hold_list]
+    if buy_list and BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE:
+        eligible_buy_list = []
+        for code in buy_list:
+            delta = _momentum_delta_for_code(code)
+            if delta is not None and delta <= 0:
+                log_info(f'跳过买入 [{code}]：momentum_delta={delta} <= 0，动量未继续上升')
+                continue
+            if delta is None:
+                log_info(
+                    f'买入 [{code}]：momentum_delta 不可用（多为日线不足 N_DAYS+1），'
+                    f'不拦截下单；若需严格 delta>0 请保证历史长度'
+                )
+            eligible_buy_list.append(code)
+        buy_list = eligible_buy_list
+        
+    if len(buy_list) > 0:
+        # 获取账户信息
+        account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+        # 确定策略占用资金，由于费率、滑点、撤单再下单等影响，建议不要100%满仓
+        if gvar.is_backtest:
+            try:
+                base_avail = float(account.m_dAvailable)
+            except (TypeError, ValueError):
+                base_avail = 0.0
+            log_info('回测轮动：买入按卖出后可用资金 m_dAvailable=%.2f（×系数 %.4f）' % (base_avail, BACKTEST_ROTATION_BUY_CASH_FACTOR))
+            cash = BACKTEST_ROTATION_BUY_CASH_FACTOR * base_avail
+            # 平均分配资金
+            cash_per_code = cash / len(buy_list) 
+        else:
+            # 实盘：MONEY 模式先看柜台可用；可用≥策略名义资金则按名义买，否则按实际可用买（避免可用不足仍按 15 万算股数导致废单）
+            if ACCOUNT_MODE.upper() == 'MONEY':
+                try:
+                    avail = float(getattr(account, 'm_dAvailable', 0) or 0)
+                except (TypeError, ValueError):
+                    avail = 0.0
+                cap_nominal = float(ACCOUNT_MONEY)
+                if avail + 1e-6 >= cap_nominal:
+                    budget = cap_nominal
+                    log_info(
+                        '实盘轮动：可用资金 %.2f 元≥策略名义 %.2f 元，本轮按名义资金买入（×0.999）'
+                        % (avail, cap_nominal)
+                    )
+                else:
+                    budget = max(0.0, avail)
+                    log_info(
+                        '实盘轮动：可用资金 %.2f 元低于策略名义 %.2f 元，本轮按可用买入（×0.999）'
+                        % (avail, cap_nominal)
+                    )
+                cash = 0.999 * budget
+            else:
+                cash = 0.999 * account.m_dBalance * min(abs(ACCOUNT_RATIO), 1.0)
+            # 平均分配资金
+            cash_per_code = cash / SELECT_NUM
+
+        for code in buy_list:
+            if gvar.is_backtest:
+                price = _backtest_rotation_buy_price(price_dict, code)
+                if price is None:
+                    log_info(f'跳过买入 [{code}]：当前 bar 无交易时点价格')
+                    continue
+            else:
+                price = price_dict[code]['lastPrice']
+            try:
+                px = float(price)
+            except (TypeError, ValueError):
+                px = 0.0
+            if gvar.is_backtest and px > 0:
+                tick = float(BACKTEST_BUY_PRICE_TICK) if BACKTEST_BUY_PRICE_TICK > 0 else 0.001
+                px_raw = px * float(BACKTEST_BUY_PRICE_PAD)
+                px_eff = math.ceil(px_raw / tick - 1e-12) * tick
+                cash_for_vol = max(0.0, float(cash_per_code) - float(BACKTEST_BUY_YUAN_RESERVE))
+                volume = int(cash_for_vol / px_eff / 100) * 100
+                trim = int(BACKTEST_BUY_LOT_TRIM) * 100
+                if trim > 0 and volume >= trim + 100:
+                    volume -= trim
+                while volume >= 100 and (volume * px_eff) > cash_for_vol + 1e-6:
+                    volume -= 100
+            else:
+                volume = int(cash_per_code / px / 100) * 100 if px > 0 else 0
+            
+            if volume >= 100:
+                if gvar.is_backtest and px > 0:
+                    pr_buy, px_buy = PRTYPE_FIXED, round(px, 3)
+                    way = f'回测指定价{px_buy:.3f}'
+                else:
+                    pr_buy, px_buy = PRTYPE_OPPOSITEBEST, -1
+                    way = '对方最优价'
+                msg = f'买入 [{code}] {volume} 份，最新价格: {price:.3f} 委托:{way}'
+                log_info(msg)
+                uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+                passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, 
+                         pr_buy, px_buy, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+                if gvar.is_backtest:
+                    try:
+                        pct = _trs_stop_pct_for_code(code)
+                        if pct > 0 and price and float(price) > 0:
+                            gvar.trs_stop_by_code[code] = float(price) * (1.0 - pct / 100.0)
+                    except (TypeError, ValueError):
+                        pass
+                         
+
+def get_previous_nth_trading_date(ContextInfo, date, n=1):
+    '''
+    获取日期date(可能为非交易日)往前的第n个交易日
+    n=1：上一个交易日，如果date是周末，则上一个交易日是周五；
+    n=2：往前的第2个交易日，也就是上一个交易日的上一个交易日。
+    以此类推...
+    '''
+    
+    if n < 1:
+        return date
+    
+    # 获取完整的交易日序列
+    date_list = ContextInfo.get_market_data_ex(fields=['close'], stock_code=['000300.SH'], period='1d', 
+                end_time=date, count=n+1, dividend_type='none')['000300.SH'].index.tolist()
+    
+    # 如果date是交易日
+    if date == date_list[-1]:
+        previous_date = date_list[0]
+    else:
+        previous_date = date_list[1]
+    
+    return previous_date
+    
+
+def is_trading_time():
+    '''
+    判断当前时间是否是交易时间
+    '''
+    # 获取当前时间
+    now_time = datetime.now().time()
+    # 早盘交易时间
+    morning_start = time(9, 30)
+    morning_end = time(11, 30)
+    # 午盘交易时间
+    afternoon_start = time(13, 00)
+    afternoon_end = time(15, 00)
+    # 判断当前时间是否是交易时间
+    if (morning_start <= now_time < morning_end) or (afternoon_start <= now_time < afternoon_end):
+        return True
+    else:
+        return False
+
+
+def _is_daily_period(period):
+    p = str(period).lower()
+    return p in ('1d', 'day', 'daily')
+
+
+def _strategy_tradetime_hhmmss():
+    parts = STRATEGY_TRADETIME.split(':')
+    return int(parts[0]) * 10000 + int(parts[1]) * 100 + int(parts[2])
+
+
+def _in_a_share_trading_session(hhmmss):
+    '''沪深 ETF 交易时段（不含午休），回测按主图 K 检查止损时用'''
+    if hhmmss < 93000 or hhmmss > 150000:
+        return False
+    if 113000 < hhmmss < 130000:
+        return False
+    return True
+
+
+def _should_run_rotation_backtest(today, hhmmss, is_daily_period):
+    '''回测轮动与实盘每日一次对齐：分钟周期在 STRATEGY_TRADETIME 后首次触发；日线每交易日一次'''
+    if is_daily_period:
+        if gvar.bt_rotation_date == today:
+            return False
+        gvar.bt_rotation_date = today
+        return True
+    tgt = _strategy_tradetime_hhmmss()
+    if hhmmss < tgt:
+        return False
+    if gvar.bt_rotation_date == today:
+        return False
+    gvar.bt_rotation_date = today
+    return True
+
+
+def _trs_stop_backtest_end_time(ContextInfo):
+    '''回测：取 5m K 的 end_time；日 K 主图用当日 15:00 附近最后一根 5m'''
+    barpos = getattr(ContextInfo, 'barpos', 0)
+    timetag = ContextInfo.get_bar_timetag(barpos)
+    period = getattr(ContextInfo, 'period', '1d')
+    is_daily = _is_daily_period(period)
+    full = timetag_to_datetime(timetag, '%Y%m%d%H%M%S')
+    if full and str(full).isdigit() and len(str(full)) >= 14:
+        return str(full)
+    d = timetag_to_datetime(timetag, '%Y%m%d')
+    if d and str(d).isdigit() and len(str(d)) == 8:
+        if is_daily or not full:
+            return str(d) + '150000'
+    return str(d) if d else ''
+
+
+def _rotation_backtest_price_end_time(ContextInfo):
+    '''
+    回测轮动委托价：get_market_data_ex(period=5m) 须指定 end_time，日 K 主图若省略则常返回空表。
+    日 K：锚定到当日 STRATEGY_TRADETIME（如 9:40 前最后一根 5m 的 close）；
+    分钟 K：与止损一致，锚定到当前 bar 时刻。
+    '''
+    barpos = getattr(ContextInfo, 'barpos', 0)
+    timetag = ContextInfo.get_bar_timetag(barpos)
+    period = getattr(ContextInfo, 'period', '1d')
+    is_daily = _is_daily_period(period)
+    d = timetag_to_datetime(timetag, '%Y%m%d')
+    if not d or not str(d).isdigit() or len(str(d)) != 8:
+        return _trs_stop_backtest_end_time(ContextInfo)
+    if is_daily:
+        hhmmss = _strategy_tradetime_hhmmss()
+        return str(d) + str(int(hhmmss)).zfill(6)
+    return _trs_stop_backtest_end_time(ContextInfo)
+
+
+def _trs_stop_clear(code):
+	gvar.trs_stop_by_code.pop(code, None)
+
+
+def _tick_last_low_close(tick):
+	'''get_full_tick 返回字段因终端而异，尽量取 low/last'''
+	if not tick:
+		return None, None, None
+	last = tick.get('lastPrice')
+	if last is None:
+		last = tick.get('last')
+	try:
+		last = float(last) if last is not None else None
+	except (TypeError, ValueError):
+		last = None
+	low = tick.get('low')
+	try:
+		low = float(low) if low is not None else None
+	except (TypeError, ValueError):
+		low = None
+	if last is None and low is None:
+		return None, None, None
+	if low is None:
+		low = last
+	if last is None:
+		last = low
+	return last, low, last
+
+
+def check_trailing_stop_and_sell(ContextInfo):
+	'''
+	跟踪止损：逻辑同趋势线策略（TRS_STOP），默认从建仓后最高价隐含锚点下移 5%。
+	回测/实盘均用 TRS_STOP_BAR_PERIOD（默认 5m）最后一根 K 的 low/close；实盘取数失败时回退 tick。
+	'''
+	if STRATEGY_TRS_STOP_PCT is None and not TRS_STOP_PCT_BY_CODE:
+		return
+	if not gvar.is_backtest and not is_trading_time():
+		return
+
+	position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+	position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
+	candidates = [c for c in position_dict if c in CODE_LIST and position_dict[c]['volume'] > 0 and not _is_manual_protect(c)]
+	if not candidates:
+		return
+
+	end_time = ''
+	price_dict = None
+	use_tick = False
+	try:
+		if gvar.is_backtest:
+			end_time = _trs_stop_backtest_end_time(ContextInfo)
+			div_tp = ContextInfo.dividend_type
+		else:
+			end_time = datetime.now().strftime('%Y%m%d%H%M%S')
+			div_tp = getattr(ContextInfo, 'dividend_type', 'back')
+		price_dict = ContextInfo.get_market_data_ex(
+			fields=['low', 'close'], stock_code=candidates, period=TRS_STOP_BAR_PERIOD,
+			end_time=end_time, count=1, dividend_type=div_tp, fill_data=True, subscribe=True)
+	except Exception as e:
+		log_info(f'[止损] 取{TRS_STOP_BAR_PERIOD}K失败 end={end_time}: {e}')
+		price_dict = None
+	if price_dict is None:
+		if gvar.is_backtest:
+			return
+		use_tick = True
+		price_dict = ContextInfo.get_full_tick(candidates)
+
+	trs_dirty = False
+	for code in list(candidates):
+		vol = position_dict[code]['volume']
+		if vol <= 0:
+			continue
+		pct = _trs_stop_pct_for_code(code)
+		if pct is None or pct <= 0:
+			continue
+		try:
+			if not use_tick:
+				df = price_dict.get(code)
+				if df is None or getattr(df, 'shape', (0,))[0] < 1:
+					continue
+				curr_close = float(df['close'].iloc[-1])
+				curr_low = float(df['low'].iloc[-1])
+			else:
+				last, low, _ = _tick_last_low_close(price_dict.get(code))
+				if last is None:
+					continue
+				curr_close = last
+				curr_low = low
+		except Exception as e:
+			log_info(f'[止损] 取价失败 {code}: {e}')
+			continue
+
+		new_anchor = curr_close * (1.0 - pct / 100.0)
+		prev = gvar.trs_stop_by_code.get(code)
+		if prev is None:
+			gvar.trs_stop_by_code[code] = new_anchor
+			trs_dirty = True
+		else:
+			new_stop = max(prev, new_anchor)
+			if new_stop != prev:
+				trs_dirty = True
+			gvar.trs_stop_by_code[code] = new_stop
+
+		stop_px = gvar.trs_stop_by_code[code]
+		if curr_low <= stop_px:
+			msg = f'[跟踪止损 {pct:.1f}%] 卖出 [{code}] {vol} 份 (L={curr_low:.4f} stop={stop_px:.4f})'
+			log_info(msg)
+			uoi = STRATEGY_NAME + '_止损_' + datetime.now().strftime('%Y%m%d%H%M%S')
+			passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, PRTYPE_OPPOSITEBEST, -1, vol, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+			_mark_trs_stop_sold(ContextInfo, code)
+			_trs_stop_clear(code)
+
+	if trs_dirty and (not gvar.is_backtest) and (not BROKER_FORBIDS_FILE_IO) and gvar.position_file:
+		save_strategy_position()
+
+
+def log_info(message):
+    '''
+    日志信息输出函数
+    回测模式: 只打印信息，不写入日志文件
+    实盘模式: 打印信息，并写入日志文件
+    '''
+
+    print(message)
+    
+    # 如果是实盘模式且券商允许文件IO，则同时写入日志文件
+    if (not gvar.is_backtest) and (not BROKER_FORBIDS_FILE_IO) and (gvar.tradelog_file is not None):
+        try:
+            timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            log_message = f'[{timestamp}] {message}\n'
+            
+            with open(gvar.tradelog_file, 'a', encoding='utf-8') as f:
+                f.write(log_message)
+        except Exception as e:
+            print(f'写入日志失败: {e}')
+
+
+def init_strategy_files():
+    '''
+    初始化策略相关文件（券商禁止文件IO时不创建目录、不读写文件）
+    '''
+    if gvar.is_backtest:
+        return
+
+    if BROKER_FORBIDS_FILE_IO:
+        gvar.strategy_folder = None
+        gvar.position_file = None
+        gvar.tradelog_file = None
+        log_info('券商禁止文件IO，已关闭本地日志与持仓文件读写，持仓从柜台接口获取')
+        return
+
+    # 创建策略文件夹
+    gvar.strategy_folder = os.path.join(STRATEGY_PATH, STRATEGY_NAME)
+    if not os.path.exists(gvar.strategy_folder):
+        os.makedirs(gvar.strategy_folder)
+    
+    # 设置文件路径
+    gvar.position_file = os.path.join(gvar.strategy_folder, 'position.json')
+    gvar.tradelog_file = os.path.join(gvar.strategy_folder, 'tradelog.txt')
+    
+
+def load_strategy_position():
+    '''
+    从文件加载策略持仓（券商禁止文件IO时不读文件，持仓由校验函数从柜台同步）
+    '''
+    if gvar.is_backtest:
+        gvar.strategy_position = {}
+        return
+
+    if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        gvar.strategy_position = {}
+        return
+        
+    if os.path.exists(gvar.position_file):
+        try:
+            with open(gvar.position_file, 'r', encoding='utf-8') as f:
+                raw = json.load(f)
+            gvar.strategy_position = {}
+            gvar.trs_stop_by_code = {}
+            for code, info in raw.items():
+                if not isinstance(info, dict):
+                    continue
+                vol = info.get('volume', 0)
+                gvar.strategy_position[code] = {'volume': int(vol) if vol is not None else 0}
+                if info.get('manual'):
+                    gvar.strategy_position[code]['manual'] = True
+                ts = info.get('trs_stop')
+                if ts is not None:
+                    try:
+                        gvar.trs_stop_by_code[code] = float(ts)
+                    except (TypeError, ValueError):
+                        pass
+            log_info(f'加载策略持仓成功: {gvar.strategy_position}')
+        except Exception as e:
+            log_info(f'加载策略持仓失败: {e}')
+            gvar.strategy_position = {}
+            gvar.trs_stop_by_code = {}
+    else:
+        log_info('策略持仓文件不存在，初始化持仓为空')
+        gvar.strategy_position = {}
+        gvar.trs_stop_by_code = {}
+
+
+def save_strategy_position():
+    '''
+    保存策略持仓到文件（券商禁止文件IO时不写文件）
+    '''
+    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        return
+        
+    try:
+        to_save = {}
+        for code, pos_info in gvar.strategy_position.items():
+            entry = {'volume': pos_info['volume']}
+            if pos_info.get('manual'):
+                entry['manual'] = True
+            if code in gvar.trs_stop_by_code:
+                entry['trs_stop'] = gvar.trs_stop_by_code[code]
+            to_save[code] = entry
+        with open(gvar.position_file, 'w', encoding='utf-8') as f:
+            json.dump(to_save, f)
+    except Exception as e:
+        log_info(f'保存策略持仓失败: {e}')
+
+
+def verify_and_update_position():
+    '''
+    可能存在人工干预策略的情况，导致策略持仓与实际账户持仓不一致，
+    校验并更新策略持仓数据。券商禁止文件IO时仅做内存同步（不写文件），供未禁用文件时使用。
+    '''
+    if gvar.is_backtest:
+        return
+    if BROKER_FORBIDS_FILE_IO:
+        # 无文件时直接按柜台持仓初始化策略内存（仅用于 deal_callback 等内部一致，实盘下单用柜台持仓）
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        gvar.strategy_position = {}
+        for p in position_list:
+            code = p.m_strInstrumentID + '.' + p.m_strExchangeID
+            if code in CODE_LIST and p.m_nVolume > 0:
+                ent = {'volume': p.m_nVolume}
+                if code in gvar.manual_protect_set:
+                    ent['manual'] = True
+                gvar.strategy_position[code] = ent
+        log_info(f'禁止文件IO模式：已从柜台同步持仓到内存 {gvar.strategy_position}')
+        return
+    
+    log_info('开始校验策略持仓与实际账户持仓...')
+    
+    # 获取实际账户持仓
+    position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+    position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: p.m_nVolume for p in position_list}
+
+    log_info(f'实际账户持仓: {position_dict}')
+    log_info(f'策略持仓文件记录: {gvar.strategy_position}')
+    
+    # 校验和更新策略持仓
+    del_code_list = []
+    for code, pos_info in gvar.strategy_position.items():
+        # 如果实际账户中不存在该证券，则从策略持仓中删除
+        if code not in position_dict.keys():
+            del_code_list.append(code)
+            log_info(f'实际账户中不存在证券 {code}，从策略持仓中删除')
+            continue
+        
+        # 如果策略持仓量超过实际账户持仓量，则以实际账户为准
+        if pos_info['volume'] > position_dict[code]:
+            gvar.strategy_position[code]['volume'] = position_dict[code]
+            log_info(f"证券 {code} 策略持仓量 {pos_info['volume']} 超过实际账户持仓量 {position_dict[code]}，以实际账户为准")
+        else:
+            log_info(f"证券 {code} 策略持仓量 {pos_info['volume']} 小于等于实际账户持仓量 {position_dict[code]}，保持不变")
+    
+    # 从策略持仓中删除不在实际账户中的证券
+    for code in del_code_list:
+        del gvar.strategy_position[code]
+        _trs_stop_clear(code)
+
+    # 将实际账户中已有、但策略持仓中缺失的标的同步到策略持仓（解决重启后检测不到持仓、重复买入的问题）
+    # 仅同步候选池内的ETF，避免把非策略的手动持仓误当作策略持仓
+    for code, vol in position_dict.items():
+        if code in CODE_LIST and code not in gvar.strategy_position and vol > 0:
+            ent = {'volume': vol}
+            if code in gvar.manual_protect_set:
+                ent['manual'] = True
+            gvar.strategy_position[code] = ent
+            log_info(f'实际账户存在证券 {code} 持仓 {vol} 份，已同步到策略持仓{"（手工保护）" if ent.get("manual") else ""}')
+
+    # 保存更新后的策略持仓到文件
+    save_strategy_position()
+    log_info(f'校验后的策略持仓: {gvar.strategy_position}')
+    log_info('策略持仓校验和更新完成') 
+
+
+def handle_history_orders(ContextInfo):
+    '''
+    检查历史订单，处理程序意外中断后重启策略的情况
+    '''
+    if gvar.is_backtest:
+        return
+        
+    log_info('检查历史订单...')
+    
+    # 获取当前委托信息，只会出现当日的策略委托单
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        log_info('没有发现本策略相关的历史委托单')
+        return
+    
+    # 当前策略启动的时间字符串
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+
+    # 获取在本次程序启动前的就存在，并且目前仍未结束的委托单，对其全部进行撤单
+    for order in order_list:
+        # 如果委托单的下单时间在当前策略启动时间之后，则跳过
+        order_time_str = order.m_strInsertDate + order.m_strInsertTime
+        if order_time_str >= stg_time_str:
+            continue
+        # 如果委托单仍未结束，则撤单
+        if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+            order_id = order.m_strOrderSysID
+            code = order.m_strInstrumentID + '.' + order.m_strExchangeID
+            cancel(order_id, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+            log_info(f'撤销历史订单: [委托ID]{order_id} [代码]{code} [状态]{order.m_nOrderStatus}')
+    
+    log_info('历史订单检查和处理完成')
+
+
+def handle_pending_orders(ContextInfo):
+    '''
+    处理未全部成交的委托，如果发现超时委托，则进行撤单
+    '''
+    # 如果是回测模式，不需要检查订单
+    if gvar.is_backtest:
+        return
+
+    if not is_trading_time():
+        return
+    
+    # 获取当前策略委托信息，使用策略名称过滤
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+
+    # 获取当前策略启动的时间字符串
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    now_time_str = datetime.now().strftime('%H%M%S')
+    
+    # 筛选需要进行撤单的委托单
+    for order in order_list:
+        # 如果委托单的下单时间在当前策略启动时间之前，则跳过
+        order_time_str = order.m_strInsertDate + order.m_strInsertTime
+        if order_time_str < stg_time_str:
+            continue
+        # 如果委托单已在撤单中，则跳过
+        if order.m_strOrderSysID in gvar.canceling_order_id_list:
+            continue
+        
+        # 如果委托单状态为未全部成交状态并且超时，则进行撤单
+        if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+            interval = datetime.strptime(now_time_str, '%H%M%S') - datetime.strptime(order.m_strInsertTime, '%H%M%S')
+            # 如果委托单下单时间超过ORDER_TIMEOUT秒，则进行撤单
+            if interval.total_seconds() > ORDER_TIMEOUT:
+                code = order.m_strInstrumentID + '.' + order.m_strExchangeID
+                gvar.canceling_order_id_list.append(order.m_strOrderSysID)
+                cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+                log_info(f'发现超时委托: [委托ID]{order.m_strOrderSysID} [证券]{code} [状态]{order.m_nOrderStatus} [已下单]{interval.total_seconds()}秒')
+
+
+def handle_canceling_orders(ContextInfo):
+    '''
+    处理等待撤单成功的委托，重新下单未成交部分
+    '''
+    if gvar.is_backtest or (not gvar.canceling_order_id_list):
+        return
+    
+    if not is_trading_time():
+        return
+
+    log_info(f'待处理 {len(gvar.canceling_order_id_list)} 个等待撤单成功的委托')
+    
+    # 获取当前策略委托信息，使用策略名称过滤
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+        
+    canceling_order_id_list = gvar.canceling_order_id_list
+
+    # 筛选已经撤单成功的委托单，重新下单未成交部分
+    for order in order_list:
+        order_id = order.m_strOrderSysID
+        if order_id not in canceling_order_id_list:
+            continue
+        # 如果委托单仍未撤单成功，则跳过
+        if order.m_nOrderStatus not in [ORDER_STATUS['PART_CANCELED'], ORDER_STATUS['CANCELED']]:
+            continue
+        
+        # 撤单成功，重新进行委托
+        gvar.canceling_order_id_list.remove(order_id)
+        code = order.m_strInstrumentID + '.' + order.m_strExchangeID
+        # 剩余委托量 = 委托原始量 - 已成交量
+        remaining_volume = order.m_nVolumeTotalOriginal - order.m_nVolumeTraded 
+        uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+
+        if order.m_nOffsetFlag == ORDER_DIRECTION['BUY']:
+            remaining_volume = int(remaining_volume / 100) * 100
+        else:
+            remaining_volume = -1 * int(remaining_volume / 100) * 100
+
+        if remaining_volume >= 100:
+            msg = f'委托 {order_id} 撤单成功，重新下单买入 [{code}] {remaining_volume} 份'
+            log_info(msg)
+            passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, PRTYPE_OPPOSITEBEST, -1, remaining_volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+        elif remaining_volume <= -100:
+            msg = f'委托 {order_id} 撤单成功，重新下单卖出 [{code}] {abs(remaining_volume)} 份'
+            log_info(msg)
+            passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, PRTYPE_OPPOSITEBEST, -1, abs(remaining_volume), STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+        else:
+            msg = f'委托 {order_id} 撤单成功，但剩余数量小于100份，无需操作'
+            log_info(msg)
+
+
+def deal_callback(ContextInfo, dealInfo):
+    '''
+    成交回报回调：更新策略持仓/止损锚点。
+    不逐笔打印（与回测一致，只保留轮动里委托单级日志）。
+    '''
+    if gvar.is_backtest:
+        return
+    
+    # 如果投资备注不是本策略的，则跳过
+    if dealInfo.m_strRemark.strip().split('_')[0] != STRATEGY_NAME:
+        return
+
+    # 获取当前策略启动的时间字符串
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    # 如果成交时间在当前策略启动时间之前，则跳过
+    deal_time_str = dealInfo.m_strTradeDate + dealInfo.m_strTradeTime
+    if deal_time_str < stg_time_str:
+        return
+
+    try:
+        code = dealInfo.m_strInstrumentID + '.' + dealInfo.m_strExchangeID
+        direction = 'BUY' if dealInfo.m_nOffsetFlag == ORDER_DIRECTION['BUY'] else 'SELL'
+        update_strategy_position(code, direction, dealInfo.m_nVolume, dealInfo.m_dPrice)
+
+    except Exception as e:
+        log_info(f'deal_callback处理异常: {e}')
+
+
+def update_strategy_position(code, direction, volume, deal_price=None):
+    '''
+    更新策略持仓；deal_price 用于成交后初始化/上移跟踪止损锚点
+    '''
+    if gvar.is_backtest:
+        return
+        
+    if code not in gvar.strategy_position:
+        gvar.strategy_position[code] = {'volume': 0}
+    
+    old_volume = gvar.strategy_position[code]['volume']
+    if direction.upper() == 'BUY':
+        gvar.strategy_position[code]['volume'] += volume
+        if old_volume <= 0:
+            gvar.strategy_position[code]['manual'] = False
+        if deal_price is not None:
+            try:
+                dp = float(deal_price)
+                pct = _trs_stop_pct_for_code(code)
+                if dp > 0 and pct > 0:
+                    new_anchor = dp * (1.0 - pct / 100.0)
+                    prev = gvar.trs_stop_by_code.get(code)
+                    if old_volume <= 0:
+                        gvar.trs_stop_by_code[code] = new_anchor
+                    else:
+                        gvar.trs_stop_by_code[code] = max(prev, new_anchor) if prev is not None else new_anchor
+            except (TypeError, ValueError):
+                pass
+    else:
+        gvar.strategy_position[code]['volume'] -= volume
+        
+    new_volume = gvar.strategy_position[code]['volume']
+    # 不逐笔记账打印：实盘与回测一致，仅以轮动里「委托下单」等行为为主日志；deal 可能多分笔
+   
+    # 如果持仓为0，从字典中删除
+    if new_volume <= 0:
+        del gvar.strategy_position[code]
+        _trs_stop_clear(code)
+        
+    # 保存策略持仓到文件
+    save_strategy_position()
+
+

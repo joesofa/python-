@@ -1,0 +1,1526 @@
+#encoding:gbk
+
+'''
+策略：XGBoost 159949 创业板ETF — 60分钟K线版（回测+实盘一体）【再预测覆盖版】
+在 XGBoost159949策略_60m(4.8实盘).py 基础上：本根 K 收盘后先训练并得「下一根」预测；
+若原计划执行做空(0) 但当前预测下一根为涨(1)，则改为执行做多(1)（不卖出；空仓则按多信号买入）。
+由 XGBoost159949策略.py 日线版另存改编：标签为「下一根60m K 涨跌」。
+标的：159949.SZ；回测请在 QMT 中选择「60分钟」周期与主图一致。
+实盘：做多时**总仓位（含手工仓）**按柜台总持股数计入初始资金预算上限；剩余可买 = 上限股数 ? 当前总持股。**live_strategy_shares** 仍在成交回报中增减，供核对。**空仓信号卖出**：可卖量与预算上限股数取小（不单卖「纯策略记录」而留手工仓）；卖出仍每日最多一次。
+回测：信号空仓时**全仓卖出**（与回测账户持仓一致）；空仓时全仓买、持仓不加仓。
+实盘时点：按「刚走完那根 K」的交易所时间推算下一交易窗口的预约时刻（如 15:00 收线→次日见 LIVE_OVERNIGHT_EXEC_MODE；10:30→当日 10:32；11:30→13:02；14:00→14:02），再叠加 LIVE_EXEC_DELAY_AFTER_DETECT_MIN。
+说明：沪深 60m 第一根为 9:30–10:30 收线，在此之前行情「最后一根」往往仍是昨日 15:00，索引不变则无法靠索引差检测收线。
+回测仅在每根 K 结束触发 handlebar，故「前一日 15:00 的预测」最早在次日首根 60m 收线（标签 10:30）才执行；与实盘对齐请用 LIVE_OVERNIGHT_EXEC_MODE='first60m'（默认）。若改为 'open' 则实盘仍为次日 9:32，与回测在时间上会不一致。
+故增加 catch-up：索引未变但当前时间已过该根的预约执行时点时，直接按该根训练并预约；索引随后从昨日 15:00 推到今日 10:30 时若已处理过同一根则不再重复训练。
+若已过预约时点则当次定时器内仍会立刻下单。
+若 BROKER_FORBIDS_FILE_IO=False：策略记录股数写入策略同目录下 JSON，重启后从文件与柜台持仓恢复；同一 JSON 可写入 live_last_trained_completed_bar 避免 catch-up 重复预约。
+若 BROKER_FORBIDS_FILE_IO=True：写 JSON 仍跳过时**可读** `{策略名}_live_strategy_shares.json`。无存档时 init 将 **live_strategy_shares 与 min(柜台总持股, 预算上限股数)** 对齐，便于与总仓位口径一致。见 restore。
+实盘「本日已卖」标记 xgb_sell_done_ymd：有 JSON 时从文件恢复；禁止文件 IO 时启动会从当日柜台委托中查找本策略标的已成交/部成卖单并恢复，避免重启后再卖一遍。LIVE_SELL_TIME_WINDOW_ENABLED=False 时不限制卖出时段（全天可发卖单，仍受预约执行时点与交易所规则约束）；为 True 时见 LIVE_SELL_TIME_*。
+使用前请安装: pip install xgboost pandas numpy
+风险提示：市场有风险，投资需谨慎。策略仅供学习，不构成投资建议。
+'''
+import os
+import json
+import math
+import sys
+import hmac
+import hashlib
+import base64
+import datetime as _dt
+import requests
+import numpy as np
+import pandas as pd
+import time as ttime
+from datetime import datetime, time, timedelta
+
+try:
+    import xgboost as xgb
+    HAS_XGB = True
+except Exception as e:
+    HAS_XGB = False
+    print(f'未安装 xgboost，请运行: pip install xgboost，错误: {e}')
+
+# =========== 参数设置 ==================
+ACCOUNT_ID = '162011872'
+ACCOUNT_TYPE = 'STOCK'
+ACCOUNT_MODE = 'MONEY'
+ACCOUNT_MONEY = 50000
+ACCOUNT_RATIO = 1
+# 挂单未完全成交超过该秒数则撤单并重报（过短易误撤；ETF 可酌情调大）
+ORDER_TIMEOUT = 60
+# 实盘：True=用限价贴近盘口吃单（卖一+tick / 买一-tick）；False=保持对方最优价(14,-1)易排队
+LIVE_AGGRESSIVE_LIMIT = True
+# 买：卖一价 + EXTRA_TICKS*SIZE；卖：买一价 - 同上；EXTRA=0 则挂在卖一/买一
+LIVE_LIMIT_EXTRA_TICKS = 2
+LIVE_LIMIT_TICK_SIZE = 0.001
+STRATEGY_PATH = r'D:\迅投QMT实盘交易端_一创证券版\python'
+BROKER_FORBIDS_FILE_IO = True
+
+# ======== OSS 状态持久化（HTTP API + V1 签名，兼容 QMT 沙箱）========
+OSS_STATE_ENABLED = True
+OSS_ACCESS_KEY_ID = ''
+OSS_ACCESS_KEY_SECRET = ''
+OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
+# 路径代理：True 时 HTTP 发往本地 oss_proxy；V1 签名仍用真实 bucket/object_key
+OSS_HTTP_PROXY_ENABLED = True
+OSS_HTTP_PROXY_URL = 'http://127.0.0.1:8899'
+OSS_OBJECT_PREFIX = 'XGBoost159949策略60m再预测覆盖/'
+STRATEGY_NAME = 'XGBoost159949策略60m再预测覆盖'
+# 实盘状态文件 `{STRATEGY_NAME}_live_strategy_shares.json` 所在子目录（相对脚本所在目录）；空字符串=与脚本同目录。
+# 读取时若子目录中无文件，会回退尝试脚本旁、以及 STRATEGY_PATH 下与 position.json 同目录等（QMT 实盘脚本目录常与编辑 JSON 的工作区不一致）。
+LIVE_STRATEGY_STATE_SUBDIR = 'XGBoost159949策略60m'
+# 可选：状态 JSON 的绝对路径（非空则优先读；允许写盘时也写此路径）。找不到文件时在日志中列出已尝试路径。
+LIVE_STRATEGY_STATE_ABS_FILE = ''
+
+# K 线周期（须与回测主图、数据下载周期一致）
+BAR_PERIOD = '60m'
+
+# 实盘：在「按 K 线推算的预约时点」基础上再顺延的分钟数（0=严格用下述槽位）
+LIVE_EXEC_DELAY_AFTER_DETECT_MIN = 0
+# 实盘：False=不限制卖出时段（全天可卖，仅受预约时点 execute_xgboost_trade 与每日最多卖一次等逻辑约束）；True=仅在 START–END 内允许发卖单
+LIVE_SELL_TIME_WINDOW_ENABLED = False
+LIVE_SELL_TIME_START = time(10, 32, 0)
+LIVE_SELL_TIME_END = time(10, 35, 59)
+# 15:00 那根 K 训练出的信号，实盘次日何时下单：'first60m'=次日 10:32（与 60m 回测首根收线后执行一致）；'open'=次日 9:32（更贴近开盘，但与回测 handlebar 时点不一致）
+LIVE_OVERNIGHT_EXEC_MODE = 'first60m'
+
+# 标的
+STOCK_CODE = '159949.SZ'
+
+# XGBoost 策略参数（单位为「根 60m K」）
+LOOKBACK = 60         # 特征回溯：20 根 60m K
+TRAIN_MIN_BARS = 40    # 至少多少根有效 K 后才训练
+RETURN_THRESHOLD = 0.0 # 下一根 K 收益率超过此值标为 1，否则 0
+LONG_SIGNAL_MIN_PROBA = 0.20
+# 本版固定启用：原计划 0（卖）且本根收盘后 pred_next==1 时执行改为 1（买/不卖）
+REPREDICT_OVERRIDE_SELL_WHEN_NEXT_BULL = True
+# 回测：True=本根 K 内所有 log_info 合并为一次 print，减少 QMT/终端在「每条 print」前插入的机器时间戳（无法从脚本里关闭客户端前缀）
+BACKTEST_LOG_BATCH_PRINT = True
+XGB_PARAMS = {
+    'max_depth': 6,
+    'n_estimators': 50,
+    'learning_rate': 0.08,
+    'subsample': 0.7,
+    'colsample_bytree': 0.8,
+    'random_state': 42,
+    'use_label_encoder': False,
+    'eval_metric': 'logloss',
+}
+
+# =========== 全局变量 ==================
+class GlobalVariable(object):
+    pass
+gvar = GlobalVariable()
+gvar.stg_start_dt = None
+gvar.is_backtest = True
+gvar.strategy_folder = None
+gvar.position_file = None
+gvar.tradelog_file = None
+gvar.quick_trade = 0
+gvar.strategy_position = {}
+gvar.canceling_order_id_list = []
+gvar.model = None
+gvar.signal_for_today = None   # 上一根 K 收盘时算出的信号：1 多 / 0 空
+gvar.last_executed_bar = None  # 实盘：同一根 K 内定时器去重
+gvar.live_strategy_shares = 0   # 实盘：成交回报累计；买卖额度与总仓位以柜台总持股/可卖+预算上限为准
+# 实盘：K 线推进与延迟下单
+gvar.live_data_last_index = None   # 行情最后一根 K 索引（用于检测「刚走完」的那根）
+gvar.live_exec_at = None           # 该信号应执行的本地时间 datetime
+gvar.live_exec_signal = 0          
+# 待执行信号 0/1
+gvar.live_exec_fired_id = None     # 已执行过的 (bar+slot) 防重复
+gvar.live_exec_from_bar = None     # 产生待执行信号的那根 K 结束时间（日志）
+gvar.live_last_trained_completed_bar = None  # 已对哪根「已完成 K」做过训练+预约（防 10:30 索引才推进时重复）
+gvar.xgb_sell_done_ymd = None      # 已发出卖出委托的交易日 YYYYMMDD
+gvar._bt_log_buf = None            # 回测：非 None 时 log_info 只入缓冲，handlebar 末尾一次 print
+gvar.last_pred_p_up = -1.0       # 实盘/成交回报：最近一次训练得到的 P(涨)
+gvar.last_exec_signal = None     # 实盘/成交回报：最近一次 passorder 使用的执行信号 0/1
+gvar._live_sell_window_logged = None  # 实盘：(ymd, 'early'|'late') 卖出时段日志去重
+
+OPTYPE_BUY = 23
+OPTYPE_SELL = 24
+ORDER_TYPE_VOLUME = 1101
+ORDER_TYPE_MONEY = 1102
+PRTYPE_OPPOSITEBEST = 14
+PRTYPE_FIXED = 11
+ORDER_DIRECTION = {'BUY': 48, 'SELL': 49}
+ORDER_STATUS = {
+    'WAIT_REPORTING': 49, 'REPORTED': 50, 'REPORTED_CANCEL': 51,
+    'PARTSUCC_CANCEL': 52, 'PART_CANCELED': 53, 'CANCELED': 54,
+    'PART_SUCC': 55, 'SUCCEEDED': 56, 'JUNK': 57
+}
+
+
+# ======== OSS HTTP API 工具函数 ========
+
+def _oss_sign_v1(method, object_key='', content_type='', content_md5=''):
+    '''生成 OSS V1 签名头（HMAC-SHA1）。'''
+    date_gmt = _dt.datetime.utcnow().strftime('%a, %d %b %Y %H:%M:%S GMT')
+    resource = '/' + OSS_BUCKET_NAME + '/' + (object_key or '')
+    sts = '\n'.join([method, content_md5, content_type, date_gmt, resource])
+    sig = base64.b64encode(hmac.new(OSS_ACCESS_KEY_SECRET.encode('utf-8'),
+        sts.encode('utf-8'), hashlib.sha1).digest()).decode('utf-8')
+    hdrs = {'Date': date_gmt, 'Authorization': 'OSS ' + OSS_ACCESS_KEY_ID + ':' + sig}
+    if content_type:
+        hdrs['Content-Type'] = content_type
+    return hdrs
+
+
+def _oss_url(object_key=''):
+    '''构建 OSS 对象 URL（路径含 URL 编码）；代理开启时指向本地 oss_proxy。'''
+    from urllib.parse import quote as _quote
+    base = (OSS_HTTP_PROXY_URL if OSS_HTTP_PROXY_ENABLED else OSS_ENDPOINT).rstrip('/')
+    return base + '/' + _quote(object_key, safe='/') if object_key else base + '/'
+
+
+def _oss_read_utf8_body(key):
+    '''GET OSS 对象并返回 UTF-8 文本；404 返回空串，其他状态码抛出。
+    强制用 UTF-8 解码，避免 requests 自动检测编码导致乱码。'''
+    try:
+        hdrs = _oss_sign_v1('GET', key)
+        r = requests.get(_oss_url(key), headers=hdrs, timeout=15)
+        if r.status_code == 404:
+            return ''
+        r.raise_for_status()
+        # 强制 UTF-8 解码，不依赖 requests 的自动编码检测
+        return r.content.decode('utf-8', errors='replace')
+    except Exception as e:
+        if '404' in str(e):
+            return ''
+        raise
+
+
+def _oss_put_utf8_body(key, text, content_type='application/octet-stream'):
+    '''PUT 文本到 OSS 对象；非 200/204 抛出。
+    显式设置 Content-Type charset=utf-8，确保 GET 时能正确解码。'''
+    if isinstance(text, bytes):
+        text = text.decode('utf-8', errors='replace')
+    body = text.encode('utf-8')
+    if 'charset' not in (content_type or ''):
+        content_type = (content_type or 'application/octet-stream') + '; charset=utf-8'
+    hdrs = _oss_sign_v1('PUT', key, content_type=content_type)
+    r = requests.put(_oss_url(key), headers=hdrs, data=body, timeout=30)
+    if r.status_code not in (200, 204):
+        raise RuntimeError('OSS PUT %s status=%d' % (key, r.status_code))
+    return True
+
+
+def _oss_append_tradelog_line(fragment):
+    '''先 GET 旧日志，再拼接新行后 PUT 回 OSS。'''
+    key = OSS_OBJECT_PREFIX + 'tradelog.txt'
+    old = _oss_read_utf8_body(key)
+    if isinstance(fragment, bytes):
+        fragment = fragment.decode('utf-8', errors='replace')
+    new_line = '[%s] %s\n' % (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), fragment)
+    _oss_put_utf8_body(key, old + new_line, 'text/plain')
+
+
+def _init_oss_for_strategy():
+    '''初始化 OSS 状态：设置 gvar 中的 OSS key。'''
+    gvar.oss_key_position = OSS_OBJECT_PREFIX + 'live_strategy_shares.json'
+    gvar.oss_key_pos_json = OSS_OBJECT_PREFIX + 'position.json'
+    gvar.oss_key_tradelog = OSS_OBJECT_PREFIX + 'tradelog.txt'
+    print('[OSS] 实盘状态读写已启用 prefix=%s' % OSS_OBJECT_PREFIX)
+
+
+def _live_strategy_state_path_candidates():
+    name = STRATEGY_NAME + '_live_strategy_shares.json'
+    out = []
+    seen = set()
+
+    def add(p):
+        if not p:
+            return
+        np = os.path.normpath(p)
+        if np not in seen:
+            seen.add(np)
+            out.append(np)
+
+    extra = (LIVE_STRATEGY_STATE_ABS_FILE or '').strip()
+    if extra:
+        add(extra)
+    try:
+        base = os.path.dirname(os.path.abspath(__file__))
+    except Exception:
+        base = STRATEGY_PATH if os.path.isdir(STRATEGY_PATH) else os.getcwd()
+    sub = (LIVE_STRATEGY_STATE_SUBDIR or '').strip()
+    if sub:
+        add(os.path.join(base, sub, name))
+    add(os.path.join(base, name))
+    if STRATEGY_PATH and os.path.isdir(STRATEGY_PATH):
+        add(os.path.join(STRATEGY_PATH, STRATEGY_NAME, name))
+        if sub:
+            add(os.path.join(STRATEGY_PATH, sub, name))
+        add(os.path.join(STRATEGY_PATH, name))
+    return out
+
+
+def _live_strategy_state_path():
+    '''优先写入路径：若配置了 LIVE_STRATEGY_STATE_ABS_FILE 则用其；否则为候选列表第一项。'''
+    extra = (LIVE_STRATEGY_STATE_ABS_FILE or '').strip()
+    if extra:
+        return os.path.normpath(extra)
+    c = _live_strategy_state_path_candidates()
+    return c[0] if c else os.path.join(os.getcwd(), STRATEGY_NAME + '_live_strategy_shares.json')
+
+
+def _norm_code_u(code):
+    return str(code).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+
+
+def _live_sell_time_window_allows():
+    '''
+    实盘卖出时段门控。返回 (是否允许, 原因码 None|'early'|'late')。
+    '''
+    if not LIVE_SELL_TIME_WINDOW_ENABLED:
+        return True, None
+    now_t = datetime.now().time()
+    if now_t < LIVE_SELL_TIME_START:
+        return False, 'early'
+    if now_t > LIVE_SELL_TIME_END:
+        return False, 'late'
+    return True, None
+
+
+def _sync_xgb_sell_done_from_todays_orders():
+    '''
+    禁止文件 IO 时 JSON 不存 sell_done_ymd；启动时从当日委托恢复，避免重启后重复卖出。
+    有 JSON 且已恢复 sell_done 时由 init 跳过调用（见 init）。
+    '''
+    if gvar.is_backtest:
+        return
+    ymd = datetime.now().strftime('%Y%m%d')
+    sym_u = _norm_code_u(STOCK_CODE)
+    order_list = None
+    try:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    except Exception:
+        pass
+    if not order_list:
+        try:
+            order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER')
+        except Exception:
+            order_list = None
+    if not order_list:
+        return
+    for order in order_list:
+        try:
+            od = str(getattr(order, 'm_strInsertDate', '') or '')
+            if len(od) < 8 or od[:8] != ymd:
+                continue
+            code = _norm_code_u(
+                '%s.%s' % (getattr(order, 'm_strInstrumentID', ''), getattr(order, 'm_strExchangeID', ''))
+            )
+            if code != sym_u:
+                continue
+            if getattr(order, 'm_nOffsetFlag', None) != ORDER_DIRECTION['SELL']:
+                continue
+            rm = (getattr(order, 'm_strRemark', '') or '').strip()
+            if rm and rm.split('_')[0] != STRATEGY_NAME:
+                continue
+            traded = int(getattr(order, 'm_nVolumeTraded', 0) or 0)
+            st = getattr(order, 'm_nOrderStatus', None)
+            if traded > 0 or st in (
+                ORDER_STATUS['SUCCEEDED'],
+                ORDER_STATUS['PART_SUCC'],
+                ORDER_STATUS['PARTSUCC_CANCEL'],
+            ):
+                gvar.xgb_sell_done_ymd = ymd
+                log_info('实盘初始化：当日委托已有本策略卖单成交/部成，恢复 sell_done_ymd=%s' % ymd)
+                return
+        except Exception:
+            continue
+
+
+def _live_prune_sell_done_if_not_today():
+    '''sell_done_ymd 仅对「当天」有效，避免 JSON 里残留昨日日期导致今日无法卖。'''
+    if gvar.is_backtest:
+        return
+    ymd = datetime.now().strftime('%Y%m%d')
+    d = gvar.xgb_sell_done_ymd
+    if d and str(d) != ymd:
+        gvar.xgb_sell_done_ymd = None
+
+
+def _counter_position_shares_60m():
+    try:
+        for p in get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION') or []:
+            ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            code = '%s.%s' % (p.m_strInstrumentID, ex)
+            if code.upper() == STOCK_CODE.upper():
+                v = int(getattr(p, 'm_nCanUseVolume', 0) or getattr(p, 'm_nVolume', 0) or 0)
+                return int(v / 100) * 100
+    except Exception:
+        pass
+    return 0
+
+
+def _total_position_shares_etf():
+    '''
+    标的总持股（整百，用 m_nVolume），含 T+1 当日买入暂不可卖部分。
+    「总仓位不超过初始资金对应股数」占用口径用总持股，不单用可卖量。
+    '''
+    try:
+        for p in get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION') or []:
+            ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            code = '%s.%s' % (p.m_strInstrumentID, ex)
+            if code.upper() == STOCK_CODE.upper():
+                v = int(getattr(p, 'm_nVolume', 0) or 0)
+                return int(v / 100) * 100
+    except Exception:
+        pass
+    return 0
+
+
+def _normalize_bar_ts_str(s):
+    if s is None:
+        return None
+    t = str(s).strip().replace('-', '').replace(' ', '').replace(':', '')[:14]
+    return t if len(t) >= 14 else None
+
+
+def _load_persisted_live_state_60m():
+    '''返回 (shares_or_none, sell_done_ymd, last_trained_bar_or_none)。无数据或读失败时 shares 为 None。
+    优先从 OSS 读取；OSS 失败时回退本地文件。
+    '''
+    # 优先 OSS
+    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_position') and gvar.oss_key_position:
+        try:
+            text = _oss_read_utf8_body(gvar.oss_key_position)
+            if text:
+                d = json.loads(text)
+                v = int(d.get('live_strategy_shares', 0) or 0)
+                shares = max(0, int(v / 100) * 100)
+                sy = d.get('sell_done_ymd')
+                sy = str(sy) if sy else None
+                if sy and len(sy) != 8:
+                    sy = None
+                lt = _normalize_bar_ts_str(d.get('live_last_trained_completed_bar'))
+                log_info('[OSS] 读取状态成功 live_strategy_shares=%d sell_done=%s last_trained=%s' % (shares, sy, lt))
+                return shares, sy, lt
+            else:
+                log_info('[OSS] 状态文件不存在（首次运行），将初始化')
+        except Exception as e:
+            log_info('[OSS] 读取状态失败: %s，回退本地' % e)
+    # 回退本地文件
+    candidates = _live_strategy_state_path_candidates()
+    last_err = None
+    for p in candidates:
+        if not os.path.isfile(p):
+            continue
+        try:
+            with open(p, 'r', encoding='utf-8-sig') as f:
+                d = json.load(f)
+            v = int(d.get('live_strategy_shares', 0) or 0)
+            shares = max(0, int(v / 100) * 100)
+            sy = d.get('sell_done_ymd')
+            sy = str(sy) if sy else None
+            if sy and len(sy) != 8:
+                sy = None
+            lt = _normalize_bar_ts_str(d.get('live_last_trained_completed_bar'))
+            return shares, sy, lt
+        except Exception as e:
+            last_err = e
+            continue
+    if not gvar.is_backtest and candidates:
+        miss = [p for p in candidates if not os.path.isfile(p)]
+        if len(miss) == len(candidates):
+            log_info(
+                '实盘：未找到 live_strategy_shares JSON，已搜索 %d 个路径（首项=%s）。'
+                % (len(candidates), candidates[0])
+            )
+        elif last_err is not None:
+            log_info(
+                '实盘：JSON 存在但解析失败（最后错误=%s）。已尝试路径数=%d'
+                % (last_err, len(candidates))
+            )
+    return None, None, None
+
+
+def _silent_file_io_error(e):
+    '''柜台禁止写本地文件时常见异常文案（含拼写变体），不再向 stdout 刷错误行。'''
+    s = str(e).lower()
+    return (
+        'forbidden' in s
+        or 'fileio' in s
+        or 'foribdden' in s
+        or 'foribdde' in s
+        or '禁止' in str(e)
+    )
+
+
+def save_live_strategy_shares_persist_60m():
+    if gvar.is_backtest:
+        return
+    payload = {
+        'live_strategy_shares': int(gvar.live_strategy_shares),
+        'sell_done_ymd': gvar.xgb_sell_done_ymd,
+        'live_last_trained_completed_bar': getattr(
+            gvar, 'live_last_trained_completed_bar', None
+        ),
+    }
+    # 优先 OSS
+    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_position') and gvar.oss_key_position:
+        try:
+            _oss_put_utf8_body(gvar.oss_key_position, json.dumps(payload, ensure_ascii=False), 'application/json')
+            return
+        except Exception as e:
+            print('[OSS] save_live_strategy_shares_persist_60m PUT 失败: %s' % e)
+    # 回退本地
+    if BROKER_FORBIDS_FILE_IO:
+        return
+    try:
+        p = _live_strategy_state_path()
+        dn = os.path.dirname(p)
+        if dn:
+            os.makedirs(dn, exist_ok=True)
+        with open(p, 'w', encoding='utf-8') as f:
+            json.dump(payload, f, ensure_ascii=False)
+    except Exception as e:
+        if not _silent_file_io_error(e):
+            print('save_live_strategy_shares_persist_60m: %s' % e)
+
+
+def restore_live_strategy_shares_on_init_60m(ContextInfo=None):
+    if gvar.is_backtest:
+        return
+    saved_shares, sell_ymd, saved_last_trained = _load_persisted_live_state_60m()
+    gvar.xgb_sell_done_ymd = sell_ymd
+    if saved_last_trained:
+        gvar.live_last_trained_completed_bar = saved_last_trained
+        log_info(
+            '实盘初始化：已从存档恢复已训练K线 live_last_trained_completed_bar=%s（避免重启重复预约）'
+            % saved_last_trained
+        )
+    pos = _counter_position_shares_60m()
+    tot = _total_position_shares_etf()
+    px = _live_last_price_for_budget(ContextInfo)
+    cap = _live_max_strategy_shares_for_budget(px) if (px is not None and px > 0) else None
+    if tot <= 0:
+        gvar.live_strategy_shares = 0
+        save_live_strategy_shares_persist_60m()
+        if saved_shares is not None:
+            log_info('实盘初始化：当前无持股，策略记录股数已清零（上次存档=%d）' % saved_shares)
+        return
+    if saved_shares is not None:
+        gvar.live_strategy_shares = min(saved_shares, tot)
+        if cap is not None and cap >= 100:
+            gvar.live_strategy_shares = min(gvar.live_strategy_shares, cap)
+        log_info(
+            '实盘初始化：恢复策略记录 存档=%d 总持股=%d 可卖=%d 预算上限=%s 采用=%d'
+            % (
+                saved_shares,
+                tot,
+                pos,
+                cap if cap is not None else '未取价不截断',
+                gvar.live_strategy_shares,
+            )
+        )
+    else:
+        if cap is not None and cap >= 100:
+            gvar.live_strategy_shares = min(tot, cap)
+            log_info(
+                '实盘初始化：无存档可读，策略记录=min(总持股=%d, 预算上限=%d)=%d（手工与策略同源计入总仓位）'
+                % (tot, cap, gvar.live_strategy_shares)
+            )
+        elif cap is not None and cap < 100:
+            gvar.live_strategy_shares = 0
+            log_info('实盘初始化：无存档且预算不足一手，策略记录=0（总持股=%d）' % tot)
+        else:
+            gvar.live_strategy_shares = tot
+            log_info(
+                '实盘初始化：无存档且未能取价，策略记录=总持股=%d（若超预算请核对 %s）'
+                % (tot, os.path.basename(_live_strategy_state_path()))
+            )
+    save_live_strategy_shares_persist_60m()
+
+
+def _parse_bar_ts_to_datetime(bar_ts):
+    s = str(bar_ts).replace('-', '').replace(' ', '').replace(':', '')[:14]
+    if len(s) < 14:
+        return None
+    try:
+        return datetime.strptime(s, '%Y%m%d%H%M%S')
+    except Exception:
+        return None
+
+
+def _next_trade_day_after(d):
+    nd = d + timedelta(days=1)
+    while nd.weekday() >= 5:
+        nd += timedelta(days=1)
+    return nd
+
+
+def _nominal_exec_slot_after_bar_close(completed_bar_ts):
+    '''
+    沪深 60m 常见收线：10:30、11:30、14:00、15:00。
+    预约在「下一根 K 开始后约 2 分钟」：10:32、13:02、14:02。
+    15:00 收盘信号：默认次日 10:32（与回测仅在次日首根 60m 收线后下单一致）；见 LIVE_OVERNIGHT_EXEC_MODE。
+    '''
+    dt = _parse_bar_ts_to_datetime(completed_bar_ts)
+    if dt is None:
+        return None
+    d = dt.date()
+    h, m = dt.hour, dt.minute
+    if (h, m) >= (15, 0):
+        nd = _next_trade_day_after(d)
+        mode = str(LIVE_OVERNIGHT_EXEC_MODE).lower()
+        if mode == 'open':
+            return datetime.combine(nd, time(9, 32))
+        return datetime.combine(nd, time(10, 32))
+    if (h, m) >= (11, 30) and (h, m) < (13, 0):
+        return datetime.combine(d, time(13, 2))
+    if h == 14 and m == 0:
+        return datetime.combine(d, time(14, 2))
+    if (h, m) >= (10, 30) and (h, m) < (11, 30):
+        return datetime.combine(d, time(10, 32))
+    return dt + timedelta(minutes=2)
+
+
+def _live_wall_exec_datetime_for_completed_bar(completed_bar_ts):
+    '''预约下单的本地时刻：由 K 线结束标签推算 + LIVE_EXEC_DELAY_AFTER_DETECT_MIN。'''
+    slot = _nominal_exec_slot_after_bar_close(completed_bar_ts)
+    if slot is None:
+        slot = datetime.now()
+    try:
+        m = int(LIVE_EXEC_DELAY_AFTER_DETECT_MIN)
+    except (TypeError, ValueError):
+        m = 0
+    if m < 0:
+        m = 0
+    return slot + timedelta(minutes=m)
+
+
+def _live_poll_last_bar_index(ContextInfo):
+    try:
+        div_type = getattr(ContextInfo, 'dividend_type', 'none') or 'none'
+        now_s = datetime.now().strftime('%Y%m%d%H%M%S')
+        price_dict = ContextInfo.get_market_data_ex(
+            fields=['close'], stock_code=[STOCK_CODE], period=BAR_PERIOD,
+            end_time=now_s, count=8, dividend_type=div_train_compat(div_type),
+            fill_data=True, subscribe=True,
+        )
+        df = price_dict.get(STOCK_CODE)
+        if df is None or len(df) < 1:
+            return None
+        ix = df.index[-1]
+        if hasattr(ix, 'strftime'):
+            return ix.strftime('%Y%m%d%H%M%S')
+        return str(ix)[:14] if len(str(ix)) >= 14 else str(ix)
+    except Exception:
+        return None
+
+
+def _live_repredict_end_bar_for_pending_exec(ContextInfo):
+    '''
+    执行预约单前用于 train_and_predict 的 end_time：
+    取 max(当前行情最后一根完整 K 标签, live_exec_from_bar)，与回测「本根收盘后再预测」对齐。
+    '''
+    latest = _live_poll_last_bar_index(ContextInfo)
+    fb = getattr(gvar, 'live_exec_from_bar', None) or ''
+    fb = str(fb).strip()
+    if not latest:
+        return fb if fb else None
+    if not fb:
+        return latest
+    return max(str(latest), fb)
+
+
+def _effective_signal_repredict_override(scheduled_sig, pred_next):
+    '''
+    再预测覆盖：scheduled==0 且 pred_next==1 → 返回 (1, True)；否则 (scheduled, False)。
+    '''
+    s = int(scheduled_sig) if scheduled_sig is not None else 0
+    p = int(pred_next) if pred_next is not None else 0
+    if REPREDICT_OVERRIDE_SELL_WHEN_NEXT_BULL and s == 0 and p == 1:
+        return 1, True
+    return s, False
+
+
+def div_train_compat(div_type):
+    return div_type if div_type else 'none'
+
+
+def _order_calendar_ymd(is_backtest, bar_ts_for_price):
+    '''回测用 K 线日期；实盘用本机当日（与预约执行时刻一致）。'''
+    if is_backtest and bar_ts_for_price:
+        dt = _parse_bar_ts_to_datetime(bar_ts_for_price)
+        if dt is not None:
+            return dt.strftime('%Y%m%d')
+    return datetime.now().strftime('%Y%m%d')
+
+
+def _hold_volume_for_stock(position_dict):
+    '''柜台可能返回 159949.XSHE，与 STOCK_CODE 159949.SZ 统一比较。'''
+    target = STOCK_CODE.upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    for k, v in (position_dict or {}).items():
+        if not v:
+            continue
+        kn = str(k).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        if kn == target:
+            return int(v.get('volume', 0) or 0)
+    return 0
+
+
+def _live_initial_cash_budget():
+    '''实盘：与下单一致的初始资金预算（不含半档拆分）。'''
+    if ACCOUNT_MODE.upper() == 'MONEY':
+        return 0.999 * float(ACCOUNT_MONEY)
+    return 0.999 * float(ACCOUNT_MONEY) * min(abs(float(ACCOUNT_RATIO)), 1.0)
+
+
+def _live_max_strategy_shares_for_budget(price):
+    '''初始预算按当前价最多可持仓股数（整百）；总持股与卖出委托均不应超过此值。'''
+    p = float(price)
+    if p <= 0:
+        return 0
+    return int(_live_initial_cash_budget() / p / 100.0) * 100
+
+
+def _live_last_price_for_budget(ContextInfo):
+    '''实盘取价：用于初始资金对应最大股数（卖单上限、初始化回填上限）。'''
+    if ContextInfo is None:
+        return None
+    try:
+        pd = ContextInfo.get_full_tick([STOCK_CODE])
+        if pd and STOCK_CODE in pd:
+            t = pd[STOCK_CODE]
+            if isinstance(t, dict):
+                lp = float(t.get('lastPrice') or 0)
+                if lp > 0:
+                    return lp
+    except Exception:
+        pass
+    try:
+        end_s = datetime.now().strftime('%Y%m%d%H%M%S')
+        data = ContextInfo.get_market_data_ex(
+            fields=['close'], stock_code=[STOCK_CODE], period=BAR_PERIOD,
+            end_time=end_s, count=1, dividend_type='none',
+            fill_data=True, subscribe=True,
+        )
+        if data and STOCK_CODE in data:
+            ser = data[STOCK_CODE]['close']
+            if ser is not None and len(ser) > 0:
+                v = float(ser.iloc[-1])
+                if v > 0:
+                    return v
+    except Exception:
+        pass
+    return None
+
+
+def _live_passorder_prtype_price(ContextInfo, is_buy):
+    '''
+    实盘 passorder 的价格类型与委托价。
+    LIVE_AGGRESSIVE_LIMIT=True 时：买用卖一+滑点、卖用买一-滑点（PRTYPE_FIXED），易立刻成交；
+    盘口无效时回退 PRTYPE_OPPOSITEBEST,-1。
+    '''
+    if not LIVE_AGGRESSIVE_LIMIT:
+        return PRTYPE_OPPOSITEBEST, -1
+    try:
+        pd = ContextInfo.get_full_tick([STOCK_CODE])
+        tick = pd.get(STOCK_CODE) if pd else None
+        if not isinstance(tick, dict):
+            return PRTYPE_OPPOSITEBEST, -1
+        arr = tick.get('askPrice') if is_buy else tick.get('bidPrice')
+        p0 = None
+        if arr is not None and len(arr) > 0:
+            try:
+                v = float(arr[0])
+                if v > 0:
+                    p0 = v
+            except (TypeError, ValueError):
+                pass
+        if p0 is None:
+            try:
+                v = float(tick.get('lastPrice') or 0)
+                if v > 0:
+                    p0 = v
+            except (TypeError, ValueError):
+                pass
+        if p0 is None or p0 <= 0:
+            return PRTYPE_OPPOSITEBEST, -1
+        try:
+            nt = int(LIVE_LIMIT_EXTRA_TICKS)
+        except (TypeError, ValueError):
+            nt = 0
+        tsz = float(LIVE_LIMIT_TICK_SIZE)
+        if tsz <= 0:
+            tsz = 0.001
+        off = nt * tsz
+        if is_buy:
+            px = round(p0 + off, 3)
+        else:
+            px = round(max(p0 - off, tsz), 3)
+        try:
+            det = ContextInfo.get_instrumentdetail(STOCK_CODE)
+            if det and isinstance(det, dict):
+                if is_buy:
+                    up = det.get('UpStopPrice')
+                    if up is not None:
+                        upf = float(up)
+                        if upf > 0 and px > upf:
+                            px = round(upf, 3)
+                else:
+                    dn = det.get('DownStopPrice')
+                    if dn is not None:
+                        dnf = float(dn)
+                        if dnf > 0 and px < dnf:
+                            px = round(dnf, 3)
+        except Exception:
+            pass
+        return PRTYPE_FIXED, px
+    except Exception:
+        return PRTYPE_OPPOSITEBEST, -1
+
+
+def _do_xgb_position_orders(ContextInfo, signal_to_execute, is_backtest, bar_ts_for_price):
+    '''仅下单，不含训练。is_backtest=True 时用 bar_ts 收盘价；实盘用五档/最新价。'''
+    gvar.last_exec_signal = int(signal_to_execute) if signal_to_execute is not None else 0
+    ymd = _order_calendar_ymd(is_backtest, bar_ts_for_price)
+    if gvar.is_backtest:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
+    elif BROKER_FORBIDS_FILE_IO:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: {'volume': p.m_nCanUseVolume} for p in position_list}
+    else:
+        position_dict = gvar.strategy_position
+    hold_vol = _hold_volume_for_stock(position_dict)
+
+    if is_backtest:
+        price_dict = ContextInfo.get_market_data_ex(
+            fields=['open', 'close'], stock_code=[STOCK_CODE], period=BAR_PERIOD,
+            end_time=bar_ts_for_price, count=1,
+            dividend_type=ContextInfo.dividend_type if hasattr(ContextInfo, 'dividend_type') else 'back',
+            fill_data=True, subscribe=True
+        )
+        price = float(price_dict[STOCK_CODE]['close'].iloc[0])
+    else:
+        price_dict = ContextInfo.get_full_tick([STOCK_CODE])
+        price = float(price_dict[STOCK_CODE]['lastPrice'])
+
+    if hold_vol > 0 and signal_to_execute == 0:
+        if gvar.xgb_sell_done_ymd == ymd:
+            log_info('本交易日已执行过卖出委托，跳过（每日最多卖一次）')
+            return
+        if not is_backtest:
+            ok_w, phase = _live_sell_time_window_allows()
+            if not ok_w:
+                key = (ymd, phase)
+                if getattr(gvar, '_live_sell_window_logged', None) != key:
+                    gvar._live_sell_window_logged = key
+                    if phase == 'early':
+                        log_info(
+                            '实盘：未到允许卖出时段 %s–%s，跳过（定时器后续可再试）'
+                            % (
+                                LIVE_SELL_TIME_START.strftime('%H:%M'),
+                                LIVE_SELL_TIME_END.strftime('%H:%M'),
+                            )
+                        )
+                    else:
+                        log_info(
+                            '实盘：已过允许卖出时段 %s–%s，本日不再卖出'
+                            % (
+                                LIVE_SELL_TIME_START.strftime('%H:%M'),
+                                LIVE_SELL_TIME_END.strftime('%H:%M'),
+                            )
+                        )
+                return
+        if is_backtest:
+            # 回测：信号空仓时全仓卖出（不按实盘策略仓/预算截断）
+            sell_vol = hold_vol
+        else:
+            cap = _live_max_strategy_shares_for_budget(price)
+            sell_vol = int(min(hold_vol, cap) / 100) * 100
+            if sell_vol < 100:
+                log_info(
+                    '信号=空仓 实盘跳过卖出：可卖=%d 预算上限=%d股@%.3f 取整不足100股'
+                    % (hold_vol, cap, price)
+                )
+                sell_vol = 0
+            else:
+                log_info(
+                    '信号=空仓 实盘卖出: 委托=%d (可卖=%d 预算上限股=%d，不超过初始资金对应仓位)'
+                    % (sell_vol, hold_vol, cap)
+                )
+        if sell_vol >= 100:
+            if is_backtest:
+                pr_t, ord_px = PRTYPE_OPPOSITEBEST, -1
+            else:
+                pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, False)
+            ref_note = price
+            if not is_backtest and pr_t == PRTYPE_FIXED and ord_px > 0:
+                ref_note = ord_px
+            msg = '信号=空仓 卖出 [%s] %d 份，参考价: %.3f (prtype=%s 委托价=%s)' % (
+                STOCK_CODE, sell_vol, ref_note, pr_t, ord_px if ord_px > 0 else '对手价')
+            log_info(msg)
+            uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+            passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
+                      pr_t, ord_px, sell_vol, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+            gvar.xgb_sell_done_ymd = ymd
+            if not is_backtest:
+                ttime.sleep(2)
+
+    elif signal_to_execute == 1:
+        if is_backtest:
+            if hold_vol > 0:
+                log_info('回测：持仓=%d 信号=做多，不加仓（仅空仓时全仓买）' % hold_vol)
+            else:
+                account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+                cash = 0.999 * account.m_dAvailable
+                volume = int(cash / price / 100) * 100
+                if volume >= 100:
+                    msg = '信号=做多 买入 [%s] %d 份，价格: %.3f' % (STOCK_CODE, volume, price)
+                    log_info(msg)
+                    uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+                    passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
+                              PRTYPE_OPPOSITEBEST, -1, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+                else:
+                    log_info('资金不足，无法买入 (需至少 100 份)')
+        else:
+            # 实盘：总持股（含手工）计入初始资金预算；剩余可买 = 上限股数 ? 总持股
+            cap = _live_max_strategy_shares_for_budget(price)
+            total_pos = _total_position_shares_etf()
+            if cap < 100:
+                log_info('实盘：初始资金预算按当前价不足一手，跳过买入')
+                return
+            if total_pos >= cap:
+                log_info(
+                    '实盘：总持仓已达初始资金预算股数上限（总持股=%d ≥ 上限=%d股@%.3f），跳过买入'
+                    % (total_pos, cap, price)
+                )
+                return
+            room = cap - total_pos
+            if room < 100:
+                log_info(
+                    '实盘：距预算上限不足一手（总持股=%d 上限=%d），跳过买入' % (total_pos, cap)
+                )
+                return
+            cash_budget = _live_initial_cash_budget()
+            volume = int(cash_budget / price / 100.0) * 100
+            try:
+                acct = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+                av = float(getattr(acct, 'm_dAvailable', 0) or 0)
+                max_v = int(0.999 * av / price / 100.0) * 100
+                if volume > max_v:
+                    log_info('实盘一次性买入 计划=%d股，可用资金不足下调为=%d股' % (volume, max_v))
+                    volume = max_v
+            except Exception:
+                pass
+            room100 = int(room / 100) * 100
+            if volume > room100:
+                log_info(
+                    '实盘：计划 %d 股超过剩余额度 %d 股（上限=%d 总持股=%d），按额度买入'
+                    % (volume, room100, cap, total_pos)
+                )
+                volume = room100
+            if volume >= 100:
+                pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, True)
+                ref_note = ord_px if (pr_t == PRTYPE_FIXED and ord_px > 0) else price
+                msg = '信号=做多 实盘一次性买入 [%s] %d 份，参考价: %.3f (prtype=%s 委托价=%s)' % (
+                    STOCK_CODE, volume, ref_note, pr_t, ord_px if ord_px > 0 else '对手价')
+                log_info(msg)
+                uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+                passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
+                          pr_t, ord_px, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+            else:
+                log_info('资金不足，一次性买入无法成交 (需至少 100 份)')
+    else:
+        log_info('持仓=%d, 信号=%s，无需操作' % (hold_vol, signal_to_execute))
+
+
+def _live_train_schedule_for_completed_bar(ContextInfo, completed_bar):
+    '''对已走完的一根 K 训练、写入待执行预约（并记下已处理，避免索引滞后重复训练）。'''
+    if not completed_bar or not HAS_XGB:
+        return
+    pred_next, _, p_up = train_and_predict(ContextInfo, completed_bar)
+    sig = pred_next if pred_next is not None else 0
+    gvar.signal_for_today = sig
+    gvar.last_pred_p_up = float(p_up) if pred_next is not None else -1.0
+    exec_at = _live_wall_exec_datetime_for_completed_bar(completed_bar)
+    if exec_at is None:
+        return
+    gvar.live_exec_at = exec_at
+    gvar.live_exec_signal = sig
+    gvar.live_exec_from_bar = completed_bar
+    gvar.live_exec_fired_id = None
+    gvar.live_last_trained_completed_bar = completed_bar
+    log_info(
+        '实盘：K[%s] 已走完 下一根信号=%d P(涨)=%.3f 预约下单时刻=%s'
+        % (completed_bar, sig, p_up if pred_next is not None else -1.0, exec_at.strftime('%Y-%m-%d %H:%M:%S'))
+    )
+    save_live_strategy_shares_persist_60m()
+
+
+def _live_try_catchup_stale_completed_bar(ContextInfo, latest):
+    '''
+    最后一根 K 的索引长时间不变（常见于隔夜后仍为昨日 15:00，直到今日 10:30 第一根 60m 收线）时，
+    只要当前时间已过该根对应的预约执行时点，即按该根补做训练与预约。
+    '''
+    if not latest or not HAS_XGB:
+        return
+    if latest == getattr(gvar, 'live_last_trained_completed_bar', None):
+        return
+    exec_at = _live_wall_exec_datetime_for_completed_bar(latest)
+    if exec_at is None:
+        return
+    if datetime.now() < exec_at:
+        return
+    log_info(
+        '实盘：catch-up 索引仍为 K[%s] 但已过预约时点 %s，按该根补训练（60m 首根收线前常见）'
+        % (latest, exec_at.strftime('%Y-%m-%d %H:%M:%S'))
+    )
+    _live_train_schedule_for_completed_bar(ContextInfo, latest)
+
+
+def _live_poll_bar_train_schedule(ContextInfo):
+    if not HAS_XGB:
+        return
+    latest = _live_poll_last_bar_index(ContextInfo)
+    if not latest:
+        return
+    old = gvar.live_data_last_index
+    if old is None:
+        gvar.live_data_last_index = latest
+        _live_try_catchup_stale_completed_bar(ContextInfo, latest)
+        return
+    if latest != old:
+        completed_bar = old
+        gvar.live_data_last_index = latest
+        if completed_bar and completed_bar != getattr(gvar, 'live_last_trained_completed_bar', None):
+            _live_train_schedule_for_completed_bar(ContextInfo, completed_bar)
+        return
+    _live_try_catchup_stale_completed_bar(ContextInfo, latest)
+
+
+def _live_execute_pending_orders(ContextInfo):
+    if gvar.live_exec_at is None:
+        return
+    now = datetime.now()
+    if now < gvar.live_exec_at:
+        return
+    fid = '%s|%s' % (gvar.live_exec_from_bar, gvar.live_exec_at.strftime('%Y%m%d%H%M'))
+    if gvar.live_exec_fired_id == fid:
+        return
+    gvar.live_exec_fired_id = fid
+    sched = int(gvar.live_exec_signal) if gvar.live_exec_signal is not None else 0
+    end_rep = _live_repredict_end_bar_for_pending_exec(ContextInfo)
+    if not end_rep:
+        end_rep = gvar.live_exec_from_bar
+    pred_fresh, _, p_up = train_and_predict(ContextInfo, end_rep)
+    if pred_fresh is None:
+        pred_fresh = 0
+        p_up = -1.0
+    eff, ovr = _effective_signal_repredict_override(sched, pred_fresh)
+    if ovr:
+        log_info(
+            '实盘：再预测覆盖 预约信号=%d → 执行=%d (至K[%s] 下一根P涨=%.3f) 时点=%s 当前=%s 原来自=%s'
+            % (
+                sched,
+                eff,
+                end_rep or '',
+                p_up,
+                gvar.live_exec_at.strftime('%Y-%m-%d %H:%M:%S'),
+                now.strftime('%Y-%m-%d %H:%M:%S'),
+                gvar.live_exec_from_bar,
+            )
+        )
+    else:
+        log_info(
+            '实盘：执行信号=%d 预约时点=%s 当前=%s (来自K结束=%s)'
+            % (
+                eff,
+                gvar.live_exec_at.strftime('%Y-%m-%d %H:%M:%S'),
+                now.strftime('%Y-%m-%d %H:%M:%S'),
+                gvar.live_exec_from_bar,
+            )
+        )
+    gvar.last_pred_p_up = float(p_up) if pred_fresh is not None else -1.0
+    _do_xgb_position_orders(ContextInfo, eff, False, None)
+    gvar.signal_for_today = int(pred_fresh)
+
+
+def on_timer_xgb_60m_live(ContextInfo):
+    if gvar.is_backtest:
+        return
+    _live_poll_bar_train_schedule(ContextInfo)
+    _live_execute_pending_orders(ContextInfo)
+
+
+def bar_end_time_str(ContextInfo):
+    '''当前 bar 结束时刻字符串，供 get_market_data_ex 的 end_time 使用。'''
+    try:
+        timetag = ContextInfo.get_bar_timetag(ContextInfo.barpos)
+        return timetag_to_datetime(timetag, '%Y%m%d%H%M%S')
+    except Exception:
+        return None
+
+
+def init(ContextInfo):
+    ContextInfo.set_account(ACCOUNT_ID)
+    gvar.stg_start_dt = datetime.now() - timedelta(seconds=10)
+    gvar.is_backtest = ContextInfo.do_back_test
+    gvar.last_executed_bar = None
+    gvar.live_strategy_shares = 0
+    gvar.live_data_last_index = None
+    gvar.live_exec_at = None
+    gvar.live_exec_signal = 0
+    gvar.live_exec_fired_id = None
+    gvar.live_exec_from_bar = None
+    gvar.live_last_trained_completed_bar = None
+    gvar.xgb_sell_done_ymd = None
+    gvar._live_sell_window_logged = None
+    gvar.oss_key_position = None
+    gvar.oss_key_tradelog = None
+
+    if gvar.is_backtest:
+        log_info('XGBoost159949 60m — 回测模式（主图请选 60 分钟）')
+        gvar.quick_trade = 0
+    else:
+        log_info(
+            'XGBoost159949 60m — 实盘模式（定时器：检测 K 推进→训练→按 K 线推算预约时点+%d分钟；晚于该时点则立刻执行）'
+            % LIVE_EXEC_DELAY_AFTER_DETECT_MIN
+        )
+        log_info(
+            'XGBoost159949 60m — 隔夜(15:00)信号实盘槽位 LIVE_OVERNIGHT_EXEC_MODE=%s'
+            % LIVE_OVERNIGHT_EXEC_MODE
+        )
+        gvar.quick_trade = 1
+        if not HAS_XGB:
+            log_info('错误: 未安装 xgboost，策略无法运行')
+            return
+        init_strategy_files()
+        load_strategy_position()
+        verify_and_update_position()
+        handle_history_orders(ContextInfo)
+        restore_live_strategy_shares_on_init_60m(ContextInfo)
+        _live_prune_sell_done_if_not_today()
+        if gvar.xgb_sell_done_ymd is None:
+            _sync_xgb_sell_done_from_todays_orders()
+        rt = '1990-01-01 09:30:00'
+        ContextInfo.run_time('on_timer_xgb_60m_live', '10nSecond', rt)
+        ContextInfo.run_time('handle_pending_orders', '10nSecond', rt)
+        ContextInfo.run_time('handle_canceling_orders', '2nSecond', rt)
+
+
+def handlebar(ContextInfo):
+    if not gvar.is_backtest:
+        return
+    if BACKTEST_LOG_BATCH_PRINT:
+        gvar._bt_log_buf = []
+    bar_ts = bar_end_time_str(ContextInfo)
+    log_info(f'------------ {bar_ts} ------------')
+    execute_xgboost_trade(ContextInfo)
+    if BACKTEST_LOG_BATCH_PRINT and gvar._bt_log_buf is not None:
+        if gvar._bt_log_buf:
+            print('\n'.join(gvar._bt_log_buf))
+        gvar._bt_log_buf = None
+
+
+def build_features(df):
+    '''根据 OHLCV 构建特征，每行对应一根 K（本策略为 60m）。'''
+    if df is None or len(df) < LOOKBACK:
+        return None
+    df = df.copy()
+    close = df['close'].astype(float)
+    if 'volume' in df.columns:
+        vol = df['volume'].astype(float).replace(0, np.nan)
+    else:
+        vol = pd.Series(1.0, index=df.index)
+
+    ret1 = close.pct_change(1)
+    ret3 = close.pct_change(3)
+    ret5 = close.pct_change(5)
+    ret10 = close.pct_change(10)
+    ret20 = close.pct_change(LOOKBACK)
+    vol_10 = close.pct_change().rolling(10).std()
+    vol_5 = close.pct_change().rolling(5).std()
+    vol_ratio = vol_5 / (vol_10.replace(0, np.nan) + 1e-8)
+    if vol is not None and vol.notna().any():
+        vol_ma5 = vol.rolling(5).mean().replace(0, np.nan)
+        volume_ratio = vol / vol_ma5
+    else:
+        volume_ratio = pd.Series(1.0, index=df.index)
+
+    features = pd.DataFrame(index=df.index)
+    features['ret1'] = ret1
+    features['ret3'] = ret3
+    features['ret5'] = ret5
+    features['ret10'] = ret10
+    features['ret20'] = ret20
+    features['vol_10'] = vol_10
+    features['vol_ratio'] = vol_ratio
+    features['volume_ratio'] = volume_ratio
+    features = features.dropna(how='all', axis=1).fillna(0)
+    return features
+
+
+def get_labels(close_series, threshold=RETURN_THRESHOLD):
+    '''下一根 K 收益率，大于 threshold 为 1，否则 0。'''
+    fwd = close_series.shift(-1) / close_series - 1
+    return (fwd > threshold).astype(int)
+
+
+def train_and_predict(ContextInfo, end_bar_str):
+    '''
+    取 end_bar_str 及之前的 BAR_PERIOD 行情，训练并预测下一根 K 涨跌。
+    返回 (pred, model, p_up)；失败时 (None, None, None)。
+    '''
+    if not HAS_XGB or not end_bar_str:
+        return None, None, None
+    count = max(TRAIN_MIN_BARS + LOOKBACK + 5, 150)
+    div_train = 'back'
+    price_dict = ContextInfo.get_market_data_ex(
+        fields=['open', 'high', 'low', 'close', 'volume'],
+        stock_code=[STOCK_CODE], period=BAR_PERIOD, end_time=end_bar_str,
+        count=count, dividend_type=div_train, fill_data=False, subscribe=False
+    )
+    df = price_dict.get(STOCK_CODE)
+    if df is None or len(df) < LOOKBACK + 10:
+        return None, None, None
+    df = df.copy()
+    if hasattr(df.index, 'tolist'):
+        df.index = [str(x) for x in df.index]
+
+    features = build_features(df)
+    if features is None or len(features) < TRAIN_MIN_BARS:
+        return None, None, None
+    close = df['close'].astype(float)
+    labels = get_labels(close, RETURN_THRESHOLD)
+    common_idx = features.index.intersection(labels.index)
+    features_all = features.loc[common_idx]
+    labels = labels.loc[common_idx]
+    valid = labels.notna()
+    features_train = features_all.loc[valid]
+    labels_train = labels[valid].astype(int)
+    if len(features_train) < TRAIN_MIN_BARS or len(labels_train) < TRAIN_MIN_BARS:
+        return None, None, None
+
+    try:
+        pos_count = int((labels_train == 1).sum())
+        neg_count = int((labels_train == 0).sum())
+        spw = (neg_count / max(pos_count, 1)) if pos_count > 0 else 1.0
+        spw = float(min(max(spw, 1.0), 20.0))
+        params = dict(XGB_PARAMS)
+        params['scale_pos_weight'] = spw
+        model = xgb.XGBClassifier(**params)
+        model.fit(features_train, labels_train, verbose=False)
+        last_feat = features_all.iloc[-1:].values
+        prob = model.predict_proba(last_feat)[0]
+        cls_list = list(model.classes_)
+        p_up = float(prob[cls_list.index(1)]) if 1 in cls_list else float(prob[-1])
+        pred = 1 if p_up >= LONG_SIGNAL_MIN_PROBA else 0
+        return int(pred), model, p_up
+    except Exception as e:
+        log_info(f'XGBoost 训练/预测异常: {e}')
+        return None, None, None
+
+
+def execute_xgboost_trade(ContextInfo):
+    '''回测专用：【再预测覆盖】本根先用当前 K 收盘价训练得 pred_next，再决定执行信号并下单，最后写回 signal_for_today。
+    若 gvar.signal_for_today（上一根遗留计划）为 0 且 pred_next==1，则本根执行 1（不卖/可买），否则执行原计划。
+    实盘预约执行前同样用「最近完整 K」重训并覆盖，见 _live_execute_pending_orders。
+    '''
+    if not gvar.is_backtest:
+        return
+    bar_ts = bar_end_time_str(ContextInfo)
+    if not bar_ts or not HAS_XGB:
+        return
+
+    scheduled = gvar.signal_for_today
+    if scheduled is None:
+        scheduled = 0
+
+    pred_next, _, p_up = train_and_predict(ContextInfo, bar_ts)
+    if pred_next is None:
+        pred_next = 0
+        p_up = -1.0
+    effective, ovr = _effective_signal_repredict_override(scheduled, pred_next)
+    gvar.last_pred_p_up = float(p_up)
+    if ovr:
+        log_info(
+            '回测：再预测覆盖 计划信号=%d → 执行=%d (K[%s] 收盘后下一根P涨=%.3f)'
+            % (scheduled, effective, bar_ts, p_up)
+        )
+    _do_xgb_position_orders(ContextInfo, effective, True, bar_ts)
+
+    gvar.signal_for_today = pred_next
+    hhmm = bar_ts[8:12] if len(bar_ts) >= 12 else ''
+    if hhmm == '1500':
+        log_info(f'收盘 K[{bar_ts}] 预测次日信号: {gvar.signal_for_today}, P(涨)={p_up:.3f}')
+    else:
+        log_info(f'下一根K预测信号: {gvar.signal_for_today}, P(涨)={p_up:.3f}')
+
+
+def is_trading_time():
+    now_time = datetime.now().time()
+    if (time(9, 30) <= now_time < time(11, 30)) or (time(13, 0) <= now_time < time(15, 0)):
+        return True
+    return False
+
+
+def log_info(message):
+    '''回测：可合并缓冲；实盘：始终 print(message)，OSS 启用时写 OSS tradelog；写失败静默。'''
+    if (
+        gvar.is_backtest
+        and BACKTEST_LOG_BATCH_PRINT
+        and getattr(gvar, '_bt_log_buf', None) is not None
+    ):
+        gvar._bt_log_buf.append(str(message))
+        return
+    print(message)
+    if gvar.is_backtest:
+        return
+    # OSS tradelog
+    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_tradelog') and gvar.oss_key_tradelog:
+        try:
+            _oss_append_tradelog_line(str(message))
+        except Exception as e:
+            pass  # 静默，不刷屏
+        return
+    # 回退本地文件
+    if gvar.tradelog_file is None:
+        return
+    try:
+        with open(gvar.tradelog_file, 'a', encoding='utf-8') as f:
+            f.write(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {message}\n')
+    except Exception as e:
+        if not _silent_file_io_error(e):
+            print('写日志失败: %s' % e)
+        gvar.tradelog_file = None
+
+
+def init_strategy_files():
+    if gvar.is_backtest:
+        return
+    # OSS 模式
+    if OSS_STATE_ENABLED:
+        gvar.strategy_folder = None
+        gvar.position_file = None
+        gvar.tradelog_file = None
+        _init_oss_for_strategy()
+        return
+    # 本地文件模式
+    if BROKER_FORBIDS_FILE_IO:
+        gvar.strategy_folder = None
+        gvar.position_file = None
+        gvar.tradelog_file = None
+        return
+    gvar.strategy_folder = os.path.join(STRATEGY_PATH, STRATEGY_NAME)
+    os.makedirs(gvar.strategy_folder, exist_ok=True)
+    gvar.position_file = os.path.join(gvar.strategy_folder, 'position.json')
+    gvar.tradelog_file = os.path.join(gvar.strategy_folder, 'tradelog.txt')
+
+
+def load_strategy_position():
+    if gvar.is_backtest:
+        gvar.strategy_position = {}
+        return
+    # OSS 优先读
+    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_pos_json') and gvar.oss_key_pos_json:
+        try:
+            text = _oss_read_utf8_body(gvar.oss_key_pos_json)
+            if text:
+                gvar.strategy_position = json.loads(text)
+                return
+            else:
+                gvar.strategy_position = {}
+                return
+        except Exception as e:
+            print('[OSS] load_strategy_position 读取失败: %s，回退本地' % e)
+    # 回退本地
+    if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        gvar.strategy_position = {}
+        return
+    if os.path.exists(gvar.position_file):
+        try:
+            with open(gvar.position_file, 'r', encoding='utf-8') as f:
+                gvar.strategy_position = json.load(f)
+        except Exception:
+            gvar.strategy_position = {}
+    else:
+        gvar.strategy_position = {}
+
+
+def save_strategy_position():
+    if gvar.is_backtest:
+        return
+    # OSS 优先写
+    if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_pos_json') and gvar.oss_key_pos_json:
+        try:
+            _oss_put_utf8_body(gvar.oss_key_pos_json, json.dumps(gvar.strategy_position, ensure_ascii=False), 'application/json')
+            return
+        except Exception as e:
+            print('[OSS] save_strategy_position PUT 失败: %s' % e)
+    # 回退本地
+    if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        return
+    try:
+        with open(gvar.position_file, 'w', encoding='utf-8') as f:
+            json.dump(gvar.strategy_position, f, ensure_ascii=False)
+    except Exception as e:
+        if not _silent_file_io_error(e):
+            print('保存持仓失败: %s' % e)
+        gvar.position_file = None
+
+
+def verify_and_update_position():
+    if gvar.is_backtest:
+        return
+    if BROKER_FORBIDS_FILE_IO:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        gvar.strategy_position = {}
+        for p in position_list or []:
+            code = p.m_strInstrumentID + '.' + p.m_strExchangeID
+            code_u = code.upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            if code_u == STOCK_CODE.upper() and getattr(p, 'm_nVolume', 0) > 0:
+                gvar.strategy_position[STOCK_CODE] = {
+                    'volume': int(getattr(p, 'm_nVolume', 0) or 0),
+                }
+        save_strategy_position()
+        return
+    position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+    pos_dict = {}
+    for p in position_list or []:
+        code = p.m_strInstrumentID + '.' + p.m_strExchangeID
+        code_u = code.upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        pos_dict[code_u] = int(getattr(p, 'm_nVolume', 0) or 0)
+    for code in list(gvar.strategy_position.keys()):
+        if code not in pos_dict or pos_dict.get(code, 0) < gvar.strategy_position[code].get('volume', 0):
+            gvar.strategy_position[code]['volume'] = pos_dict.get(code, 0)
+    sk = STOCK_CODE.upper()
+    if sk in pos_dict and pos_dict[sk] > 0:
+        found = False
+        for k in gvar.strategy_position:
+            if k.upper() == sk:
+                found = True
+                break
+        if not found:
+            gvar.strategy_position[STOCK_CODE] = {'volume': pos_dict[sk]}
+    save_strategy_position()
+
+
+def handle_history_orders(ContextInfo):
+    if gvar.is_backtest:
+        return
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    for order in order_list:
+        order_time_str = order.m_strInsertDate + order.m_strInsertTime
+        if order_time_str >= stg_time_str:
+            continue
+        if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+            cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+            log_info(f'撤销历史委托: {order.m_strOrderSysID}')
+
+
+def handle_pending_orders(ContextInfo):
+    if gvar.is_backtest or not is_trading_time():
+        return
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    now_time_str = datetime.now().strftime('%H%M%S')
+    for order in order_list:
+        order_time_str = order.m_strInsertDate + order.m_strInsertTime
+        if order_time_str < stg_time_str or order.m_strOrderSysID in gvar.canceling_order_id_list:
+            continue
+        if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+            interval = datetime.strptime(now_time_str, '%H%M%S') - datetime.strptime(order.m_strInsertTime, '%H%M%S')
+            if interval.total_seconds() > ORDER_TIMEOUT:
+                gvar.canceling_order_id_list.append(order.m_strOrderSysID)
+                cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+                log_info(f'超时撤单: {order.m_strOrderSysID}')
+
+
+def handle_canceling_orders(ContextInfo):
+    if gvar.is_backtest or not gvar.canceling_order_id_list or not is_trading_time():
+        return
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+    for order in order_list:
+        if order.m_strOrderSysID not in gvar.canceling_order_id_list:
+            continue
+        if order.m_nOrderStatus not in [ORDER_STATUS['PART_CANCELED'], ORDER_STATUS['CANCELED']]:
+            continue
+        gvar.canceling_order_id_list.remove(order.m_strOrderSysID)
+        remaining_volume = order.m_nVolumeTotalOriginal - order.m_nVolumeTraded
+        if order.m_nOffsetFlag == ORDER_DIRECTION['BUY']:
+            remaining_volume = int(remaining_volume / 100) * 100
+        else:
+            remaining_volume = -int(remaining_volume / 100) * 100
+        if remaining_volume >= 100:
+            pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, True)
+            uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+            passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE, pr_t, ord_px, remaining_volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+        elif remaining_volume <= -100:
+            ok_w, _ = _live_sell_time_window_allows()
+            if not ok_w:
+                log_info('实盘：撤单重卖不在允许时段内，跳过')
+                continue
+            pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, False)
+            uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+            px = _live_last_price_for_budget(ContextInfo) or 0
+            cap = _live_max_strategy_shares_for_budget(px) if px > 0 else 10 ** 9
+            hold = _counter_position_shares_60m()
+            sell_abs = int(min(abs(remaining_volume), hold, cap) / 100) * 100
+            if sell_abs < 100:
+                continue
+            passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE, pr_t, ord_px, sell_abs, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+
+
+def deal_callback(ContextInfo, dealInfo):
+    if gvar.is_backtest:
+        return
+    if dealInfo.m_strRemark.strip().split('_')[0] != STRATEGY_NAME:
+        return
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    if (dealInfo.m_strTradeDate + dealInfo.m_strTradeTime) < stg_time_str:
+        return
+    code = dealInfo.m_strInstrumentID + '.' + dealInfo.m_strExchangeID
+    if code != STOCK_CODE:
+        return
+    direction = 'BUY' if dealInfo.m_nOffsetFlag == ORDER_DIRECTION['BUY'] else 'SELL'
+    side_cn = '买入' if direction == 'BUY' else '卖出'
+    px = float(getattr(dealInfo, 'm_dPrice', 0) or 0)
+    vol = int(getattr(dealInfo, 'm_nVolume', 0) or 0)
+    if vol > 0:
+        if direction == 'BUY':
+            gvar.live_strategy_shares = int(getattr(gvar, 'live_strategy_shares', 0) or 0) + vol
+        else:
+            gvar.live_strategy_shares = max(0, int(getattr(gvar, 'live_strategy_shares', 0) or 0) - vol)
+        save_live_strategy_shares_persist_60m()
+
+    exs = getattr(gvar, 'last_exec_signal', None)
+    if exs == 1:
+        sig_cn = '做多(1)'
+    elif exs == 0:
+        sig_cn = '空仓/卖(0)'
+    else:
+        sig_cn = '-'
+    pup = float(getattr(gvar, 'last_pred_p_up', -1) or -1)
+    rec = int(getattr(gvar, 'live_strategy_shares', 0) or 0)
+    bk = _counter_position_shares_60m()
+    log_info(
+        '成交回报 %s %s 数量=%d 价格=%.4f | 执行信号=%s | 预测P涨=%.3f | 策略记录股=%d 柜台整百=%d'
+        % (code, side_cn, vol, px, sig_cn, pup, rec, bk)
+    )
+    if code not in gvar.strategy_position:
+        gvar.strategy_position[code] = {'volume': 0}
+    if direction == 'BUY':
+        gvar.strategy_position[code]['volume'] += dealInfo.m_nVolume
+    else:
+        gvar.strategy_position[code]['volume'] -= dealInfo.m_nVolume
+        td = str(getattr(dealInfo, 'm_strTradeDate', '') or '')
+        if len(td) >= 8:
+            gvar.xgb_sell_done_ymd = td[:8]
+    if gvar.strategy_position[code]['volume'] <= 0:
+        del gvar.strategy_position[code]
+    save_strategy_position()
