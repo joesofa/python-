@@ -17,7 +17,8 @@
 4. 趋势线跌破：价格有效跌破上升趋势线，作为止损/清仓信号
 
 【本策略信号规则】
-- 买入：仅「放量突破下降趋势线」（上一根收盘在下降线下方，本根放量且收盘至线上方）；若已存在有效上升线且价格距线 < UPTREND_MIN_DIST_PCT，跳过（趋势线交叉区过滤）。
+- 买入信号1：放量突破下降趋势线（上一根收盘在下降线下方，本根放量且收盘至线上方）；若已存在有效上升线且价格距线 < UPTREND_MIN_DIST_PCT，跳过（趋势线交叉区过滤）。
+- 买入信号2：放量站上上升趋势线（上一根收盘在上升线下方，本根放量且收盘至线上方）；趋势恢复重入，不受交叉区过滤约束。
 - 卖出：价格有效跌破上升趋势线（收盘价低于趋势线 > 0.8%），或跟踪止损触发
 - 趋势线有效期：需要至少 2 个有效触点才认为趋势线成立
 - 周期：60分钟
@@ -725,7 +726,7 @@ def _run_trendline_strategy(ContextInfo):
         buy_signal = False
         buy_reason = ''
 
-        # 放量突破下降趋势线
+        # 信号1：放量突破下降趋势线
         if down_line is not None and price_above_trendline(down_line[0], down_line[1], curr_close, len(df) - 1) and vol_surge:
             # 确认之前在下
             prev_below = not price_above_trendline(down_line[0], down_line[1], prev_close, len(df) - 2)
@@ -733,8 +734,19 @@ def _run_trendline_strategy(ContextInfo):
                 buy_signal = True
                 buy_reason = '放量突破下降线'
 
-        # 趋势线交叉区过滤：若已存在有效上升线且价格紧贴线上方，跳过买入
-        if buy_signal and up_line is not None:
+        # 信号2：放量站上上升趋势线（趋势恢复重入）
+        #   与"跌破上升线"卖出互为镜像：价格从上升线下方穿越回上方+放量→趋势恢复
+        #   不受交叉区过滤约束（刚站上时距线近是合理的重入点）
+        if not buy_signal and up_line is not None and vol_surge:
+            curr_above_up = price_above_trendline(up_line[0], up_line[1], curr_close, len(df) - 1)
+            prev_below_up = not price_above_trendline(up_line[0], up_line[1], prev_close, len(df) - 2)
+            if curr_above_up and prev_below_up:
+                buy_signal = True
+                buy_reason = '放量站上上升线'
+
+        # 趋势线交叉区过滤：仅对"突破下降线"信号生效
+        #   "站上上升线"信号天然不应被此过滤拦截（重入点距线近是正常的）
+        if buy_signal and buy_reason == '放量突破下降线' and up_line is not None:
             if up_dist < UPTREND_MIN_DIST_PCT:
                 buy_signal = False
                 log_info('%s 买入过滤：距上升线仅%.2f%%<%.1f%%，趋势线交叉区' % (dt_str, up_dist, UPTREND_MIN_DIST_PCT))
