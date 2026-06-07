@@ -1,10 +1,10 @@
-#encoding:gbk
+#encoding:utf-8
 '''
-趋势线理论策略(60分钟高频版) — 159949.SZ（创业板50ETF）
+趋势线理论策略(30分钟高频版) — 159949.SZ（创业板50ETF）
 账号：162011872
 支持回测和实盘
 
-【60分钟高频版特点】
+【30分钟高频版特点】
 - 相比日线版，交易频率提高 3-5 倍，捕捉更多短线趋势机会
 - 趋势线窗口更小，反应更灵敏
 - 止损更紧，控制单笔回撤
@@ -18,9 +18,9 @@
 
 【本策略信号规则】
 - 买入：仅「放量突破下降趋势线」（上一根收盘在下降线下方，本根放量且收盘至线上方）。
-- 卖出：价格有效跌破上升趋势线（收盘价低于趋势线 > 0.8%），或跟踪止损触发
+- 卖出：价格有效跌破上升趋势线（收盘价低于趋势线 > 0.5%），或跟踪止损触发
 - 趋势线有效期：需要至少 2 个有效触点才认为趋势线成立
-- 周期：60分钟
+- 周期：30分钟
 
 （由 趋势线策略_159949_QMT_60m_状态对齐.py 系列另存，已去掉回踩收阳及反弹类买入。）
 
@@ -31,12 +31,14 @@
 - 若 BROKER_FORBIDS_FILE_IO=True，必须将 TARGET_POSITION_FILE 设为可读绝对路径，否则跳过对齐。
 - 示例 JSON：{"target_volume": 5000}
 
-【60分钟参数说明】
-- SWING_WINDOW=3: 较小的窗口捕捉更灵敏的短线高低点
-- TRENDLINE_TOUCH_PCT=0.8:  tighter阈值，分钟级震荡幅度较小
+【30分钟参数说明】
+- SWING_WINDOW=15: 30m 初步搜参最优窗口
+- TRENDLINE_TOUCH_PCT=0.5: 30m 初步搜参最优触线阈值
 - BREAKOUT_LOOKBACK: 趋势线拟合起始回看根数；过小则自动扩展摆动点窗口，并与 MIN_TOUCHES 按窗口内摆动点数量取 min，避免出现「无下降线、无买入」的假死
-- TRS_STOP_PCT=3.0: 更紧的跟踪止损，控制单笔回撤
-- BREAKOUT_VOL_RATIO=1.3: 稍低的放量要求，增加交易机会
+- TRS_STOP_PCT=10.0: 跟踪止损比例
+- BREAKOUT_VOL_RATIO=0.8: 放量突破确认阈值
+- VOL_MA_PERIOD=10: 成交量均线周期
+- 参数来源：trendline_optimize_15994930m_partial_result.json（Tushare 频率限制下的 2020-01-02 至 2020-04-29 30m 临时样本，完整样本复跑后建议再覆盖）
 '''
 import os
 import json
@@ -53,26 +55,26 @@ ACCOUNT_RATIO = 1.0
 STRATEGY_PATH = r'D:\迅投QMT实盘交易端\python'
 # True=券商禁止本地文件 IO；状态对齐须配置 TARGET_POSITION_FILE 为可读绝对路径
 BROKER_FORBIDS_FILE_IO = True
-STRATEGY_NAME = '159949趋势线60m破降线'
+STRATEGY_NAME = '159949趋势线30m破降线'
 ORDER_TIMEOUT = 10
 
-SYMBOL = '515880.SH'
+SYMBOL = '159949.SZ'
 CODE_LIST = [SYMBOL]
-BAR_PERIOD = '60m'
+BAR_PERIOD = '30m'
 
-# 趋势线参数（60分钟版 - 更灵敏）
-SWING_WINDOW = 10            # 识别显著高低点的左右窗口（缩小，更灵敏）
-TRENDLINE_TOUCH_PCT = 1 # 价格与趋势线距离阈值（%）（更紧，0.8%）
-MIN_TOUCHES = 2          # 趋势线最少触点数
-BREAKOUT_LOOKBACK = 30    # 拟合趋势线起始回看根数；窗口内不足 2 个摆动点时会自动向后扩展，避免小 LOOKBACK 无下降线/无信号
-TRENDLINE_CONFIRM_BARS = 1  # 跌破/突破趋势线需连续 N 根 K 线确认（减少，更快响应）
+# 趋势线参数（30分钟版；见 trendline_optimize_15994930m_partial_result.json）
+SWING_WINDOW = 15            # 识别显著高低点的左右窗口
+TRENDLINE_TOUCH_PCT = 0.5 # 价格与趋势线距离阈值（%）
+MIN_TOUCHES = 4          # 趋势线最少触点数
+BREAKOUT_LOOKBACK = 120    # 拟合趋势线起始回看根数；窗口内不足 2 个摆动点时会自动向后扩展，避免小 LOOKBACK 无下降线/无信号
+TRENDLINE_CONFIRM_BARS = 2  # 跌破/突破趋势线需连续 N 根 K 线确认（当前逻辑中用于最少 K 线数量）
 
-# 止损参数（60分钟版 - 更紧）
-TRS_STOP_PCT = 10.0        # 跟踪止损比例（%）（从5%降到3%）
+# 止损参数（30分钟版）
+TRS_STOP_PCT = 10.0        # 跟踪止损比例（%）
 
-# 突破时成交量确认（60分钟版 - 稍低要求）
-BREAKOUT_VOL_RATIO = 0.8  # 突破时成交量需 >= 均量的倍数（从1.5降到1.3）
-VOL_MA_PERIOD = 10        # 成交量均线周期（从20降到10）
+# 突破时成交量确认（30分钟版）
+BREAKOUT_VOL_RATIO = 0.8  # 突破时成交量需 >= 均量的倍数
+VOL_MA_PERIOD = 10        # 成交量均线周期
 
 # 日志：已不再逐根打印行情；仅开仓/平仓/成交回报等简短行（本开关保留兼容，当前未使用）
 LOG_SIGNAL = False
@@ -134,16 +136,16 @@ def init(ContextInfo):
     gvar.data_warned = False
 
     if gvar.is_backtest:
-        log_info('[趋势线60m高频版] 回测模式 标的=%s 资金=%s 窗口=%d 触及阈值=%.1f%% 止损=%.1f%% 放量=%.1fx'
-                 % (SYMBOL, ACCOUNT_MONEY, SWING_WINDOW, TRENDLINE_TOUCH_PCT, TRS_STOP_PCT, BREAKOUT_VOL_RATIO))
+        log_info('[趋势线%s高频版] 回测模式 标的=%s 资金=%s 窗口=%d 触及阈值=%.1f%% 止损=%.1f%% 放量=%.1fx'
+                 % (BAR_PERIOD, SYMBOL, ACCOUNT_MONEY, SWING_WINDOW, TRENDLINE_TOUCH_PCT, TRS_STOP_PCT, BREAKOUT_VOL_RATIO))
         gvar.quick_trade = 0
         try:
             download_history_data(SYMBOL, '1d', '20150101', '')
-            download_history_data(SYMBOL, '60m', '20150101', '')
+            download_history_data(SYMBOL, BAR_PERIOD, '20150101', '')
         except Exception as e:
             log_info('download_history_data: %s' % e)
     else:
-        log_info('[趋势线60m高频版] 实盘模式 标的=%s' % SYMBOL)
+        log_info('[趋势线%s高频版] 实盘模式 标的=%s' % (BAR_PERIOD, SYMBOL))
         gvar.quick_trade = 1
         init_strategy_files()
         load_strategy_position()

@@ -1,0 +1,156 @@
+{
+  "generated_at_utc": "2026-04-11T07:34:35.861027+00:00",
+  "source": {
+    "mode": "features_csv",
+    "path": "d:\\python策略\\stock_xgb_60m_features.csv",
+    "rows": 7569
+  },
+  "return_threshold": 0.0,
+  "walk_every_n_search": 5,
+  "refine_enabled": true,
+  "refine_result": {
+    "n": 7388,
+    "accuracy": 0.44274499187872224,
+    "f1_up": 0.6112003022003966,
+    "lookback": 60,
+    "train_min_bars": 35,
+    "long_signal_min_proba": 0.25
+  },
+  "best": {
+    "lookback": 60,
+    "train_min_bars": 35,
+    "long_signal_min_proba": 0.25,
+    "n": 7388,
+    "accuracy": 0.44274499187872224,
+    "f1_up": 0.6112003022003966
+  },
+  "top_15": [
+    {
+      "lookback": 60,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.25,
+      "n": 1478,
+      "accuracy": 0.4803788903924222,
+      "f1_up": 0.6473829201101928
+    },
+    {
+      "lookback": 60,
+      "train_min_bars": 40,
+      "long_signal_min_proba": 0.25,
+      "n": 1478,
+      "accuracy": 0.4803788903924222,
+      "f1_up": 0.6473829201101928
+    },
+    {
+      "lookback": 60,
+      "train_min_bars": 45,
+      "long_signal_min_proba": 0.25,
+      "n": 1478,
+      "accuracy": 0.4803788903924222,
+      "f1_up": 0.6473829201101928
+    },
+    {
+      "lookback": 70,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.25,
+      "n": 1478,
+      "accuracy": 0.479702300405954,
+      "f1_up": 0.6477324782409528
+    },
+    {
+      "lookback": 70,
+      "train_min_bars": 40,
+      "long_signal_min_proba": 0.25,
+      "n": 1478,
+      "accuracy": 0.479702300405954,
+      "f1_up": 0.6477324782409528
+    },
+    {
+      "lookback": 70,
+      "train_min_bars": 45,
+      "long_signal_min_proba": 0.25,
+      "n": 1478,
+      "accuracy": 0.479702300405954,
+      "f1_up": 0.6477324782409528
+    },
+    {
+      "lookback": 60,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.2,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6471127406049496
+    },
+    {
+      "lookback": 50,
+      "train_min_bars": 45,
+      "long_signal_min_proba": 0.22,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 50,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.2,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 50,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.22,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 50,
+      "train_min_bars": 45,
+      "long_signal_min_proba": 0.2,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 50,
+      "train_min_bars": 40,
+      "long_signal_min_proba": 0.2,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 50,
+      "train_min_bars": 40,
+      "long_signal_min_proba": 0.22,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 70,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.2,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    },
+    {
+      "lookback": 70,
+      "train_min_bars": 35,
+      "long_signal_min_proba": 0.22,
+      "n": 1478,
+      "accuracy": 0.4790257104194858,
+      "f1_up": 0.6474358974358975
+    }
+  ],
+  "strategy_snippet": {
+    "LOOKBACK": 60,
+    "TRAIN_MIN_BARS": 35,
+    "RETURN_THRESHOLD": 0.0,
+    "LONG_SIGNAL_MIN_PROBA": 0.25
+  },
+  "output_note": "若使用 features_csv，修改 LOOKBACK 后请用 build_xgb60m_training_csv.py 同步重生成训练集。"
+}

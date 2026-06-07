@@ -1,0 +1,40 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"cursor.general.gitGraphIndexing": "disabled",
+		"git.autorefresh": false,
+		"git.discardUntrackedChangesToTrash": false,
+		"git.confirmForcePush": false,
+		"git.confirmNoVerifyCommit": false,
+		"git.confirmSync": false,
+		"git.decorations.enabled": false,
+		"git.showInlineOpenFileAction": false,
+		"git.showReferenceDetails": false,
+		"git.terminalAuthentication": false,
+		"git.timeline.showAuthor": false,
+		"git.useEditorAsCommitInput": false,
+		"git.useForcePushIfIncludes": false,
+		"git.useForcePushWithLease": false,
+		"git.useIntegratedAskPass": false,
+		"terminal.integrated.profiles.windows": {
+			"PowerShell (Quantstrategy)": {
+				"source": "PowerShell",
+				"cwd": "${workspaceFolder}",
+				"icon": "terminal-powershell",
+				"args": [
+					"-NoExit",
+					"-Command",
+					"& .\\Quantstrategy\\Scripts\\Activate.ps1"
+				]
+			}
+		},
+		"terminal.integrated.defaultProfile.windows": "PowerShell (Quantstrategy)"
+	}
+}

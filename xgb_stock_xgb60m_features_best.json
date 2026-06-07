@@ -1,0 +1,36 @@
+{
+  "generated_at_utc": "2026-04-04T08:22:47.587765+00:00",
+  "csv_path": "d:\\python策略\\stock_xgb_60m_features.csv",
+  "source_note": "stock_xgb_60m_features.csv（策略 9 维特征）",
+  "feature_columns": [
+    "ret1",
+    "ret3",
+    "ret5",
+    "ret10",
+    "ret20",
+    "vol_10",
+    "vol_ratio",
+    "volume_ratio"
+  ],
+  "n_samples": 7569,
+  "n_splits": 5,
+  "scoring": "roc_auc",
+  "best_params": {
+    "colsample_bytree": 0.8,
+    "learning_rate": 0.08,
+    "max_depth": 6,
+    "n_estimators": 50,
+    "subsample": 0.7
+  },
+  "best_cv_score": 0.5291801400959681,
+  "strategy_XGB_PARAMS": {
+    "max_depth": 6,
+    "n_estimators": 50,
+    "learning_rate": 0.08,
+    "subsample": 0.7,
+    "colsample_bytree": 0.8,
+    "random_state": 42,
+    "use_label_encoder": false,
+    "eval_metric": "logloss"
+  }
+}

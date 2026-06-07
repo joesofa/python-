@@ -7,7 +7,7 @@
 由 XGBoost159949策略.py 日线版另存改编：标签为「下一根60m K 涨跌」。
 标的：159949.SZ；回测请在 QMT 中选择「60分钟」周期与主图一致。
 实盘：持仓与可用资金以 OSS position.json 账本为准（含 _available_cash），不读柜台 POSITION；成交由 deal_callback 更新账本。
-回测：信号空仓时**全仓卖出**（与回测账户持仓一致）；空仓时全仓买、持仓不加仓。
+回测：信号空仓时**全仓卖出**（与回测账户持仓一致）；信号做多时用可用资金买入/加仓，总持仓不超过「现金+持仓市值」预算（OSS 账本为 _available_cash+持仓×价）。
 实盘时点：按「刚走完那根 K」的交易所时间推算下一交易窗口的预约时刻（如 15:00 收线→次日见 LIVE_OVERNIGHT_EXEC_MODE；10:30→当日 10:32；11:30→13:02；14:00→14:02），再叠加 LIVE_EXEC_DELAY_AFTER_DETECT_MIN。
 说明：沪深 60m 第一根为 9:30–10:30 收线，在此之前行情「最后一根」往往仍是昨日 15:00，索引不变则无法靠索引差检测收线。
 回测仅在每根 K 结束触发 handlebar，故「前一日 15:00 的预测」最早在次日首根 60m 收线（标签 10:30）才执行；与实盘对齐请用 LIVE_OVERNIGHT_EXEC_MODE='first60m'（默认）。若改为 'open' 则实盘仍为次日 9:32，与回测在时间上会不一致。
@@ -142,6 +142,9 @@ gvar._live_sell_window_logged = None  # 实盘：(ymd, 'early'|'late') 卖出时
 # 实盘：缓冲 OSS tradelog 后一次性 GET+PUT，减少经 127.0.0.1 代理的请求（一创 QMT 易拦截或误报非法 IP）
 gvar.oss_tradelog_batch_active = False
 gvar._oss_tradelog_pending = []
+# 实盘：分笔成交合并为一条 log（秒）
+DEAL_LOG_MERGE_IDLE_SEC = 1.0
+gvar._deal_log_batch = None
 
 OPTYPE_BUY = 23
 OPTYPE_SELL = 24
@@ -354,7 +357,39 @@ def _oss_position_write_log():
     ))
 
 
-def flush_deferred_oss_position(ContextInfo):
+def _flush_deal_log_summary():
+    '''将缓冲中的多笔分笔成交合并打印一条成交回报。'''
+    b = getattr(gvar, '_deal_log_batch', None)
+    if not b:
+        return
+    vol_sum = int(b.get('vol_sum', 0) or 0)
+    if vol_sum <= 0:
+        gvar._deal_log_batch = None
+        return
+    amt = float(b.get('amt_sum', 0) or 0)
+    avg_px = amt / vol_sum if vol_sum > 0 else 0.0
+    fills = int(b.get('fills', 1) or 1)
+    merge_note = '' if fills <= 1 else '（%d笔合并）' % fills
+    log_info(
+        '成交回报 %s %s 数量=%d 均价=%.4f%s | 执行信号=%s | 预测P涨=%.3f | 账本持仓=%d 现金=%.2f'
+        % (
+            b.get('code', STOCK_CODE),
+            b.get('side_cn', ''),
+            vol_sum,
+            avg_px,
+            merge_note,
+            b.get('sig_cn', '-'),
+            float(b.get('pup', -1) or -1),
+            _ledger_hold_volume(),
+            float(getattr(gvar, 'strategy_available_cash', 0)),
+        )
+    )
+    gvar._deal_log_batch = None
+    _flush_oss_position_deferred()
+
+
+def _flush_oss_position_deferred():
+    '''分笔成交合并完成后再写 OSS position.json（与成交回报同节奏）。'''
     if getattr(gvar, 'is_backtest', False):
         return
     if not getattr(gvar, 'use_oss_for_state', False):
@@ -370,6 +405,60 @@ def flush_deferred_oss_position(ContextInfo):
             gvar._oss_position_deferred = False
     except Exception as e:
         log_info('[OSS] 延迟刷新 position.json 失败（将下周期重试）: %s' % e)
+
+
+def _flush_deal_log_if_idle(idle_sec=None):
+    if gvar.is_backtest:
+        return
+    b = getattr(gvar, '_deal_log_batch', None)
+    if not b:
+        return
+    sec = float(DEAL_LOG_MERGE_IDLE_SEC if idle_sec is None else idle_sec)
+    last_at = b.get('last_at')
+    if last_at is None:
+        return
+    if (datetime.now() - last_at).total_seconds() >= sec:
+        _flush_deal_log_summary()
+
+
+def _deal_log_accumulate(code, side_cn, direction, vol, px, sig_cn, pup):
+    '''同一方向、短时间内的分笔成交先缓冲，空闲后合并一条日志。'''
+    now = datetime.now()
+    b = getattr(gvar, '_deal_log_batch', None)
+    if b is not None:
+        gap = (now - b['last_at']).total_seconds()
+        same = b.get('code') == code and b.get('direction') == direction
+        if not same or gap >= float(DEAL_LOG_MERGE_IDLE_SEC):
+            _flush_deal_log_summary()
+            b = None
+    if b is None:
+        gvar._deal_log_batch = {
+            'code': code,
+            'direction': direction,
+            'side_cn': side_cn,
+            'vol_sum': 0,
+            'amt_sum': 0.0,
+            'fills': 0,
+            'sig_cn': sig_cn,
+            'pup': pup,
+            'last_at': now,
+        }
+        b = gvar._deal_log_batch
+    b['vol_sum'] = int(b.get('vol_sum', 0) or 0) + int(vol)
+    b['amt_sum'] = float(b.get('amt_sum', 0) or 0) + float(vol) * float(px)
+    b['fills'] = int(b.get('fills', 0) or 0) + 1
+    b['sig_cn'] = sig_cn
+    b['pup'] = pup
+    b['last_at'] = now
+
+
+def flush_deferred_oss_position(ContextInfo):
+    if getattr(gvar, 'is_backtest', False):
+        return
+    _flush_deal_log_if_idle()
+    if getattr(gvar, '_deal_log_batch', None) is not None:
+        return
+    _flush_oss_position_deferred()
 
 
 def reload_strategy_position_from_oss():
@@ -641,12 +730,28 @@ def _live_initial_cash_budget():
     return 0.999 * float(ACCOUNT_MONEY) * min(abs(float(ACCOUNT_RATIO)), 1.0)
 
 
-def _live_max_strategy_shares_for_budget(price):
-    '''初始预算按当前价最多可持仓股数（整百）；总持股与卖出委托均不应超过此值。'''
+def _live_strategy_equity_budget(price, hold_vol=0, available_cash=None):
+    '''策略账面净值（现金+持仓市值）；available_cash 为未乘 0.999 的可用现金。'''
+    p = float(price)
+    if p <= 0:
+        return 0.0
+    hv = int(hold_vol or 0)
+    if available_cash is not None:
+        cash = float(available_cash)
+    elif getattr(gvar, 'use_oss_for_state', False):
+        cash = float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY))
+    else:
+        return _live_initial_cash_budget()
+    return max(0.0, cash + hv * p)
+
+
+def _live_max_strategy_shares_for_budget(price, hold_vol=0, available_cash=None):
+    '''账面净值按当前价最多可持仓股数（整百）；买入加仓时总持股不应超过此值。'''
     p = float(price)
     if p <= 0:
         return 0
-    return int(_live_initial_cash_budget() / p / 100.0) * 100
+    equity = _live_strategy_equity_budget(price, hold_vol, available_cash)
+    return int(0.999 * equity / p / 100.0) * 100
 
 
 def _live_last_price_for_budget(ContextInfo):
@@ -828,41 +933,48 @@ def _do_xgb_position_orders(ContextInfo, signal_to_execute, is_backtest, bar_ts_
 
     elif signal_to_execute == 1:
         if is_backtest:
-            if hold_vol > 0:
-                log_info('回测：持仓=%d 信号=做多，不加仓（仅空仓时全仓买）' % hold_vol)
-            else:
-                account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
-                cash = 0.999 * account.m_dAvailable
-                volume = int(cash / price / 100) * 100
-                if volume >= 100:
-                    msg = '信号=做多 买入 [%s] %d 份，价格: %.3f' % (STOCK_CODE, volume, price)
-                    log_info(msg)
-                    uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
-                    passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
-                              PRTYPE_OPPOSITEBEST, -1, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
-                else:
-                    log_info('资金不足，无法买入 (需至少 100 份)')
+            account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+            avail_cash = float(getattr(account, 'm_dAvailable', 0) or 0)
         else:
-            if hold_vol > 0:
-                log_info('实盘：账本持仓=%d 信号=做多，不加仓（仅空仓时全仓买）' % hold_vol)
+            avail_cash = float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY))
+        equity = _live_strategy_equity_budget(price, hold_vol, avail_cash)
+        volume = int(0.999 * avail_cash / price / 100) * 100
+        cap = _live_max_strategy_shares_for_budget(price, hold_vol, avail_cash)
+        if cap >= 100:
+            room = int(cap) - int(hold_vol)
+            if room < 100:
+                log_info('%s：持仓=%d 账面净值=%.0f 预算上限=%d股，信号=做多不加仓' % (
+                    '回测' if is_backtest else '实盘', hold_vol, equity, cap))
                 return
-            cash = float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY))
-            volume = int(0.999 * cash / price / 100) * 100
-            cap = _live_max_strategy_shares_for_budget(price)
-            if cap >= 100 and volume > cap:
-                log_info('实盘：计划 %d 股超过预算上限 %d 股，按上限买入' % (volume, cap))
-                volume = cap
-            if volume >= 100:
+            if volume > room:
+                log_info('%s：计划 %d 股超过剩余仓位 %d 股，按剩余买入' % (
+                    '回测' if is_backtest else '实盘', volume, room))
+                volume = int(room / 100) * 100
+        if volume >= 100:
+            if is_backtest:
+                if hold_vol > 0:
+                    msg = '信号=做多 加仓 [%s] %d 份（持仓%d），价格: %.3f' % (STOCK_CODE, volume, hold_vol, price)
+                else:
+                    msg = '信号=做多 买入 [%s] %d 份，价格: %.3f' % (STOCK_CODE, volume, price)
+                log_info(msg)
+                uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+                passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
+                          PRTYPE_OPPOSITEBEST, -1, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+            else:
                 pr_t, ord_px = _live_passorder_prtype_price(ContextInfo, True)
                 ref_note = ord_px if (pr_t == PRTYPE_FIXED and ord_px > 0) else price
-                msg = '信号=做多 实盘一次性买入 [%s] %d 份，参考价: %.3f (账本现金=%.0f prtype=%s 委托价=%s)' % (
-                    STOCK_CODE, volume, ref_note, cash, pr_t, ord_px if ord_px > 0 else '对手价')
+                if hold_vol > 0:
+                    msg = '信号=做多 实盘加仓 [%s] %d 份（账本持仓%d），参考价: %.3f (账本现金=%.0f 净值=%.0f prtype=%s 委托价=%s)' % (
+                        STOCK_CODE, volume, hold_vol, ref_note, avail_cash, equity, pr_t, ord_px if ord_px > 0 else '对手价')
+                else:
+                    msg = '信号=做多 实盘买入 [%s] %d 份，参考价: %.3f (账本现金=%.0f 净值=%.0f prtype=%s 委托价=%s)' % (
+                        STOCK_CODE, volume, ref_note, avail_cash, equity, pr_t, ord_px if ord_px > 0 else '对手价')
                 log_info(msg)
                 uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
                 passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, STOCK_CODE,
                           pr_t, ord_px, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
-            else:
-                log_info('资金不足，无法买入 (账本现金=%.0f 需至少 100 份)' % cash)
+        else:
+            log_info('资金不足，无法买入/加仓 (现金=%.0f 净值=%.0f 持仓=%d 需至少 100 份)' % (avail_cash, equity, hold_vol))
     else:
         log_info('持仓=%d, 信号=%s，无需操作' % (hold_vol, signal_to_execute))
 
@@ -991,6 +1103,7 @@ def on_timer_xgb_60m_live(ContextInfo):
         if OSS_STATE_ENABLED and getattr(gvar, 'oss_key_tradelog', None):
             _oss_flush_tradelog_batch()
         flush_deferred_oss_position(ContextInfo)
+        _flush_deal_log_if_idle()
 
 
 def bar_end_time_str(ContextInfo):
@@ -1020,6 +1133,7 @@ def init(ContextInfo):
     gvar.oss_key_tradelog = None
     gvar.oss_tradelog_batch_active = False
     gvar._oss_tradelog_pending = []
+    gvar._deal_log_batch = None
 
     if gvar.is_backtest:
         log_info('XGBoost159949 60m — 回测模式（主图请选 60 分钟）')
@@ -1516,11 +1630,4 @@ def deal_callback(ContextInfo, dealInfo):
     else:
         sig_cn = '-'
     pup = float(getattr(gvar, 'last_pred_p_up', -1) or -1)
-    log_info(
-        '成交回报 %s %s 数量=%d 价格=%.4f | 执行信号=%s | 预测P涨=%.3f | 账本持仓=%d 现金=%.2f'
-        % (
-            code, side_cn, vol, px, sig_cn, pup,
-            _ledger_hold_volume(),
-            float(getattr(gvar, 'strategy_available_cash', 0)),
-        )
-    )
+    _deal_log_accumulate(code, side_cn, direction, vol, px, sig_cn, pup)

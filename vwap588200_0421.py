@@ -1,0 +1,904 @@
+#encoding:gbk
+'''
+159949 创业板50ETF — 文华 K012 风格（本文件为 120m 版脚本，但数据按 60m 拉取）
+
+对标 K012策略.py（标准版）：
+- 短/长 VWAP：signal_length=5、长期=5×N=15
+- 开仓/加仓：默认「短VWAP>长VWAP」+ 收盘突破前 RANGE 根 HHV（含相对容差）；可选 ENTRY_SIGNAL_MODE='cross' 恢复文华严格金叉。
+  策略总仓位上限 = ACCOUNT_MONEY×POSITION_CASH_PCT（如 5 万）；按「累计买入成本额」= 各笔买入成交价×成交股数之和（实盘成交回报维护）；卖出按当时持仓均价冲减成本；未满则可加仓，本次现金=min(可用, 剩余成本额度)；买满后信号不再加仓。
+- 平仓：TRS 跟踪止损（文华模式2：止损锚价 = 收盘价×(1-TRS/1000)，TRS=50 即约 5%）
+- ETF 仅做多：不做空、不融券；空单与 short_stop 逻辑已省略
+
+回测：请仍将 QMT 回测 K 线周期设为 60 分钟，与 BAR_PERIOD='60m'、handlebar 根数一致。
+实盘：行情拉取已用「不按主图 subscribe」+ period=60m，末根时间与指标按 60 分钟推进；主图仍可开 120 分钟仅作看盘（以前若主图 120m 且 subscribe=True，信号会像 120m 才动一次）。
+      指标在 60m 根上计算（每根=1 小时），与交易所原生 120m 合成 K 在时间上不完全等同。
+
+回测下单使用「限价=当根 K 收盘价」，避免对手价成交时间显示异常。
+日志：仅输出简短「开仓理由 / 平仓理由 / 成交回报」，不再逐根打印 sv/lv/HHV 等明细。
+回测资金：买入用当前可用全额（全仓），不受 ACCOUNT_MONEY/成本上限约束；卖出仍一次性平掉全部持仓。
+实盘：买入按「累计买成本≤ACCOUNT_MONEY×POSITION_CASH_PCT」控仓；跟踪止损卖出股数不超过初始资金预算在当前价下的最大整手（避免卖光含手工加仓在内的全部持仓）。回测卖出不受该上限。
+实盘：handlebar 不交易，由 on_timer 每 10 秒检查，新 60m K 收盘后执行一次。
+初始资金请同时在 QMT 回测设置里设为 100000（与 ACCOUNT_MONEY 一致）。
+
+实盘易错点（已按下面代码修正）：
+① MONEY 模式必须用柜台「可用资金」买入，不能只用 ACCOUNT_MONEY 常数（否则可用为 0 时仍算能买一手、委托失败或无单）。
+② 定时器里 ContextInfo.barpos 可能不随行情推进，导致 K 线结束时间不变、被 last_bar_time 去重后整段不跑逻辑；实盘优先用 get_market_data_ex 最后一根 60m 的索引做时间戳。
+③ 若仍出现实盘像 120m 才动：先确认 get_market_data_ex 能返回 60m（数据管理中补齐标的 60m）；若 _bar_end_time_str 退回到 barpos，主图 120m 时 barpos 仍会约 2 小时一变，日志会有「barpos 回退」提示。
+
+通达信同源交易系统见：159949_K012_60m_通达信.txt（参数缺省与类 K012Params 一致）。
+'''
+import os
+import json
+import numpy as np
+import pandas as pd
+from datetime import datetime, time, timedelta
+
+# ===========参数==================
+ACCOUNT_ID = '162011872'
+ACCOUNT_TYPE = 'STOCK'
+ACCOUNT_MODE = 'MONEY'
+ACCOUNT_MONEY = 200000
+ACCOUNT_RATIO = 1.0
+
+STRATEGY_PATH = r'D:\迅投QMT实盘交易端\python'
+BROKER_FORBIDS_FILE_IO = True
+STRATEGY_NAME = '159949K012120m'
+ORDER_TIMEOUT = 10
+
+SYMBOL = '588200.SH'
+CODE_LIST = [SYMBOL]
+
+# K012 可调参数（默认 5,3,10,50；与 159949_K012_60m_通达信.txt 中参数一致，改类内数值即可）
+class K012Params(object):
+    SIGNAL_LENGTH = 6      # 短 VWAP 根数
+    N_LONG = 2             # 长 VWAP 根数 = SIGNAL_LENGTH * N_LONG
+    RANGE_LENGTH = 8      # HHV 突破区间根数
+    TRS_BASE_POINTS = 50   # 千分比，50 即约 5% 跟踪止损锚
+
+# 名义周期：与 get_market_data_ex(..., period=BAR_PERIOD) 一致；实盘见 _fetch_ohlcv 中 subscribe 处理
+BAR_PERIOD = '60m'
+
+# 成交量：日线/分钟线 ETF 多为「手」
+DAILY_VOL_UNIT = 'lot'
+DAILY_VOL_SHARES_PER_LOT = 100
+
+POSITION_CASH_PCT = 1.0
+# 已改为仅在「开仓/平仓/成交」时输出简短行，不再逐根打印 sv/lv/HHV 等（本开关保留兼容，当前未使用）
+LOG_SIGNAL = False
+
+# ---------- 开仓信号（解决「永不金叉、永不突破 HHV」）----------
+# 文华严格金叉：上一根 短VWAP<=长VWAP，本根 短>长。横盘或量价接近时 短≈长，金叉极难出现。
+# 'cross'     ：严格金叉（原逻辑）
+# 'short_above_long'：本根 短VWAP >= 长VWAP（含近似相等；横盘 sv≈lv 仍可满足）
+ENTRY_SIGNAL_MODE = 'short_above_long'
+
+# HHV 相对容差：收盘 > HHV_prev * (1-eps)。例 eps=0.002 时 0.980 可高于 0.981*0.998
+HHV_BREAKOUT_REL_EPS = 0.002
+
+# 比较短/长 VWAP 时的最小价差（避免 float 相等误判）
+VWAP_CMP_EPS = 1e-6
+
+# True：要求收盘突破 HHV_prev（含容差）；False：不看区间突破（仅趋势条件，用于验证下单链路）
+USE_HHV_BREAKOUT = True
+
+# 日志中带此版本号（120m 脚本 + 60m 数据）
+SCRIPT_VERSION = 'K012-120mfile-60data-v3'
+
+# ===========全局==========
+class GlobalVariable(object):
+    pass
+
+
+gvar = GlobalVariable()
+gvar.stg_start_dt = None
+gvar.is_backtest = True
+gvar.strategy_folder = ''
+gvar.position_file = None
+gvar.tradelog_file = None
+gvar.quick_trade = 0
+gvar.strategy_position = {}
+gvar.canceling_order_id_list = []
+gvar.last_bar_time = None
+gvar.data_warned = False
+gvar.ohlcv_fetch_diag = False
+gvar.bar_time_warned = False
+gvar._k012_warned_barpos_ts = False
+gvar.long_stop_trs = None
+gvar.last_order_reason = ''  # 实盘成交回报用
+
+OPTYPE_BUY = 23
+OPTYPE_SELL = 24
+ORDER_TYPE_VOLUME = 1101
+PRTYPE_OPPOSITEBEST = 14
+# 指定价（限价）。回测用收盘价限价，可避免「对手价 -1」在报表里成交时间全是 15:00 / 卖出 0:00
+PRTYPE_FIXED = 11
+
+ORDER_DIRECTION = {'BUY': 48, 'SELL': 49}
+ORDER_STATUS = {
+    'WAIT_REPORTING': 49,
+    'REPORTED': 50,
+    'REPORTED_CANCEL': 51,
+    'PARTSUCC_CANCEL': 52,
+    'PART_CANCELED': 53,
+    'CANCELED': 54,
+    'PART_SUCC': 55,
+    'SUCCEEDED': 56,
+    'JUNK': 57,
+}
+
+
+def init(ContextInfo):
+    ContextInfo.set_account(ACCOUNT_ID)
+    gvar.stg_start_dt = datetime.now() - timedelta(seconds=10)
+    gvar.is_backtest = ContextInfo.do_back_test
+    gvar.last_bar_time = None
+    gvar.long_stop_trs = None
+    gvar.ohlcv_fetch_diag = False
+    gvar.bar_time_warned = False
+    gvar._k012_warned_barpos_ts = False
+
+    if gvar.is_backtest:
+        log_info(
+            '[%s] 回测 159949 K012(脚本120m版/数据60m) 资金=%s 模式=%s HHV开关=%s 容差=%.4f TRS千分=%d BAR_PERIOD=%s 回测限价=收盘价'
+            % (
+                SCRIPT_VERSION,
+                ACCOUNT_MONEY,
+                ENTRY_SIGNAL_MODE,
+                USE_HHV_BREAKOUT,
+                HHV_BREAKOUT_REL_EPS,
+                K012Params.TRS_BASE_POINTS,
+                BAR_PERIOD,
+            )
+        )
+        log_info(
+            '[%s]请确认：QMT 回测主图周期已设为「60 分钟」，与 BAR_PERIOD=%s 一致，否则与实盘/指标频率不对齐。'
+            % (SCRIPT_VERSION, BAR_PERIOD)
+        )
+        gvar.quick_trade = 0
+        try:
+            download_history_data(SYMBOL, '1d', '20150101', '')
+            download_history_data(SYMBOL, BAR_PERIOD, '20150101', '')
+        except Exception as e:
+            log_info('download_history_data: %s' % e)
+    else:
+        log_info('实盘 K012(120m脚本/60m数据) 仅做多')
+        log_info(
+            '[%s] 实盘行情按 period=%s 且 subscribe=False 拉取，信号按 60m 推进；主图周期可任选。'
+            % (SCRIPT_VERSION, BAR_PERIOD)
+        )
+        gvar.quick_trade = 1
+        init_strategy_files()
+        load_strategy_position()
+        verify_and_update_position()
+        handle_history_orders(ContextInfo)
+        rt = '1990-01-01 09:30:00'
+        ContextInfo.run_time('on_timer_k012_120m', '10nSecond', rt)
+        ContextInfo.run_time('handle_pending_orders', '10nSecond', rt)
+        ContextInfo.run_time('handle_canceling_orders', '2nSecond', rt)
+
+
+def _pick_stock_df(data, symbol=SYMBOL):
+    if not data:
+        return None
+    if symbol in data:
+        return data[symbol]
+    sym_norm = str(symbol).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    for k, v in data.items():
+        if k is None or v is None:
+            continue
+        ku = str(k).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        if ku == sym_norm:
+            return v
+    return None
+
+
+def _sort_df_time_asc(df):
+    if df is None or len(df) < 2:
+        return df
+    try:
+        if df.index[0] > df.index[-1]:
+            return df.iloc[::-1].copy()
+    except Exception:
+        pass
+    return df
+
+
+def _df_add_vol_shares(df):
+    out = df.copy()
+    mult = float(DAILY_VOL_SHARES_PER_LOT) if str(DAILY_VOL_UNIT).lower() in ('lot', 'hand', '手') else 1.0
+    out['vol_shares'] = out['volume'].fillna(0).astype(float) * mult
+    return out
+
+
+def _rolling_vwap_close(df, period):
+    v = df['vol_shares'].astype(float)
+    pv = df['close'].astype(float) * v
+    num = pv.rolling(window=period, min_periods=period).sum()
+    den = v.rolling(window=period, min_periods=period).sum()
+    return num / den.replace(0, np.nan)
+
+
+def _golden_cross(short_s, long_s):
+    if len(short_s) < 2 or len(long_s) < 2:
+        return False
+    a, b = float(short_s.iloc[-1]), float(long_s.iloc[-1])
+    ap, bp = float(short_s.iloc[-2]), float(long_s.iloc[-2])
+    if np.isnan(a) or np.isnan(b) or np.isnan(ap) or np.isnan(bp):
+        return False
+    return (a > b + VWAP_CMP_EPS) and (ap <= bp + VWAP_CMP_EPS)
+
+
+def _short_vwap_above_long(short_s, long_s):
+    """本根 短VWAP >= 长VWAP（允许近似相等，避免 sv==lv 时永远不满足）"""
+    if len(short_s) < 1 or len(long_s) < 1:
+        return False
+    a, b = float(short_s.iloc[-1]), float(long_s.iloc[-1])
+    if np.isnan(a) or np.isnan(b):
+        return False
+    return a >= b - VWAP_CMP_EPS
+
+
+def _entry_trend_ok(short_v, long_v):
+    if str(ENTRY_SIGNAL_MODE).lower() in ('short_above_long', 'above', 'trend'):
+        return _short_vwap_above_long(short_v, long_v)
+    return _golden_cross(short_v, long_v)
+
+
+def _k012_open_reason_short(gc, trend_ok, breakout_ok):
+    '''开仓理由一句话（不含具体价位/量）。'''
+    bits = []
+    if str(ENTRY_SIGNAL_MODE).lower() in ('short_above_long', 'above', 'trend'):
+        if trend_ok:
+            bits.append('短VWAP≥长VWAP')
+    else:
+        if gc:
+            bits.append('金叉')
+        elif trend_ok:
+            bits.append('趋势')
+    if breakout_ok:
+        bits.append('突破前高')
+    return '+'.join(bits) if bits else '开多'
+
+
+def _death_cross(short_s, long_s):
+    if len(short_s) < 2 or len(long_s) < 2:
+        return False
+    a, b = float(short_s.iloc[-1]), float(long_s.iloc[-1])
+    ap, bp = float(short_s.iloc[-2]), float(long_s.iloc[-2])
+    if np.isnan(a) or np.isnan(b) or np.isnan(ap) or np.isnan(bp):
+        return False
+    return (a < b - VWAP_CMP_EPS) and (ap >= bp - VWAP_CMP_EPS)
+
+
+def trs_stop_long_anchor(close_px):
+    """文华模式2：TRS/1000 为跌幅比例，TRS=50 → 5%"""
+    return float(close_px) * (1.0 - K012Params.TRS_BASE_POINTS / 1000.0)
+
+
+def _bar_index_to_dt_str(ix):
+    if ix is None:
+        return None
+    try:
+        return timetag_to_datetime(ix, '%Y%m%d%H%M%S')
+    except Exception:
+        try:
+            return pd.Timestamp(ix).strftime('%Y%m%d%H%M%S')
+        except Exception:
+            s = str(ix).replace('-', '').replace(' ', '').replace(':', '')
+            return s[:14] if len(s) >= 14 else None
+
+
+def _bar_end_time_str(ContextInfo):
+    '''
+    回测：当前 barpos 对应 K 线结束时刻。
+    实盘：用 get_market_data_ex(period=BAR_PERIOD) 最后一根 K 的索引作时间戳（见 _fetch_ohlcv：实盘 subscribe=False，
+    避免主图为 120m 时仍按主图周期订阅导致末根约 2 小时才变）。
+    仅当行情接口无数据时才回退 barpos（主图 120m 时仍可能约 2 小时一变，与回测不一致）。
+    '''
+    div_type = getattr(ContextInfo, 'dividend_type', 'none') or 'none'
+    if not gvar.is_backtest:
+        try:
+            now_s = datetime.now().strftime('%Y%m%d%H%M%S')
+            # 先试与主流程一致（实盘 subscribe=False）；再试 True，避免个别环境仅订阅态有数
+            df_q = None
+            for _sub in (False, True):
+                df_q = _fetch_ohlcv(ContextInfo, now_s, div_type, 48, subscribe=_sub)
+                if df_q is not None and len(df_q) >= 1:
+                    return _bar_index_to_dt_str(df_q.index[-1])
+        except Exception as e:
+            if not gvar.bar_time_warned:
+                gvar.bar_time_warned = True
+                log_info('实盘 _bar_end_time_str 取行情末根异常，将尝试 barpos: %s' % e)
+    try:
+        timetag = ContextInfo.get_bar_timetag(ContextInfo.barpos)
+        out = timetag_to_datetime(timetag, '%Y%m%d%H%M%S')
+        if (not gvar.is_backtest) and (not getattr(gvar, '_k012_warned_barpos_ts', False)):
+            gvar._k012_warned_barpos_ts = True
+            log_info(
+                '[%s] 实盘：K 线时间戳来自 barpos（行情 get_market_data_ex 未返回末根）。'
+                '若此处主图周期是 120 分钟，信号会约每 2 小时才推进一次，与回测 60m 不一致；'
+                '请把策略主图改为 60 分钟并确保 %s 的 %s 数据可订阅。'
+                % (SCRIPT_VERSION, SYMBOL, BAR_PERIOD)
+            )
+        return out
+    except Exception:
+        return None
+
+
+def _passorder_price_type_px(ref_close_px):
+    """
+    回测：限价 = 当前 K 线收盘价（3 位小数），与 BAR_PERIOD（本配置 60m）棒结束时刻撮合一致。
+    实盘：仍用对手价 -1，便于即时成交。
+    """
+    if gvar.is_backtest and ref_close_px is not None:
+        try:
+            p = round(float(ref_close_px), 3)
+            if p > 0:
+                return PRTYPE_FIXED, p
+        except (TypeError, ValueError):
+            pass
+    return PRTYPE_OPPOSITEBEST, -1
+
+
+def _min_bars():
+    long_p = K012Params.SIGNAL_LENGTH * K012Params.N_LONG
+    return max(long_p, K012Params.RANGE_LENGTH + 1) + 15
+
+
+def _fetch_ohlcv(ContextInfo, end_time_str, div_type, count, subscribe=None):
+    '''
+    subscribe=None：回测 True，实盘 False。
+    实盘 False：按 period 拉 60m，不绑定主图周期；否则主图选 120m 时常见「像 120m 才推进」与回测 60m 不一致。
+    '''
+    if subscribe is None:
+        subscribe = True if gvar.is_backtest else False
+    try:
+        data = ContextInfo.get_market_data_ex(
+            fields=['open', 'high', 'low', 'close', 'volume', 'amount'],
+            stock_code=CODE_LIST,
+            period=BAR_PERIOD,
+            end_time=end_time_str,
+            count=count,
+            dividend_type=div_type,
+            fill_data=True,
+            subscribe=subscribe,
+        )
+    except Exception as e:
+        log_info('get_market_data_ex: %s' % e)
+        return None
+    df = _pick_stock_df(data)
+    if df is None:
+        if data and isinstance(data, dict) and not gvar.ohlcv_fetch_diag:
+            gvar.ohlcv_fetch_diag = True
+            log_info('get_market_data_ex 有返回但无匹配品种：keys=%s 期望=%s' % (list(data.keys())[:8], SYMBOL))
+        return None
+    return _sort_df_time_asc(df)
+
+
+def handlebar(ContextInfo):
+    if not gvar.is_backtest:
+        return
+    _run_once_k012(ContextInfo)
+
+
+def on_timer_k012_120m(ContextInfo):
+    if gvar.is_backtest:
+        return
+    _run_once_k012(ContextInfo)
+
+
+def _norm_symbol_for_position(code, ex):
+    '''与 SYMBOL(159949.SZ) 比较用，统一 XSHE/XSHG。'''
+    exu = str(ex).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    return ('%s.%s' % (code, exu)).upper()
+
+
+def _strategy_store_key():
+    return SYMBOL
+
+
+def _position_cost_from_api(p):
+    '''柜台持仓对象上尝试取成本/市值，用于禁止文件IO时初始化 buy_cost。'''
+    for attr in ('m_dPositionCost', 'm_dOpenCost', 'm_dInstrumentValue', 'm_dCost'):
+        v = getattr(p, attr, None)
+        if v is None:
+            continue
+        try:
+            f = float(v)
+            if f > 0:
+                return f
+        except (TypeError, ValueError):
+            pass
+    return 0.0
+
+
+def _live_max_sell_shares_for_initial_cap(px):
+    '''
+    实盘：与 _try_buy 同一资金口径下的「名义预算」在当前价最多对应多少整手股，
+    用于截断卖出量（回测勿调用，或调用前已用全仓 pos_vol）。
+    '''
+    try:
+        px_f = float(px)
+    except (TypeError, ValueError):
+        return 0
+    if px_f <= 0:
+        return 0
+    cap_total = float(ACCOUNT_MONEY) * float(POSITION_CASH_PCT)
+    if ACCOUNT_MODE.upper() == 'MONEY':
+        budget = 0.999 * cap_total
+    else:
+        try:
+            account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+            bal = float(getattr(account, 'm_dBalance', 0) or 0)
+            budget = 0.999 * bal * min(abs(float(ACCOUNT_RATIO)), 1.0) * float(POSITION_CASH_PCT)
+        except Exception:
+            budget = 0.999 * cap_total
+    return int(budget / px_f / 100) * 100
+
+
+def _get_strategy_buy_cost():
+    '''策略记账：累计买入成本（元），不含浮盈；由成交回报增减。'''
+    k = _strategy_store_key()
+    d = gvar.strategy_position.get(k)
+    if not d and gvar.strategy_position:
+        for kk, vv in gvar.strategy_position.items():
+            ku = str(kk).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            if ku == SYMBOL.upper():
+                d = vv
+                break
+    if not d or not isinstance(d, dict):
+        return 0.0
+    return float(d.get('buy_cost', 0) or 0)
+
+
+def _run_once_k012(ContextInfo):
+    dt_str = _bar_end_time_str(ContextInfo)
+    if not dt_str:
+        return
+    if gvar.last_bar_time == dt_str:
+        return
+
+    div_type = getattr(ContextInfo, 'dividend_type', 'none') or 'none'
+    need = _min_bars()
+    df0 = _fetch_ohlcv(ContextInfo, dt_str, div_type, max(need, 200))
+    if df0 is None or len(df0) < need:
+        if not gvar.data_warned:
+            gvar.data_warned = True
+            got = len(df0) if df0 is not None else 0
+            log_info('K012 数据不足 need=%d got=%s BAR_PERIOD=%s code=%s' % (need, got, BAR_PERIOD, CODE_LIST))
+            log_info(
+                '排障：①回测须选 60 分钟与 BAR_PERIOD=60m 一致。②在数据管理器中补充标的 60m 历史。'
+                '③上市日前无数据。④品种代码与 CODE_LIST 一致。'
+            )
+        return
+    gvar.last_bar_time = dt_str
+
+    df = _df_add_vol_shares(df0)
+    short_p = K012Params.SIGNAL_LENGTH
+    long_p = K012Params.SIGNAL_LENGTH * K012Params.N_LONG
+    short_v = _rolling_vwap_close(df, short_p)
+    long_v = _rolling_vwap_close(df, long_p)
+
+    close_px = float(df['close'].iloc[-1])
+    low_px = float(df['low'].iloc[-1])
+    high_prev = float(df['high'].iloc[-(K012Params.RANGE_LENGTH + 1) : -1].max())
+
+    gc = _golden_cross(short_v, long_v)
+    trend_ok = _entry_trend_ok(short_v, long_v)
+    thr_hhv = high_prev * (1.0 - HHV_BREAKOUT_REL_EPS)
+    if USE_HHV_BREAKOUT:
+        breakout_ok = close_px > thr_hhv
+    else:
+        breakout_ok = True
+    long_cond = trend_ok and breakout_ok
+
+    pos_vol = _position_volume()
+
+    if pos_vol > 0:
+        anchor = trs_stop_long_anchor(close_px)
+        if gvar.long_stop_trs is None:
+            gvar.long_stop_trs = anchor
+        else:
+            gvar.long_stop_trs = max(gvar.long_stop_trs, anchor)
+        if low_px <= gvar.long_stop_trs:
+            gvar.last_order_reason = '跟踪止损'
+            if gvar.is_backtest:
+                sell_vol = pos_vol
+            else:
+                cap = _live_max_sell_shares_for_initial_cap(close_px)
+                if cap < 100:
+                    log_info('[%s] 跟踪止损：初始资金对应可卖不足一手，跳过卖出' % SCRIPT_VERSION)
+                    sell_vol = 0
+                else:
+                    sell_vol = min(pos_vol, cap)
+                    sell_vol = int(sell_vol / 100) * 100
+                    if sell_vol < 100:
+                        log_info('[%s] 跟踪止损：可卖取整不足一手，跳过' % SCRIPT_VERSION)
+                        sell_vol = 0
+                    elif sell_vol < pos_vol:
+                        log_info(
+                            '[%s] 跟踪止损：实盘按初始资金上限卖出 %d 股（当前持仓 %d）'
+                            % (SCRIPT_VERSION, sell_vol, pos_vol)
+                        )
+            if sell_vol >= 100:
+                _sell_all(ContextInfo, sell_vol, gvar.last_order_reason, close_px)
+                gvar.long_stop_trs = None
+                pos_vol = 0
+
+    pos_vol = _position_volume()
+    if pos_vol <= 0:
+        gvar.long_stop_trs = None
+
+    if long_cond:
+        open_reason = _k012_open_reason_short(gc, trend_ok, breakout_ok)
+        if pos_vol > 0:
+            log_info('%s 开仓(加仓) %s' % (dt_str, open_reason))
+        else:
+            log_info('%s 开仓 %s' % (dt_str, open_reason))
+        gvar.last_order_reason = open_reason
+        _try_buy(ContextInfo, close_px)
+        if _position_volume() > 0:
+            na = trs_stop_long_anchor(close_px)
+            if gvar.long_stop_trs is None:
+                gvar.long_stop_trs = na
+            else:
+                gvar.long_stop_trs = max(gvar.long_stop_trs, na)
+        else:
+            log_info('[%s] 买入未成交或持仓仍为0' % SCRIPT_VERSION)
+
+
+def _position_volume():
+    try:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        sym_u = SYMBOL.upper()
+        for p in position_list or []:
+            c = getattr(p, 'm_strInstrumentID', '') or ''
+            ex = getattr(p, 'm_strExchangeID', '') or ''
+            if _norm_symbol_for_position(c, ex) == sym_u:
+                return int(getattr(p, 'm_nCanUseVolume', 0) or getattr(p, 'm_nVolume', 0) or 0)
+    except Exception:
+        pass
+    return 0
+
+
+def _try_buy(ContextInfo, px):
+    account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+    available = float(getattr(account, 'm_dAvailable', 0) or 0)
+    try:
+        px_f = float(px)
+    except (TypeError, ValueError):
+        log_info('[%s] 买入跳过：价格无效' % SCRIPT_VERSION)
+        return
+    if px_f <= 0:
+        log_info('[%s] 买入跳过：价格无效' % SCRIPT_VERSION)
+        return
+
+    if gvar.is_backtest:
+        # 回测：全仓买，不按初始资金/累计成本上限截断
+        cash = 0.999 * float(available) * float(POSITION_CASH_PCT)
+    else:
+        cap_total = float(ACCOUNT_MONEY) * float(POSITION_CASH_PCT)
+        used_cost = _get_strategy_buy_cost()
+        if cap_total > 0 and used_cost >= cap_total - 0.01:
+            log_info('[%s] 买入跳过：已达成本上限' % SCRIPT_VERSION)
+            return
+        room = max(0.0, cap_total - used_cost) if cap_total > 0 else float('inf')
+        if ACCOUNT_MODE.upper() == 'MONEY':
+            if cap_total > 0:
+                cash = 0.999 * min(available, room)
+            else:
+                cash = 0.999 * available
+        else:
+            bal = float(getattr(account, 'm_dBalance', 0) or 0)
+            base = 0.999 * bal * min(abs(ACCOUNT_RATIO), 1.0) * float(POSITION_CASH_PCT)
+            if cap_total > 0:
+                cash = min(base, room)
+            else:
+                cash = base
+    if cash <= 0:
+        log_info('[%s] 买入跳过：可用资金不足' % SCRIPT_VERSION)
+        return
+    volume = int(cash / px_f / 100) * 100
+    if volume < 100:
+        log_info('[%s] 买入跳过：不足一手或已达成本上限' % SCRIPT_VERSION)
+        return
+    prt, prx = _passorder_price_type_px(px_f)
+    uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+    passorder(
+        OPTYPE_BUY,
+        ORDER_TYPE_VOLUME,
+        ACCOUNT_ID,
+        SYMBOL,
+        prt,
+        prx,
+        volume,
+        STRATEGY_NAME,
+        gvar.quick_trade,
+        uoi,
+        ContextInfo,
+    )
+    rs = (getattr(gvar, 'last_order_reason', '') or '开多').strip()
+    if gvar.is_backtest:
+        log_info('成交回报 买入 %d股 @%.3f | %s' % (volume, px_f, rs))
+
+
+def _sell_all(ContextInfo, volume, reason, ref_close_px=None):
+    if volume < 100:
+        return
+    gvar.last_order_reason = str(reason or '平仓').strip()
+    ts = getattr(gvar, 'last_bar_time', None) or '-'
+    log_info('%s 平仓 %s' % (ts, gvar.last_order_reason))
+    prt, prx = _passorder_price_type_px(ref_close_px)
+    uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+    passorder(
+        OPTYPE_SELL,
+        ORDER_TYPE_VOLUME,
+        ACCOUNT_ID,
+        SYMBOL,
+        prt,
+        prx,
+        volume,
+        STRATEGY_NAME,
+        gvar.quick_trade,
+        uoi,
+        ContextInfo,
+    )
+    if gvar.is_backtest:
+        px_log = float(ref_close_px) if ref_close_px is not None else 0.0
+        log_info('成交回报 卖出 %d股 @%.3f | %s' % (volume, px_log, gvar.last_order_reason))
+
+
+def log_info(message):
+    print(message)
+    if (not gvar.is_backtest) and (not BROKER_FORBIDS_FILE_IO) and (gvar.tradelog_file is not None):
+        try:
+            ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            with open(gvar.tradelog_file, 'a', encoding='utf-8') as f:
+                f.write('[%s] %s\n' % (ts, message))
+        except Exception as e:
+            print('写日志失败: %s' % e)
+
+
+def init_strategy_files():
+    if gvar.is_backtest:
+        return
+    if BROKER_FORBIDS_FILE_IO:
+        gvar.strategy_folder = None
+        gvar.position_file = None
+        gvar.tradelog_file = None
+        log_info('禁止文件IO，不写本地持仓/日志')
+        return
+    gvar.strategy_folder = os.path.join(STRATEGY_PATH, STRATEGY_NAME)
+    if not os.path.exists(gvar.strategy_folder):
+        os.makedirs(gvar.strategy_folder)
+    gvar.position_file = os.path.join(gvar.strategy_folder, 'position.json')
+    gvar.tradelog_file = os.path.join(gvar.strategy_folder, 'tradelog.txt')
+
+
+def load_strategy_position():
+    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        gvar.strategy_position = {}
+        return
+    if os.path.exists(gvar.position_file):
+        try:
+            with open(gvar.position_file, 'r', encoding='utf-8') as f:
+                gvar.strategy_position = json.load(f)
+            for _k, v in list((gvar.strategy_position or {}).items()):
+                if isinstance(v, dict) and 'buy_cost' not in v:
+                    v['buy_cost'] = 0.0
+        except Exception:
+            gvar.strategy_position = {}
+    else:
+        gvar.strategy_position = {}
+
+
+def save_strategy_position():
+    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        return
+    try:
+        with open(gvar.position_file, 'w', encoding='utf-8') as f:
+            json.dump(gvar.strategy_position, f)
+    except Exception:
+        pass
+
+
+def verify_and_update_position():
+    if gvar.is_backtest:
+        return
+    if BROKER_FORBIDS_FILE_IO:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        gvar.strategy_position = {}
+        for p in position_list or []:
+            ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            code = '%s.%s' % (p.m_strInstrumentID, ex)
+            if code.upper() == SYMBOL.upper() and p.m_nVolume > 0:
+                gvar.strategy_position[_strategy_store_key()] = {
+                    'volume': int(p.m_nVolume),
+                    'buy_cost': float(_position_cost_from_api(p)),
+                }
+        return
+    position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+    position_dict = {}
+    for p in position_list or []:
+        ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        code = '%s.%s' % (p.m_strInstrumentID, ex)
+        position_dict[code] = p.m_nVolume
+    for code, vol in position_dict.items():
+        if code.upper() != SYMBOL.upper() or vol <= 0:
+            continue
+        key = _strategy_store_key()
+        if code not in gvar.strategy_position and key not in gvar.strategy_position:
+            for p in position_list or []:
+                ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+                pc = '%s.%s' % (p.m_strInstrumentID, ex)
+                if pc.upper() == SYMBOL.upper():
+                    gvar.strategy_position[key] = {
+                        'volume': int(vol),
+                        'buy_cost': float(_position_cost_from_api(p)),
+                    }
+                    break
+    sym_vol = 0
+    for c, v in position_dict.items():
+        if c.upper() == SYMBOL.upper():
+            sym_vol = int(v)
+            break
+    for ck in list((gvar.strategy_position or {}).keys()):
+        ku = str(ck).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        if ku != SYMBOL.upper():
+            continue
+        st = gvar.strategy_position.get(ck)
+        if not isinstance(st, dict):
+            continue
+        v_old = int(st.get('volume', 0) or 0)
+        c_old = float(st.get('buy_cost', 0) or 0)
+        if sym_vol <= 0:
+            del gvar.strategy_position[ck]
+        elif sym_vol < v_old:
+            st['volume'] = sym_vol
+            if v_old > 0 and c_old > 0:
+                st['buy_cost'] = c_old * (float(sym_vol) / float(v_old))
+            else:
+                st['buy_cost'] = 0.0
+            gvar.strategy_position[ck] = st
+        elif sym_vol != v_old:
+            st['volume'] = sym_vol
+            gvar.strategy_position[ck] = st
+    save_strategy_position()
+
+
+def handle_history_orders(ContextInfo):
+    if gvar.is_backtest:
+        return
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+    stg = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    for order in order_list:
+        ot = order.m_strInsertDate + order.m_strInsertTime
+        if ot >= stg:
+            continue
+        if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+            cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+
+
+def is_trading_time():
+    now_time = datetime.now().time()
+    return (time(9, 30) <= now_time < time(11, 30)) or (time(13, 0) <= now_time < time(15, 0))
+
+
+def handle_pending_orders(ContextInfo):
+    if gvar.is_backtest or not is_trading_time():
+        return
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+    stg = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    now_ts = datetime.now().strftime('%H%M%S')
+    for order in order_list:
+        ot = order.m_strInsertDate + order.m_strInsertTime
+        if ot < stg or order.m_strOrderSysID in gvar.canceling_order_id_list:
+            continue
+        if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+            interval = datetime.strptime(now_ts, '%H%M%S') - datetime.strptime(order.m_strInsertTime, '%H%M%S')
+            if interval.total_seconds() > ORDER_TIMEOUT:
+                gvar.canceling_order_id_list.append(order.m_strOrderSysID)
+                cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+
+
+def handle_canceling_orders(ContextInfo):
+    if gvar.is_backtest or not gvar.canceling_order_id_list:
+        return
+    if not is_trading_time():
+        return
+    order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    if not order_list:
+        return
+    for order in order_list:
+        oid = order.m_strOrderSysID
+        if oid not in gvar.canceling_order_id_list:
+            continue
+        if order.m_nOrderStatus not in [ORDER_STATUS['PART_CANCELED'], ORDER_STATUS['CANCELED']]:
+            continue
+        gvar.canceling_order_id_list.remove(oid)
+        rem = order.m_nVolumeTotalOriginal - order.m_nVolumeTraded
+        uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+        if order.m_nOffsetFlag == ORDER_DIRECTION['BUY']:
+            rem = int(rem / 100) * 100
+            if rem >= 100:
+                passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, SYMBOL, PRTYPE_OPPOSITEBEST, -1, rem, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+        else:
+            rem = int(rem / 100) * 100
+            if rem >= 100:
+                try:
+                    pd = ContextInfo.get_full_tick([SYMBOL])
+                    lp = float(pd[SYMBOL]['lastPrice']) if pd and SYMBOL in pd else 0.0
+                except Exception:
+                    lp = 0.0
+                cap = _live_max_sell_shares_for_initial_cap(lp) if lp > 0 else rem
+                pos = _position_volume()
+                rem = int(min(rem, pos, cap) / 100) * 100
+                if rem >= 100:
+                    passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, SYMBOL, PRTYPE_OPPOSITEBEST, -1, rem, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+
+
+def deal_callback(ContextInfo, dealInfo):
+    if gvar.is_backtest:
+        return
+    if dealInfo.m_strRemark.strip().split('_')[0] != STRATEGY_NAME:
+        return
+    stg = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    if dealInfo.m_strTradeDate + dealInfo.m_strTradeTime < stg:
+        return
+    try:
+        code = dealInfo.m_strInstrumentID + '.' + dealInfo.m_strExchangeID
+        d = 'BUY' if dealInfo.m_nOffsetFlag == ORDER_DIRECTION['BUY'] else 'SELL'
+        px = float(getattr(dealInfo, 'm_dPrice', 0) or 0)
+        vol = int(dealInfo.m_nVolume)
+        if d == 'BUY' and px <= 0:
+            log_info('[%s] 成交回报 买入价无效，仍按股数记账' % SCRIPT_VERSION)
+        update_strategy_position(code, d, vol, px)
+        rs = (getattr(gvar, 'last_order_reason', '') or '').strip() or ('买' if d == 'BUY' else '卖')
+        side = '买入' if d == 'BUY' else '卖出'
+        log_info('成交回报 %s %d股 @%.3f | %s' % (side, vol, px, rs))
+    except Exception:
+        pass
+
+
+def update_strategy_position(code, direction, volume, trade_price=None):
+    norm = str(code).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    if norm != SYMBOL.upper():
+        return
+    key = _strategy_store_key()
+    if key not in gvar.strategy_position:
+        for kk in list(gvar.strategy_position.keys()):
+            ku = str(kk).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            if ku == SYMBOL.upper():
+                key = kk
+                break
+    if key not in gvar.strategy_position:
+        gvar.strategy_position[key] = {'volume': 0, 'buy_cost': 0.0}
+    st = gvar.strategy_position[key]
+    if not isinstance(st, dict):
+        st = {'volume': int(st) if st else 0, 'buy_cost': 0.0}
+    v = int(st.get('volume', 0) or 0)
+    c = float(st.get('buy_cost', 0) or 0)
+    vol = int(volume)
+    if direction.upper() == 'BUY':
+        tp = float(trade_price or 0)
+        if tp <= 0:
+            tp = 0.0
+        st['volume'] = v + vol
+        st['buy_cost'] = c + vol * tp
+    else:
+        sold = min(vol, v) if v > 0 else vol
+        if v > 0 and c > 0 and sold > 0:
+            avg = c / float(v)
+            st['buy_cost'] = max(0.0, c - sold * avg)
+        elif sold > 0:
+            st['buy_cost'] = 0.0
+        st['volume'] = v - sold
+    if st['volume'] <= 0:
+        del gvar.strategy_position[key]
+    else:
+        gvar.strategy_position[key] = st
+    save_strategy_position()

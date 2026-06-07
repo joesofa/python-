@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Node
+node_modules/
+
+# IDE / tools
+.codex/
+.vscode/
+
+# Data files
+*.csv
+*.db
+
+# Generated results
+*.log
+*.ini
+
+# Office docs
+*.docx
+
+# OSS site output
+oss_*/

@@ -1,0 +1,29 @@
+{
+  "symbol": "588200",
+  "csv": "d:\\pythonstrategy\\58820060m.csv",
+  "best": {
+    "LOOKBACK": 40,
+    "TRAIN_MIN_BARS": 30,
+    "RETURN_THRESHOLD": 0.0005,
+    "LONG_SIGNAL_MIN_PROBA": 0.2,
+    "XGB_PARAMS": {
+      "max_depth": 7.0,
+      "n_estimators": 70.0,
+      "subsample": 0.7,
+      "colsample_bytree": 0.9,
+      "learning_rate": 0.08,
+      "random_state": 42,
+      "eval_metric": "logloss"
+    }
+  },
+  "metrics": {
+    "n_steps": 239.0,
+    "accuracy": 0.497907949790795,
+    "f1_up": 0.5238095238095238,
+    "cum_return": 0.15951385935022944,
+    "buy_hold_return": 0.2005539697366978,
+    "excess_return": -0.041040110386468376,
+    "long_ratio": 0.6276150627615062,
+    "sharpe_approx": 2.2255688224504424
+  }
+}
