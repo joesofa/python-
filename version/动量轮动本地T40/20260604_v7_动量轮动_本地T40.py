@@ -13,8 +13,10 @@
 【仓位管理】仅持有轮动第 1 名，资金约 99% 用于该标的
 【T+1】A股 ETF当日买入份额当日不可卖；卖出数量仅用柜台「可卖」m_nCanUseVolume；动量退出亦遵守买入日≠当日
 【回测说明】日线/5m 回测均可；轮动买卖比价与委托参考价均取 5m 在 09:35 的 close；动量排名仍用日线；回测下单走 QMT 原生 passorder（固定价=上述 5m 收盘价）
-【行情下载】回测 init 仅下载最近 7 日历天（DOWNLOAD_LOOKBACK_DAYS）；增量时同目录 动量轮动V2_download_state.json 记录各周期上次成功日
+【行情下载】回测 init 下载最近 7 日历天（增量见 动量轮动V2_download_state.json）；实盘 init 静默批量预下载 1d/5m/1m（汇总日志，失败不中断）
 【OSS 账本仓位】实盘启用 OSS 时：position.json / tradelog.txt 走 HTTP + OSS V1 签名；持仓与 _available_cash 以 OSS 为准，deal_callback 仅处理备注为 STRATEGY_NAME 的本策略成交
+【OSS 写入时机】成交回报只更新内存账本并 defer；position.json 须等本策略 **买/卖委托全部结束** 后由主线程 flush（避免半完成轮动落盘）
+【OSS 轮动买入】先卖后买；卖单未完结且柜台可用 < 预估卖出额时不买。若柜台 m_dAvailable ≥ 本轮预估卖出额，可不等卖成交/OSS 账本刷新直接买；预算=min(柜台可用, OSS现金+预估卖出)×0.99
 '''
 # QMT runtime built-ins (use QMT's if present, else stub for IDE)
 def _stub_get_trade_detail_data(*args, **kwargs):
@@ -80,10 +82,17 @@ OSS_OBJECT_PREFIX = 'MomentumRotationT40V2/'
 OSS_POSITION_META_KEYS = ('_available_cash',)
 _LOCAL_STRATEGY_ROOT = r'D:\迅投QMT实盘交易端_一创证券版\userdata\users'
 
-# 实盘 init：预下载近期行情（与 ETF OSS 版一致）
-STARTUP_DOWNLOAD_RECENT_ENABLED = False
+# 实盘 init：预下载近期行情（与 ETF OSS 版一致；汇总日志，不逐条刷屏）
+STARTUP_DOWNLOAD_RECENT_ENABLED = True
 STARTUP_DOWNLOAD_LOOKBACK_DAYS = 7
 STARTUP_DOWNLOAD_PERIODS = ('1d', '5m', '1m')
+# 实盘轮动：先卖后买，等待卖出委托结束再买入（秒）
+LIVE_ROTATION_POST_SELL_MAX_WAIT_SEC = 30.0
+LIVE_ROTATION_POST_SELL_POLL_SEC = 0.5
+LIVE_ROTATION_POST_SELL_INITIAL_SLEEP_SEC = 0.5
+LIVE_ROTATION_POST_BUY_MAX_WAIT_SEC = 30.0
+LIVE_ROTATION_POST_BUY_POLL_SEC = 0.5
+LIVE_ROTATION_POST_BUY_INITIAL_SLEEP_SEC = 0.3
 
 # ===========全局变量==================
 class GlobalVariable(object):
@@ -137,6 +146,17 @@ ORDER_TYPE_VOLUME = 1101
 PRTYPE_OPPOSITEBEST = 14
 PRTYPE_FIXED = 11
 ORDER_DIRECTION = {'BUY': 48, 'SELL': 49}
+ORDER_STATUS = {
+    'WAIT_REPORTING': 49,
+    'REPORTED': 50,
+    'REPORTED_CANCEL': 51,
+    'PARTSUCC_CANCEL': 52,
+    'PART_CANCELED': 53,
+    'CANCELED': 54,
+    'PART_SUCC': 55,
+    'SUCCEEDED': 56,
+    'JUNK': 57,
+}
 
 
 def _broker_file_io_blocked():
@@ -400,12 +420,25 @@ def _oss_position_write_log():
     ))
 
 
-def flush_deferred_oss_position(ContextInfo):
+def flush_deferred_oss_position(ContextInfo, log_pending_defer=False):
+    '''
+    主策略定时线程写入延迟的 position.json。
+    尚有本策略未结买/卖委托时不写入，避免轮动半完成（如已卖未买）的中间账本落盘。
+    '''
     if getattr(gvar, 'is_backtest', False):
         return
     if not getattr(gvar, 'use_oss_for_state', False):
         return
     if not getattr(gvar, '_oss_position_deferred', False):
+        return
+    pending = _live_has_pending_strategy_orders()
+    if pending is None:
+        if log_pending_defer:
+            log_info('[OSS] 委托查询不可用，position.json 继续延迟至下周期')
+        return
+    if pending:
+        if log_pending_defer:
+            log_info('[OSS] 尚有未结买/卖委托，position.json 待全部成交后再写入')
         return
     try:
         to_save = _collect_strategy_position_dict()
@@ -597,6 +630,10 @@ def update_strategy_position(code, direction, volume, deal_price=None, buy_date=
 
 
 def _startup_download_recent_history():
+    '''
+    仅实盘：启动时批量 download_history_data，补全 CODE_LIST 近期 1d/5m/1m。
+    end 为空表示下载到客户端当前可用的最新区间；汇总日志，单条失败不中断 init。
+    '''
     if getattr(gvar, 'is_backtest', True):
         return
     if not STARTUP_DOWNLOAD_RECENT_ENABLED:
@@ -606,14 +643,32 @@ def _startup_download_recent_history():
     except (TypeError, ValueError):
         n = 7
     periods = tuple(STARTUP_DOWNLOAD_PERIODS) if STARTUP_DOWNLOAD_PERIODS else ('1d', '5m', '1m')
-    start = (datetime.now().date() - timedelta(days=n)).strftime('%Y%m%d')
-    for period in periods:
-        for code in CODE_LIST:
+    try:
+        start = (datetime.now().date() - timedelta(days=n)).strftime('%Y%m%d')
+    except Exception:
+        start = datetime.now().strftime('%Y%m%d')
+    codes = list(CODE_LIST)
+    total = len(codes) * len(periods)
+    ok = 0
+    failed = []
+
+    log_info('[行情预下载] 启动：约 %d 日历天 periods=%s codes=%d tasks=%d start=%s end=latest'
+             % (n, ','.join(periods), len(codes), total, start))
+
+    for code in codes:
+        for period in periods:
             try:
-                log_info('[行情预下载] %s %s 自 %s' % (code, period, start))
                 download_history_data(code, period, start, '')
+                ok += 1
             except Exception as e:
-                log_info('[行情预下载] 失败 %s %s: %s' % (code, period, e))
+                failed.append((code, period, str(e)))
+
+    log_info('[行情预下载] 完成：成功 %d / %d' % (ok, total))
+    if failed:
+        for code, period, err in failed[:20]:
+            log_info('[行情预下载] 失败 %s %s : %s' % (code, period, err))
+        if len(failed) > 20:
+            log_info('[行情预下载] … 另有 %d 条失败省略' % (len(failed) - 20))
 
 
 def _strategy_base_dir():
@@ -841,7 +896,7 @@ def execute_trade(ContextInfo, yymmdd=None, hhmmss=None, endtime_str=None):
         log_info('execute_trade异常: %s' % e)
     finally:
         _oss_live_tradelog_batch_end(_batch)
-        flush_deferred_oss_position(ContextInfo)
+        flush_deferred_oss_position(ContextInfo, log_pending_defer=True)
 
 def _norm_code(code):
     '''标准化代码 XSHE->SZ, XSHG->SH'''
@@ -1062,6 +1117,205 @@ def _pick_bar_price(df, prefer_lastprice=False):
                 pass
     return None
 
+def _broker_can_use_volume(code):
+    '''柜台可卖数量（T+1）；查询失败返回 None。'''
+    code = _norm_code(code)
+    try:
+        lst = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+    except Exception:
+        return None
+    for pos in (lst or []):
+        raw = getattr(pos, 'm_strInstrumentID', '') + '.' + getattr(pos, 'm_strExchangeID', '')
+        if _norm_code(raw) == code:
+            return int(getattr(pos, 'm_nCanUseVolume', 0) or 0)
+    return 0
+
+
+def _sellable_volume_for_code(code, ledger_vol=None):
+    '''OSS 实盘：卖出量 = min(账本股数, 柜台可卖)；回测用账本/总持仓。'''
+    code = _norm_code(code)
+    if ledger_vol is None:
+        ent = (gvar.strategy_position or {}).get(code)
+        ledger_vol = int(ent.get('volume', 0) or 0) if isinstance(ent, dict) else 0
+    ledger_vol = int(ledger_vol or 0)
+    if gvar.is_backtest:
+        return ledger_vol
+    if not getattr(gvar, 'use_oss_for_state', False):
+        can_use = _broker_can_use_volume(code)
+        return can_use if can_use is not None else ledger_vol
+    can_use = _broker_can_use_volume(code)
+    if can_use is None:
+        return ledger_vol
+    return min(ledger_vol, max(0, can_use))
+
+
+def _live_pending_strategy_order_statuses():
+    return (
+        ORDER_STATUS['WAIT_REPORTING'],
+        ORDER_STATUS['REPORTED'],
+        ORDER_STATUS['REPORTED_CANCEL'],
+        ORDER_STATUS['PARTSUCC_CANCEL'],
+        ORDER_STATUS['PART_SUCC'],
+    )
+
+
+def _live_has_pending_strategy_orders(code_set=None, direction=None):
+    try:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    except Exception as e:
+        log_info('查询委托列表失败: %s' % e)
+        return None
+    if not order_list:
+        return False
+    pending_status = _live_pending_strategy_order_statuses()
+    stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    want_dir = None
+    if direction is not None:
+        want_dir = int(ORDER_DIRECTION.get(str(direction).upper(), direction))
+    code_filter = set(_norm_code(c) for c in code_set) if code_set else None
+    for order in order_list:
+        try:
+            order_time_str = order.m_strInsertDate + order.m_strInsertTime
+            if order_time_str < stg_time_str:
+                continue
+            oc = _norm_code(order.m_strInstrumentID + '.' + order.m_strExchangeID)
+            if code_filter is not None and oc not in code_filter:
+                continue
+            if want_dir is not None and int(getattr(order, 'm_nOffsetFlag', 0) or 0) != want_dir:
+                continue
+            if int(getattr(order, 'm_nOrderStatus', -1)) in pending_status:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _broker_account():
+    try:
+        lst = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')
+        if lst:
+            return lst[0]
+    except Exception:
+        pass
+    return None
+
+
+def _broker_available():
+    acc = _broker_account()
+    if acc is None:
+        return None
+    try:
+        return max(0.0, float(getattr(acc, 'm_dAvailable', 0) or 0))
+    except (TypeError, ValueError):
+        return None
+
+
+def _oss_rotation_buy_budget(account, sell_proceeds_est):
+    '''OSS 轮动买入预算：min(柜台 m_dAvailable, OSS._available_cash + 预估卖出额)。'''
+    try:
+        oss_cash = max(0.0, float(getattr(gvar, 'strategy_available_cash', INIT_FUND)))
+    except (TypeError, ValueError):
+        oss_cash = max(0.0, float(INIT_FUND))
+    try:
+        proceeds = max(0.0, float(sell_proceeds_est or 0))
+    except (TypeError, ValueError):
+        proceeds = 0.0
+    ledger_budget = oss_cash + proceeds
+    try:
+        broker_avail = max(0.0, float(getattr(account, 'm_dAvailable', 0) or 0))
+    except (TypeError, ValueError):
+        broker_avail = 0.0
+    if broker_avail > 0:
+        live_budget = min(broker_avail, ledger_budget)
+    else:
+        live_budget = ledger_budget
+    return oss_cash, proceeds, broker_avail, ledger_budget, live_budget
+
+
+def _live_maybe_wait_after_rotation_sells(code_set, sell_proceeds_est):
+    '''卖单发出后：柜台可用≥预估卖出则不等；否则轮询至卖单结束或超时。'''
+    if gvar.is_backtest or not code_set:
+        return
+    broker_avail = _broker_available()
+    try:
+        proceeds = max(0.0, float(sell_proceeds_est or 0))
+    except (TypeError, ValueError):
+        proceeds = 0.0
+    if broker_avail is not None and proceeds > 0 and broker_avail + 1e-6 >= proceeds:
+        log_info('[轮动] 柜台可用%.2f≥预估卖出%.2f，跳过等待卖成交' % (broker_avail, proceeds))
+        return
+    _live_wait_after_rotation_sells(code_set)
+
+
+def _live_wait_after_rotation_sells(code_set):
+    '''轮动卖出后等待未结卖单结束（先卖后买）。'''
+    if gvar.is_backtest or not code_set:
+        return
+    try:
+        time.sleep(max(0.0, float(LIVE_ROTATION_POST_SELL_INITIAL_SLEEP_SEC)))
+    except (TypeError, ValueError):
+        time.sleep(0.5)
+    try:
+        max_wait = max(0.5, float(LIVE_ROTATION_POST_SELL_MAX_WAIT_SEC))
+    except (TypeError, ValueError):
+        max_wait = 30.0
+    try:
+        poll = max(0.1, float(LIVE_ROTATION_POST_SELL_POLL_SEC))
+    except (TypeError, ValueError):
+        poll = 0.5
+    deadline = time.time() + max_wait
+    while time.time() < deadline:
+        pending = _live_has_pending_strategy_orders(code_set=code_set, direction='SELL')
+        if pending is False:
+            return
+        if pending is None:
+            log_info('[轮动] 委托查询不可用，停止等待卖出')
+            return
+        time.sleep(poll)
+    log_info('[轮动] 等待卖出成交超时(%.0fs)，后续将按账本判断是否买入' % max_wait)
+
+
+def _live_wait_after_rotation_buys(code_set):
+    '''轮动买入后等待未结买单结束，再允许刷 OSS position.json。'''
+    if gvar.is_backtest or not code_set:
+        return
+    try:
+        time.sleep(max(0.0, float(LIVE_ROTATION_POST_BUY_INITIAL_SLEEP_SEC)))
+    except (TypeError, ValueError):
+        time.sleep(0.3)
+    try:
+        max_wait = max(0.5, float(LIVE_ROTATION_POST_BUY_MAX_WAIT_SEC))
+    except (TypeError, ValueError):
+        max_wait = 30.0
+    try:
+        poll = max(0.1, float(LIVE_ROTATION_POST_BUY_POLL_SEC))
+    except (TypeError, ValueError):
+        poll = 0.5
+    deadline = time.time() + max_wait
+    while time.time() < deadline:
+        pending = _live_has_pending_strategy_orders(code_set=code_set, direction='BUY')
+        if pending is False:
+            return
+        if pending is None:
+            log_info('[轮动] 委托查询不可用，停止等待买入')
+            return
+        time.sleep(poll)
+    log_info('[轮动] 等待买入成交超时(%.0fs)，OSS 账本将待委托结束后再写入' % max_wait)
+
+
+def _live_finalize_rotation_oss(ContextInfo, all_sell_codes, bought_codes, sell_proceeds_est):
+    '''轮动结束：等待买/卖委托完结，再 flush position.json。'''
+    if gvar.is_backtest or not getattr(gvar, 'use_oss_for_state', False):
+        return
+    bought_set = set(bought_codes or [])
+    sell_set = set(all_sell_codes or [])
+    if bought_set:
+        _live_wait_after_rotation_buys(bought_set)
+    elif sell_set:
+        _live_maybe_wait_after_rotation_sells(sell_set, sell_proceeds_est)
+    flush_deferred_oss_position(ContextInfo, log_pending_defer=True)
+
+
 def _passorder_sell_etf(ContextInfo, raw, code, vol, ref_price, sell_label, yymmdd=None):
     try:
         px = float(ref_price)
@@ -1075,8 +1329,9 @@ def _passorder_sell_etf(ContextInfo, raw, code, vol, ref_price, sell_label, yymm
     else:
         prt, prx = PRTYPE_FIXED, round(px * 0.998, 3)
     log_info('[%s] %s %d股 参考%.4f pr=%s px=%s' % (sell_label, code, vol, px, prt, prx))
-    passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, raw, prt, prx, vol, STRATEGY_NAME, gvar.quick_trade, STRATEGY_NAME, ContextInfo)
-    if yymmdd:
+    order_code = _norm_code(code) or code or raw
+    passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, order_code, prt, prx, vol, STRATEGY_NAME, gvar.quick_trade, STRATEGY_NAME, ContextInfo)
+    if yymmdd and (gvar.is_backtest or not getattr(gvar, 'use_oss_for_state', False)):
         _mark_sold_today(yymmdd, code)
     if gvar.is_backtest:
         log_info('成交回报 卖出 %d股 @%.3f | %s' % (vol, px, sell_label))
@@ -1122,11 +1377,13 @@ def _del_position_info(code):
             del gvar.live_position_info[code]
 
 def do_sell_all(ContextInfo, endtime_str=None, skip_codes=None, only_codes=None, sell_label='卖出'):
-    '''清仓策略池内ETF（OSS 实盘读账本；否则读柜台持仓）'''
+    '''清仓策略池内ETF（OSS 实盘读账本+柜台可卖；否则读柜台持仓）。返回 (已发卖单代码列表, 预估卖出金额)。'''
     list_etfs = CODE_LIST
     skip_set = skip_codes or set()
     only_set = only_codes
     yymmdd = _yymmdd_str_from_endtime(endtime_str)
+    sent = []
+    proceeds = 0.0
     if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False):
         for code, ent in _ledger_position_dict().items():
             if code not in list_etfs:
@@ -1135,8 +1392,12 @@ def do_sell_all(ContextInfo, endtime_str=None, skip_codes=None, only_codes=None,
                 continue
             if skip_set and code in skip_set:
                 continue
-            vol = int(ent.get('volume', 0) or 0)
+            ledger_vol = int(ent.get('volume', 0) or 0)
+            vol = _sellable_volume_for_code(code, ledger_vol)
             if vol < 100:
+                if ledger_vol >= 100:
+                    can_use = _broker_can_use_volume(code)
+                    log_info('[卖出跳过] %s 可卖%d不足一手（账本%d）' % (code, can_use if can_use is not None else -1, ledger_vol))
                 continue
             raw = code.replace('.SZ', '.XSHE').replace('.SH', '.XSHG')
             price = _get_trade_bar_close(ContextInfo, code, yymmdd, endtime_str)
@@ -1144,7 +1405,9 @@ def do_sell_all(ContextInfo, endtime_str=None, skip_codes=None, only_codes=None,
                 log_info('[卖出跳过] %s 无法取 %s 5m 收盘价' % (code, TRADE_PRICE_END_HHMMSS))
                 continue
             _passorder_sell_etf(ContextInfo, raw, code, vol, price, sell_label, yymmdd)
-        return
+            sent.append(code)
+            proceeds += float(vol) * float(price)
+        return sent, proceeds
     lst = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
     for pos in (lst or []):
         raw = getattr(pos, 'm_strInstrumentID', '') + '.' + getattr(pos, 'm_strExchangeID', '')
@@ -1164,15 +1427,23 @@ def do_sell_all(ContextInfo, endtime_str=None, skip_codes=None, only_codes=None,
             log_info('[卖出跳过] %s 无法取 %s 5m 收盘价' % (code, TRADE_PRICE_END_HHMMSS))
             continue
         _passorder_sell_etf(ContextInfo, raw, code, vol, price, sell_label, yymmdd)
+        sent.append(code)
+        proceeds += float(vol) * float(price)
+    return sent, proceeds
 
 def do_exit_sell(ContextInfo, code, price, sell_label='卖出', yymmdd=None):
     '''单标的卖出（动量退出等）'''
+    code = _norm_code(code)
     if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False):
         ent = (gvar.strategy_position or {}).get(code)
-        vol = int(ent.get('volume', 0) or 0) if ent else 0
+        ledger_vol = int(ent.get('volume', 0) or 0) if ent else 0
+        vol = _sellable_volume_for_code(code, ledger_vol)
         raw = code.replace('.SZ', '.XSHE').replace('.SH', '.XSHG')
         if vol >= 100:
             _passorder_sell_etf(ContextInfo, raw, code, vol, price, sell_label, yymmdd)
+        elif ledger_vol >= 100:
+            can_use = _broker_can_use_volume(code)
+            log_info('[卖出跳过] %s 可卖%d不足一手（账本%d）' % (code, can_use if can_use is not None else -1, ledger_vol))
         return
     lst = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
     vol = 0
@@ -1223,7 +1494,7 @@ def _check_momentum_drop_exit_all(ContextInfo, endtime_str, yymmdd=None):
     if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False):
         for code, ent in _ledger_position_dict().items():
             if code in CODE_LIST:
-                vol = int(ent.get('volume', 0) or 0)
+                vol = _sellable_volume_for_code(code, int(ent.get('volume', 0) or 0))
                 if vol >= 100:
                     positions[code] = vol
     else:
@@ -1237,6 +1508,7 @@ def _check_momentum_drop_exit_all(ContextInfo, endtime_str, yymmdd=None):
                     positions[code] = vol
 
     sold_codes = set()
+    sell_proceeds_est = 0.0
     for code, vol in positions.items():
         if vol < 100:
             continue
@@ -1262,10 +1534,11 @@ def _check_momentum_drop_exit_all(ContextInfo, endtime_str, yymmdd=None):
             code, mom_y * 100, mom_t * 100, drop * 100, MOMENTUM_DROP_EXIT_PCT * 100))
         do_exit_sell(ContextInfo, code, sell_px, '动量下降退出', today_d)
         sold_codes.add(code)
+        sell_proceeds_est += float(vol) * float(sell_px)
 
-    return sold_codes
+    return sold_codes, sell_proceeds_est
 
-def do_buy_top_n(ContextInfo, yymmdd, endtime_str=None):
+def do_buy_top_n(ContextInfo, yymmdd, endtime_str=None, sell_proceeds_est=0.0):
     '''轮动排序，只买进动量第 1 名（算量/委托价用 5m 09:35 close；动量仍用日线）。成功下单返回买入的代码列表'''
     list_etfs = CODE_LIST
     es = _resolve_endtime_str(endtime_str)
@@ -1282,7 +1555,25 @@ def do_buy_top_n(ContextInfo, yymmdd, endtime_str=None):
         return False, []
 
     buy_list = []
-    available = _get_available(ContextInfo)
+    available = None
+    if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False):
+        try:
+            rot_proceeds = max(0.0, float(sell_proceeds_est or 0))
+        except (TypeError, ValueError):
+            rot_proceeds = 0.0
+        if rot_proceeds > 0:
+            account = _broker_account()
+            if account is not None:
+                oss_cash, proceeds, broker_avail, ledger_budget, live_budget = _oss_rotation_buy_budget(
+                    account, rot_proceeds)
+                available = max(0.0, live_budget)
+                log_info(
+                    'OSS轮动买入预算：OSS现金=%.2f + 预估卖出=%.2f = 账本%.2f；'
+                    '柜台可用=%.2f → 取 min 后 %.2f'
+                    % (oss_cash, proceeds, ledger_budget, broker_avail, available)
+                )
+    if available is None:
+        available = _get_available(ContextInfo)
     if available <= 0:
         log_info('无可用资金，跳过买入')
         return False, []
@@ -1439,29 +1730,69 @@ def _run_trade_cycle(ContextInfo, yymmdd, endtime_str, sell_label='09:35卖出')
     _log_momentum_rank_table(yymmdd, day_scores, held_codes)
 
     # 第一步：动量较昨日下降 ≥ 阈值则退出
-    exit_sold_codes = _check_momentum_drop_exit_all(ContextInfo, es, yymmdd)
+    exit_sold_codes, exit_proceeds = _check_momentum_drop_exit_all(ContextInfo, es, yymmdd)
+    sell_proceeds_est = float(exit_proceeds or 0)
+    all_sell_codes = set(exit_sold_codes or [])
 
     # 第二步：满自然日逻辑 - 仅当上次买入日 < 当前自然日才卖剩余持仓
     last_bd = _last_buy_date()
     can_sell = last_bd is not None and yymmdd > last_bd
-    just_sold = False
+    sold_codes = []
     if can_sell and _has_pool_position(ContextInfo):
         skip_rebalance = bool(held_codes) and (not exit_sold_codes) and (not _need_momentum_rebalance(ContextInfo, yymmdd, held_codes))
         if skip_rebalance:
             log_info('[换仓过滤] 动量第一名相对持仓最强未切换或优势不足%.2f%%，保持持仓' % (SWITCH_THRESHOLD * 100))
         else:
-            do_sell_all(ContextInfo, es, skip_codes=exit_sold_codes, sell_label=sell_label)
-            just_sold = True
+            sold_codes, reb_proceeds = do_sell_all(ContextInfo, es, skip_codes=exit_sold_codes, sell_label=sell_label)
+            sell_proceeds_est += float(reb_proceeds or 0)
+            all_sell_codes |= set(sold_codes or [])
     elif last_bd is not None and not can_sell:
         log_info('未满一个自然日，跳过卖出（上次买入日 %s，当前 %s）' % (last_bd, yymmdd))
 
+    if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False) and all_sell_codes:
+        _live_maybe_wait_after_rotation_sells(all_sell_codes, sell_proceeds_est)
+
     # 第三步：轮动买入第一名
-    if just_sold or exit_sold_codes or not _has_pool_position(ContextInfo):
-        success, _ = do_buy_top_n(ContextInfo, yymmdd, es)
+    should_buy = bool(exit_sold_codes) or not _has_pool_position(ContextInfo)
+    if sold_codes:
+        should_buy = True
+    if should_buy and not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False) and all_sell_codes:
+        remaining = set(_get_current_codes(ContextInfo))
+        if remaining:
+            broker_avail = _broker_available()
+            try:
+                proceeds_need = max(0.0, float(sell_proceeds_est or 0))
+            except (TypeError, ValueError):
+                proceeds_need = 0.0
+            if broker_avail is not None and proceeds_need > 0 and broker_avail + 1e-6 >= proceeds_need:
+                log_info(
+                    '[轮动] 柜台可用%.2f≥预估卖出%.2f，允许并行买入（账本仍记%s）'
+                    % (broker_avail, proceeds_need, sorted(remaining))
+                )
+            else:
+                pending = _live_has_pending_strategy_orders(code_set=all_sell_codes, direction='SELL')
+                if pending is True:
+                    log_info('[轮动] 卖单未完结且柜台可用不足预估卖出，跳过买入')
+                    should_buy = False
+                elif pending is False:
+                    log_info(
+                        '[轮动] 卖单已完结，账本仍记%s（成交回报刷新前），继续买入'
+                        % sorted(remaining)
+                    )
+                else:
+                    log_info('[轮动] 卖单状态不可查且账本仍有持仓，跳过买入')
+                    should_buy = False
+    if should_buy:
+        success, bought_codes = do_buy_top_n(ContextInfo, yymmdd, es, sell_proceeds_est=sell_proceeds_est)
         if success:
             gvar.daily_trade_date = yymmdd
     else:
-        log_info('已有持仓，跳过买入')
+        bought_codes = []
+        if not sold_codes and not exit_sold_codes and _has_pool_position(ContextInfo):
+            log_info('已有持仓，跳过买入')
+
+    if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False) and (all_sell_codes or bought_codes):
+        _live_finalize_rotation_oss(ContextInfo, all_sell_codes, bought_codes, sell_proceeds_est)
 
 def _last_buy_date():
     '''获取上次买入日期（回测取 position_info；OSS/实盘取账本 buy_date）'''
@@ -1543,7 +1874,7 @@ def _get_available(ContextInfo):
     return float(INIT_FUND) * 0.99
 
 def deal_callback(ContextInfo, dealInfo):
-    '''实盘成交回报：OSS 模式下更新账本；不在此线程同步 PUT position.json'''
+    '''实盘成交回报：OSS 模式下仅更新内存账本并 defer PUT；主线程待买卖委托全部结束后再写 position.json'''
     if gvar.is_backtest:
         return
     try:
@@ -1570,6 +1901,9 @@ def deal_callback(ContextInfo, dealInfo):
         else:
             update_strategy_position(code, 'SELL', vol, px)
             side = '卖出'
+            bd = getattr(dealInfo, 'm_strTradeDate', '')
+            if len(bd) == 8:
+                _mark_sold_today('%s-%s-%s' % (bd[:4], bd[4:6], bd[6:8]), code)
         log_info('成交回报 %s %s %d股 @%.3f' % (side, code, vol, px))
     except Exception as e:
         log_info('deal_callback处理异常: %s' % e)
