@@ -11,7 +11,7 @@
 一律用 TRS_STOP_BAR_PERIOD（默认 5m）K 线的 low/close 判定；与动量日 K 排名解耦；回测在主图 K 上触发检查但取价用 5m，实盘定时器约每 10 秒。
 实盘 restart：init 加载 OSS 后对持仓 trs_stop = max(OSS 值, 现价×(1-pct))；**实盘取价用 dividend_type=none（不复权）**，与成交价/OSS 止损价同一尺度，避免后复权 K 线把 trs_stop 抬到错误量级。
 
-【OSS 账本仓位】实盘启用 OSS 时：持仓/现金账本由 deal_callback 按成交更新；轮动买入预算=min(柜台 m_dAvailable, OSS._available_cash+本轮预估卖出额)×0.999，不等 OSS 刷新。写 OSS position.json 须等本策略未结委托全部结束，避免卖成、买未成时出现空仓+现金的中间态。轮动买卖仅在 STRATEGY_TRADETIME~STRATEGY_TRADETIME_END 窗口内执行；OSS 记 _rotation_done_date 防重启重复下单。
+【OSS 账本仓位】实盘启用 OSS 时：持仓/现金账本由 deal_callback 按成交更新；轮动买入预算=min(柜台 m_dAvailable, OSS._available_cash+本轮预估卖出额)×0.999，不等 OSS 刷新。写 OSS position.json 须等未结委托结束且 deal_callback 已刷新内存账本；轮动结束先写 position 再写 tradelog，PUT 间隔≥2.5s，避免一创非法 IP。
 【实盘卖出价】轮动/止损卖单用指定价（现价×LIVE_SELL_PRICE_DISCOUNT），不用对方最优价；卖单 ORDER_TIMEOUT_SELL 秒未成交则撤单并按最新价重挂。
 
 【动量单标的阈值】MOMENTUM_CEILING_BY_CODE：各代码动量（%）超过该值则轮动卖出、且该次不予买入；自得分排名向下选取「未超各自阈值」的 SELECT_NUM 只。
@@ -19,7 +19,7 @@
 【v9】实盘 OSS：OBJECT_PREFIX 下 position.json / tradelog.txt；纯 HTTP + OSS V1 签名（HMAC-SHA1），无需 oss2。
 【v12 OSS账本仓位】由 moss 版另存：去除手工仓保护；实盘不读柜台持仓；买卖以 OSS position.json 为准（见上）。
 【与本地版对齐】交易参数、候选池、轮动/回测/实盘资金逻辑与 `20260513_v12_ETF动量轮动5m本地版.py` 一致；`STRATEGY_NAME` 仍为全英文以便柜台备注与 OSS 前缀一致；仅持久化走 OSS（及禁 IO 时的路径策略）。
-【整仓重选】持仓动量下降后：在动量前 N 候选里选 momentum_delta 最大且 >0 的标的（与 `20260603_v14_ETF动量轮动5m_OSS账本_整仓重选delta大于0.py` 一致）；普通轮动/空仓首次买不要求 delta>0。
+【整仓重选】持仓动量下降后替代池要求 momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLD（默认 -1）；delta>0 旧逻辑见 `20260603_v14_ETF动量轮动5m_OSS账本_整仓重选delta大于0.py`。
 '''
 import os
 import json
@@ -97,6 +97,10 @@ OSS_HTTP_PROXY_ENABLED = False
 OSS_HTTP_PROXY_URL = 'http://127.0.0.1:8899'  # 仅 OSS_HTTP_PROXY_ENABLED=True 时生效；须 127.0.0.1，勿用局域网 IP
 # requests 读写 OSS 超时（秒）；成交回报线程内不宜长阻塞
 OSS_HTTP_TIMEOUT_SEC = 12
+# 两次 OSS PUT 最小间隔（秒）；一创 QMT 短时间多次外网请求易判「非法 IP」
+OSS_PUT_MIN_INTERVAL_SEC = 2.5
+# 轮动：委托已了结后等待 deal_callback 刷新内存账本的最长时间（秒）
+LIVE_ROTATION_POST_DEAL_LEDGER_WAIT_SEC = 5.0
 # 对象前缀，末尾须为「/」，与 userdata 下一级目录同名便于对照
 OSS_OBJECT_PREFIX = 'ETFMomentumRotationStrategyV3/'
 # 策略名称（QMT 委托备注、ORDER 过滤、deal_callback 前缀）：须与历史一致请保持英文；勿含下划线、空格
@@ -129,7 +133,7 @@ CODE_LIST = [
 N_DAYS = 20
 # 持仓动量下降退出：momentum_delta = 当前动量 - 前一交易日动量；小于该阈值才卖出
 MOMENTUM_DROP_EXIT_THRESHOLD = -1.0
-# 持仓动量下降退出后：在按 momentum 排名前 N 的候选里，选 momentum_delta 数值最大的标的（须 momentum_delta > 0）
+# 持仓动量下降退出后：在按 momentum 排名前 N 的候选里，选 momentum_delta 数值最大的标的（须 delta > MOMENTUM_DROP_EXIT_THRESHOLD，与退出阈值一致）
 MOMENTUM_REPLACEMENT_TOP_N = 5
 # 新买入标的要求 momentum_delta > 0
 BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE = False
@@ -225,6 +229,9 @@ gvar._oss_tradelog_pending = []
 gvar._oss_position_deferred = False
 gvar._oss_empty_reload_warned = False  # OSS GET 为空时仅警告一次，勿每 10 秒刷屏
 gvar._oss_position_last_blob = None  # 上次成功 PUT 的 JSON，内容未变则跳过写入
+gvar._oss_last_put_mono = 0.0  # 上次 OSS PUT 单调时钟，用于限速
+gvar._rotation_ledger_sold = set()  # 本轮轮动卖出的代码（finally 等成交回报后再写 OSS）
+gvar._rotation_ledger_bought = set()
 
 # 券商禁止任何本地 userdata 读写时：勿保留模块顶层的默认磁盘路径，
 # 否则 init() 早于 init_strategy_files 的 log_info 会误写禁止路径并报 Forbidden FileIO。
@@ -338,6 +345,22 @@ def _oss_read_utf8_body(key):
     return resp.content.decode('utf-8')
 
 
+def _oss_throttle_put():
+    '''两次 PUT 之间强制间隔，降低一创 QMT 非法 IP 误判概率。'''
+    if getattr(gvar, 'is_backtest', False):
+        return
+    try:
+        min_iv = max(0.0, float(OSS_PUT_MIN_INTERVAL_SEC))
+    except (TypeError, ValueError):
+        min_iv = 2.5
+    if min_iv <= 0:
+        return
+    last = float(getattr(gvar, '_oss_last_put_mono', 0) or 0)
+    gap = ttime.monotonic() - last
+    if gap < min_iv:
+        ttime.sleep(min_iv - gap)
+
+
 def _oss_put_utf8_body(key, text, content_type):
     '''PUT 对象（UTF-8 编码）。'''
     import requests as _req
@@ -350,9 +373,11 @@ def _oss_put_utf8_body(key, text, content_type):
         to = float(OSS_HTTP_TIMEOUT_SEC)
     except (TypeError, ValueError):
         to = 12.0
+    _oss_throttle_put()
     resp = _req.put(_oss_url(key), headers=hdrs, data=data, timeout=to)
     if resp.status_code not in (200, 204):
         raise RuntimeError('OSS PUT %s status=%d body=%s' % (key, resp.status_code, resp.text[:200]))
+    gvar._oss_last_put_mono = ttime.monotonic()
 
 
 def _format_write_exception(exc):
@@ -578,7 +603,11 @@ def _oss_put_position_if_changed(to_save):
     blob = _position_json_blob(to_save)
     if blob == getattr(gvar, '_oss_position_last_blob', None):
         return False
-    _oss_put_utf8_body(gvar.oss_key_position, blob, 'application/json; charset=utf-8')
+    try:
+        _oss_put_utf8_body(gvar.oss_key_position, blob, 'application/json; charset=utf-8')
+    except Exception as e:
+        log_info('[OSS] PUT position.json 失败（下周期重试）: %s' % _format_write_exception(e))
+        return False
     gvar._oss_position_last_blob = blob
     return True
 
@@ -611,6 +640,12 @@ def flush_deferred_oss_position(ContextInfo, log_pending_defer=False):
     if pending:
         if log_pending_defer:
             log_info('[OSS] 尚有未结委托，position.json 待全部成交后再写入')
+        return
+    sold = getattr(gvar, '_rotation_ledger_sold', None) or set()
+    bought = getattr(gvar, '_rotation_ledger_bought', None) or set()
+    if (sold or bought) and not _rotation_ledger_synced(sold, bought):
+        if log_pending_defer:
+            log_info('[OSS] 内存账本尚未与本轮成交对齐，position.json 继续延迟')
         return
     try:
         to_save = _collect_strategy_position_dict()
@@ -1168,6 +1203,63 @@ def _live_wait_after_rotation_orders(code_set, direction, max_wait_sec, poll_sec
     ttime.sleep(0.2)
 
 
+def _rotation_ledger_volume(code):
+    if code not in (gvar.strategy_position or {}):
+        return 0
+    try:
+        return int(gvar.strategy_position[code].get('volume', 0) or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _rotation_ledger_synced(sold_codes, bought_codes):
+    '''内存账本是否已反映本轮轮动成交（卖清、买到）。无买卖则视为已同步。'''
+    for code in sold_codes or ():
+        if _rotation_ledger_volume(code) > 0:
+            return False
+    for code in bought_codes or ():
+        if _rotation_ledger_volume(code) <= 0:
+            return False
+    return True
+
+
+def _live_wait_for_rotation_ledger_sync(sold_codes, bought_codes):
+    '''
+    委托查询显示已成交后，deal_callback 可能尚未更新内存账本。
+    等待账本与成交一致后再允许 flush position.json，避免写出旧持仓。
+    '''
+    if gvar.is_backtest or not getattr(gvar, 'use_oss_for_state', False):
+        return
+    sold_codes = set(sold_codes or ())
+    bought_codes = set(bought_codes or ())
+    if not sold_codes and not bought_codes:
+        return
+    if _rotation_ledger_synced(sold_codes, bought_codes):
+        return
+    try:
+        max_wait = max(0.5, float(LIVE_ROTATION_POST_DEAL_LEDGER_WAIT_SEC))
+    except (TypeError, ValueError):
+        max_wait = 5.0
+    deadline = ttime.time() + max_wait
+    logged = False
+    while ttime.time() < deadline:
+        if _rotation_ledger_synced(sold_codes, bought_codes):
+            ttime.sleep(0.3)
+            log_info('[OSS] 成交回报已更新内存账本，准备写入 position.json')
+            gvar._oss_position_deferred = True
+            return
+        if not logged:
+            log_info(
+                '[OSS] 委托已了结，等待 deal_callback 刷新账本（最长 %.0fs）…' % max_wait
+            )
+            logged = True
+        ttime.sleep(0.1)
+    log_info(
+        '[OSS] 等待成交回报超时，position.json 仍延迟写入（由 2s 定时器在账本就绪后重试）'
+    )
+    gvar._oss_position_deferred = True
+
+
 def _oss_rotation_buy_budget(account, sell_proceeds_est):
     '''
     OSS 账本轮动买入预算：min(柜台 m_dAvailable, OSS._available_cash + 本轮预估卖出额)。
@@ -1243,12 +1335,20 @@ def execute_rotation_trade(ContextInfo):
     try:
         _execute_rotation_trade_core(ContextInfo)
     finally:
-        _oss_live_tradelog_batch_end(_batch)
         if not gvar.is_backtest:
             today, _ = _live_now_yymmdd_hhmmss()
             gvar.live_rotation_date = today
             _mark_rotation_done_today(today)
+            if getattr(gvar, 'use_oss_for_state', False):
+                _live_wait_for_rotation_ledger_sync(
+                    getattr(gvar, '_rotation_ledger_sold', None),
+                    getattr(gvar, '_rotation_ledger_bought', None),
+                )
         flush_deferred_oss_position(ContextInfo, log_pending_defer=True)
+        if not gvar.is_backtest:
+            gvar._rotation_ledger_sold = set()
+            gvar._rotation_ledger_bought = set()
+        _oss_live_tradelog_batch_end(_batch)
 
 
 def _execute_rotation_trade_core(ContextInfo):
@@ -1333,7 +1433,7 @@ def _execute_rotation_trade_core(ContextInfo):
                 if cap is not None and float(mom) > float(cap):
                     continue
                 delta = _momentum_delta_for_code(candidate)
-                if delta is None or delta <= 0:
+                if delta is None or delta <= drop_threshold:
                     continue
                 replacement_pool.append((candidate, delta))
             replacement_pool.sort(key=lambda x: x[1], reverse=True)
@@ -1341,8 +1441,8 @@ def _execute_rotation_trade_core(ContextInfo):
             gvar.select_list = new_select
             if replacement_pool:
                 log_info(
-                    '[持仓动量下降退出] 替代池=动量前%d，按 momentum_delta 最大且>0选择: %s'
-                    % (top_n, '; '.join('%s delta=%.2f' % (c, d) for c, d in replacement_pool))
+                    '[持仓动量下降退出] 替代池=动量前%d，按 momentum_delta 最大且>%.2f选择: %s'
+                    % (top_n, drop_threshold, '; '.join('%s delta=%.2f' % (c, d) for c, d in replacement_pool))
                 )
             log_info(f'[持仓动量下降退出] 目标从 {old_select} 调整为 {gvar.select_list}')
     elif getattr(gvar, 'market_filter_is_range', False):
@@ -1546,6 +1646,10 @@ def _execute_rotation_trade_core(ContextInfo):
         if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False) and bought_codes_for_wait:
             _live_wait_after_rotation_buys(bought_codes_for_wait)
 
+    if not gvar.is_backtest:
+        gvar._rotation_ledger_sold = set(sold_codes_for_wait)
+        gvar._rotation_ledger_bought = set(bought_codes_for_wait)
+
 
 def get_previous_nth_trading_date(ContextInfo, date, n=1):
     '''
@@ -1679,11 +1783,8 @@ def _mark_rotation_done_today(today=None):
     if getattr(gvar, 'rotation_done_date', None) == today:
         return
     gvar.rotation_done_date = today
-    if getattr(gvar, 'use_oss_for_state', False) and not getattr(gvar, 'is_backtest', False):
-        try:
-            save_strategy_position()
-        except Exception as e:
-            log_info('[轮动] 写入 _rotation_done_date 失败: %s' % e)
+    # 不在此同步 PUT OSS；与成交后的最终账本一并写入 flush_deferred_oss_position，
+    # 避免 deal_callback 尚未更新内存时刷出旧持仓（一创环境还会因连续 PUT 判非法 IP）。
 
 
 def _in_a_share_trading_session(hhmmss):
