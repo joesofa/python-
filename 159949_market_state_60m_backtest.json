@@ -1,0 +1,841 @@
+{
+  "initial_equity": 100000.0,
+  "final_equity": 121765.56,
+  "total_return": 0.217656,
+  "max_drawdown": -0.235434,
+  "sharpe_daily": 0.4229,
+  "trade_actions": 102,
+  "completed_trades": 51,
+  "parameters": {
+    "daily_ema_fast": 20,
+    "daily_ema_slow": 60,
+    "daily_adx_trend_min": 22.0,
+    "state_confirm_days": 2,
+    "intra_breakout_bars": 20,
+    "intra_atr_stop_mult": 2.5
+  },
+  "state_counts": {
+    "TRANSITION": 476,
+    "RANGE": 407,
+    "UP_TREND": 329,
+    "DOWN_TREND": 302
+  },
+  "trades": [
+    {
+      "time": "2020-06-15 10:30:00",
+      "side": "BUY",
+      "price": 0.864,
+      "volume": 115700,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-06-29 11:30:00",
+      "side": "SELL",
+      "price": 0.91,
+      "volume": 115700,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.9072"
+    },
+    {
+      "time": "2020-06-30 10:30:00",
+      "side": "BUY",
+      "price": 0.936,
+      "volume": 112400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-07-01 14:00:00",
+      "side": "SELL",
+      "price": 0.925,
+      "volume": 112400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.9256"
+    },
+    {
+      "time": "2020-07-03 14:00:00",
+      "side": "BUY",
+      "price": 0.949,
+      "volume": 109500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-07-07 10:30:00",
+      "side": "SELL",
+      "price": 1.018,
+      "volume": 109500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.9901"
+    },
+    {
+      "time": "2020-07-07 10:30:00",
+      "side": "BUY",
+      "price": 1.018,
+      "volume": 109400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-07-08 10:30:00",
+      "side": "SELL",
+      "price": 1.015,
+      "volume": 109400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0048"
+    },
+    {
+      "time": "2020-07-08 15:00:00",
+      "side": "BUY",
+      "price": 1.046,
+      "volume": 106100,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-07-14 11:30:00",
+      "side": "SELL",
+      "price": 1.112,
+      "volume": 106100,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.1054"
+    },
+    {
+      "time": "2020-07-23 15:00:00",
+      "side": "BUY",
+      "price": 1.112,
+      "volume": 106100,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-07-24 11:30:00",
+      "side": "SELL",
+      "price": 1.058,
+      "volume": 106100,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0647"
+    },
+    {
+      "time": "2020-07-30 09:30:00",
+      "side": "BUY",
+      "price": 1.108,
+      "volume": 101200,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2020-08-05 10:30:00",
+      "side": "SELL",
+      "price": 1.136,
+      "volume": 101200,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.1252"
+    },
+    {
+      "time": "2020-12-30 10:30:00",
+      "side": "BUY",
+      "price": 1.211,
+      "volume": 94900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-01-04 10:30:00",
+      "side": "SELL",
+      "price": 1.281,
+      "volume": 94900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.2466"
+    },
+    {
+      "time": "2021-01-04 10:30:00",
+      "side": "BUY",
+      "price": 1.281,
+      "volume": 94900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-01-05 11:30:00",
+      "side": "SELL",
+      "price": 1.277,
+      "volume": 94900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.2670"
+    },
+    {
+      "time": "2021-01-06 09:30:00",
+      "side": "BUY",
+      "price": 1.305,
+      "volume": 92800,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-01-11 10:30:00",
+      "side": "SELL",
+      "price": 1.333,
+      "volume": 92800,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3063"
+    },
+    {
+      "time": "2021-01-20 10:30:00",
+      "side": "BUY",
+      "price": 1.355,
+      "volume": 91200,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-01-25 15:00:00",
+      "side": "SELL",
+      "price": 1.43,
+      "volume": 91200,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4205"
+    },
+    {
+      "time": "2021-02-03 09:30:00",
+      "side": "BUY",
+      "price": 1.388,
+      "volume": 93900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-02-04 14:00:00",
+      "side": "SELL",
+      "price": 1.37,
+      "volume": 93900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3607"
+    },
+    {
+      "time": "2021-02-08 11:30:00",
+      "side": "BUY",
+      "price": 1.408,
+      "volume": 91400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-02-18 10:30:00",
+      "side": "SELL",
+      "price": 1.433,
+      "volume": 91400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4533"
+    },
+    {
+      "time": "2021-04-30 10:30:00",
+      "side": "BUY",
+      "price": 1.33,
+      "volume": 98400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-05-06 10:30:00",
+      "side": "SELL",
+      "price": 1.293,
+      "volume": 98400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3077"
+    },
+    {
+      "time": "2021-05-14 10:30:00",
+      "side": "BUY",
+      "price": 1.285,
+      "volume": 99000,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-05-17 10:30:00",
+      "side": "SELL",
+      "price": 1.344,
+      "volume": 99000,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3153"
+    },
+    {
+      "time": "2021-05-17 10:30:00",
+      "side": "BUY",
+      "price": 1.344,
+      "volume": 98900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-05-21 10:30:00",
+      "side": "SELL",
+      "price": 1.34,
+      "volume": 98900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3386"
+    },
+    {
+      "time": "2021-05-25 10:30:00",
+      "side": "BUY",
+      "price": 1.393,
+      "volume": 95100,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-05-28 15:00:00",
+      "side": "SELL",
+      "price": 1.403,
+      "volume": 95100,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3954"
+    },
+    {
+      "time": "2021-05-31 10:30:00",
+      "side": "BUY",
+      "price": 1.441,
+      "volume": 92500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-06-02 14:00:00",
+      "side": "SELL",
+      "price": 1.41,
+      "volume": 92500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4090"
+    },
+    {
+      "time": "2021-06-10 10:30:00",
+      "side": "BUY",
+      "price": 1.431,
+      "volume": 91100,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-06-15 10:30:00",
+      "side": "SELL",
+      "price": 1.425,
+      "volume": 91100,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4115"
+    },
+    {
+      "time": "2021-06-23 10:30:00",
+      "side": "BUY",
+      "price": 1.449,
+      "volume": 89600,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-06-24 14:00:00",
+      "side": "SELL",
+      "price": 1.436,
+      "volume": 89600,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4281"
+    },
+    {
+      "time": "2021-06-25 14:00:00",
+      "side": "BUY",
+      "price": 1.47,
+      "volume": 87500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-06-28 10:30:00",
+      "side": "SELL",
+      "price": 1.501,
+      "volume": 87500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4673"
+    },
+    {
+      "time": "2021-06-28 10:30:00",
+      "side": "BUY",
+      "price": 1.501,
+      "volume": 87400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-06-30 10:30:00",
+      "side": "SELL",
+      "price": 1.53,
+      "volume": 87400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4931"
+    },
+    {
+      "time": "2021-06-30 10:30:00",
+      "side": "BUY",
+      "price": 1.53,
+      "volume": 87400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-07-02 10:30:00",
+      "side": "SELL",
+      "price": 1.503,
+      "volume": 87400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5096"
+    },
+    {
+      "time": "2021-07-08 09:30:00",
+      "side": "BUY",
+      "price": 1.53,
+      "volume": 85800,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-07-09 10:30:00",
+      "side": "SELL",
+      "price": 1.495,
+      "volume": 85800,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4968"
+    },
+    {
+      "time": "2021-07-12 10:30:00",
+      "side": "BUY",
+      "price": 1.571,
+      "volume": 81600,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-07-14 10:30:00",
+      "side": "SELL",
+      "price": 1.547,
+      "volume": 81600,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5336"
+    },
+    {
+      "time": "2021-07-21 11:30:00",
+      "side": "BUY",
+      "price": 1.574,
+      "volume": 80200,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2021-07-23 10:30:00",
+      "side": "SELL",
+      "price": 1.551,
+      "volume": 80200,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5556"
+    },
+    {
+      "time": "2022-06-23 14:00:00",
+      "side": "BUY",
+      "price": 1.212,
+      "volume": 102500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2022-06-28 10:30:00",
+      "side": "SELL",
+      "price": 1.219,
+      "volume": 102500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.2298"
+    },
+    {
+      "time": "2022-07-07 15:00:00",
+      "side": "BUY",
+      "price": 1.264,
+      "volume": 98800,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2022-07-08 14:00:00",
+      "side": "SELL",
+      "price": 1.243,
+      "volume": 98800,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.2427"
+    },
+    {
+      "time": "2023-01-19 15:00:00",
+      "side": "BUY",
+      "price": 1.136,
+      "volume": 108100,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2023-01-30 14:00:00",
+      "side": "SELL",
+      "price": 1.156,
+      "volume": 108100,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.1550"
+    },
+    {
+      "time": "2024-03-18 10:30:00",
+      "side": "BUY",
+      "price": 0.819,
+      "volume": 152500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-03-21 11:30:00",
+      "side": "SELL",
+      "price": 0.805,
+      "volume": 152500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.8053"
+    },
+    {
+      "time": "2024-10-18 14:00:00",
+      "side": "BUY",
+      "price": 0.991,
+      "volume": 123800,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-10-21 10:30:00",
+      "side": "SELL",
+      "price": 0.996,
+      "volume": 123800,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.9813"
+    },
+    {
+      "time": "2024-11-05 10:30:00",
+      "side": "BUY",
+      "price": 1.014,
+      "volume": 121600,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-11-06 10:30:00",
+      "side": "SELL",
+      "price": 1.046,
+      "volume": 121600,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0220"
+    },
+    {
+      "time": "2024-11-06 10:30:00",
+      "side": "BUY",
+      "price": 1.046,
+      "volume": 121500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-11-07 09:30:00",
+      "side": "SELL",
+      "price": 1.002,
+      "volume": 121500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0190"
+    },
+    {
+      "time": "2024-11-08 09:30:00",
+      "side": "BUY",
+      "price": 1.075,
+      "volume": 113200,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-11-11 09:30:00",
+      "side": "SELL",
+      "price": 1.021,
+      "volume": 113200,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0342"
+    },
+    {
+      "time": "2024-11-12 10:30:00",
+      "side": "BUY",
+      "price": 1.081,
+      "volume": 106900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-11-13 10:30:00",
+      "side": "SELL",
+      "price": 1.051,
+      "volume": 106900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0519"
+    },
+    {
+      "time": "2024-12-10 09:30:00",
+      "side": "BUY",
+      "price": 1.061,
+      "volume": 105800,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2024-12-11 09:30:00",
+      "side": "SELL",
+      "price": 1.014,
+      "volume": 105800,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0374"
+    },
+    {
+      "time": "2025-07-03 11:30:00",
+      "side": "BUY",
+      "price": 0.966,
+      "volume": 111000,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-07-07 09:30:00",
+      "side": "SELL",
+      "price": 0.965,
+      "volume": 111000,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.9670"
+    },
+    {
+      "time": "2025-07-09 10:30:00",
+      "side": "BUY",
+      "price": 0.992,
+      "volume": 107900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-07-14 11:30:00",
+      "side": "SELL",
+      "price": 0.985,
+      "volume": 107900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 0.9851"
+    },
+    {
+      "time": "2025-07-15 10:30:00",
+      "side": "BUY",
+      "price": 1.009,
+      "volume": 105300,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-07-30 14:00:00",
+      "side": "SELL",
+      "price": 1.069,
+      "volume": 105300,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0696"
+    },
+    {
+      "time": "2025-08-07 09:30:00",
+      "side": "BUY",
+      "price": 1.064,
+      "volume": 105700,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-08-08 10:30:00",
+      "side": "SELL",
+      "price": 1.054,
+      "volume": 105700,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.0511"
+    },
+    {
+      "time": "2025-08-11 11:30:00",
+      "side": "BUY",
+      "price": 1.074,
+      "volume": 103700,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-08-15 09:30:00",
+      "side": "SELL",
+      "price": 1.12,
+      "volume": 103700,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.1207"
+    },
+    {
+      "time": "2025-08-15 11:30:00",
+      "side": "BUY",
+      "price": 1.15,
+      "volume": 101000,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-08-18 10:30:00",
+      "side": "SELL",
+      "price": 1.182,
+      "volume": 101000,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.1531"
+    },
+    {
+      "time": "2025-08-18 10:30:00",
+      "side": "BUY",
+      "price": 1.182,
+      "volume": 100900,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-08-20 10:30:00",
+      "side": "SELL",
+      "price": 1.179,
+      "volume": 100900,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.1739"
+    },
+    {
+      "time": "2025-08-22 11:30:00",
+      "side": "BUY",
+      "price": 1.22,
+      "volume": 97500,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-08-27 15:00:00",
+      "side": "SELL",
+      "price": 1.25,
+      "volume": 97500,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.2530"
+    },
+    {
+      "time": "2025-08-28 15:00:00",
+      "side": "BUY",
+      "price": 1.309,
+      "volume": 93000,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-09-02 11:30:00",
+      "side": "SELL",
+      "price": 1.336,
+      "volume": 93000,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3342"
+    },
+    {
+      "time": "2025-09-05 15:00:00",
+      "side": "BUY",
+      "price": 1.394,
+      "volume": 89100,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-09-09 14:00:00",
+      "side": "SELL",
+      "price": 1.323,
+      "volume": 89100,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.3402"
+    },
+    {
+      "time": "2025-09-11 11:30:00",
+      "side": "BUY",
+      "price": 1.42,
+      "volume": 83000,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-09-18 15:00:00",
+      "side": "SELL",
+      "price": 1.455,
+      "volume": 83000,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.4410"
+    },
+    {
+      "time": "2025-09-24 11:30:00",
+      "side": "BUY",
+      "price": 1.498,
+      "volume": 80600,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-09-26 15:00:00",
+      "side": "SELL",
+      "price": 1.492,
+      "volume": 80600,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5003"
+    },
+    {
+      "time": "2025-10-09 10:30:00",
+      "side": "BUY",
+      "price": 1.564,
+      "volume": 76800,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-10-10 09:30:00",
+      "side": "SELL",
+      "price": 1.527,
+      "volume": 76800,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5314"
+    },
+    {
+      "time": "2025-10-24 10:30:00",
+      "side": "BUY",
+      "price": 1.477,
+      "volume": 79400,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2025-10-31 10:30:00",
+      "side": "SELL",
+      "price": 1.546,
+      "volume": 79400,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5444"
+    },
+    {
+      "time": "2026-01-12 14:00:00",
+      "side": "BUY",
+      "price": 1.589,
+      "volume": 77200,
+      "state": "UP_TREND",
+      "reason": "60m突破开仓"
+    },
+    {
+      "time": "2026-01-13 11:30:00",
+      "side": "SELL",
+      "price": 1.577,
+      "volume": 77200,
+      "state": "UP_TREND",
+      "reason": "60m ATR止损 1.5710"
+    }
+  ]
+}
