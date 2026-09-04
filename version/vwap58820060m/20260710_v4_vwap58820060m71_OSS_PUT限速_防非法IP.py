@@ -35,6 +35,7 @@ get_market_data_ex、回测 handlebar、实盘定时器均以 **一根 K = 1 小
 ④ 禁止文件 IO 且启用 OSS 时，持仓/可卖数量仅以 OSS position.json 账本为准，不与柜台 POSITION 对账（与 ETF OSS 账本版一致）。
 ⑤ 成交回报线程内禁止 requests 写 OSS（易触发一创「非法 IP」）；position 延迟至主线程 flush；tradelog 缓冲后在定时器末尾一次性写入。
 【v4】基于 v3：OSS PUT 间隔 ≥2.5s（`OSS_PUT_MIN_INTERVAL_SEC`）；position 写入成功后 tradelog **延迟至下一轮** `flush_deferred`（≥2s），避免同轮连续 PUT 触发一创非法 IP。
+【v4 补丁】`_long_stop_trs` 写入 OSS position.json，策略重启后恢复跟踪止损线（与回测连续运行一致）。
 
 通达信同源交易系统见：159949_K012_60m_通达信.txt（参数缺省与类 K012Params 一致）。
 '''
@@ -76,7 +77,7 @@ OSS_OBJECT_PREFIX = 'vwap58817060m/'
 OSS_PUT_MIN_INTERVAL_SEC = 2.5
 OSS_HTTP_TIMEOUT_SEC = 12
 # OSS position.json 保留键（非证券代码）
-OSS_POSITION_META_KEYS = ('_available_cash',)
+OSS_POSITION_META_KEYS = ('_available_cash', '_long_stop_trs')
 
 STRATEGY_NAME = 'vwap58817060m'
 ORDER_TIMEOUT = 60
@@ -587,6 +588,33 @@ def trs_stop_long_anchor(close_px):
     return float(close_px) * (1.0 - K012Params.TRS_BASE_POINTS / 1000.0)
 
 
+def _set_long_stop_trs(value, persist=True):
+    '''更新跟踪止损锚价（只升不降）；实盘 OSS 经 defer 写入 position.json。'''
+    if value is None:
+        _clear_long_stop_trs(persist=persist)
+        return
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return
+    prev = getattr(gvar, 'long_stop_trs', None)
+    if prev is not None:
+        v = max(prev, v)
+    if prev is not None and abs(prev - v) < 1e-9:
+        return
+    gvar.long_stop_trs = v
+    if persist and (not gvar.is_backtest) and getattr(gvar, 'use_oss_for_state', False):
+        save_strategy_position(defer_oss=True)
+
+
+def _clear_long_stop_trs(persist=True):
+    if getattr(gvar, 'long_stop_trs', None) is None:
+        return
+    gvar.long_stop_trs = None
+    if persist and (not gvar.is_backtest) and getattr(gvar, 'use_oss_for_state', False):
+        save_strategy_position(defer_oss=True)
+
+
 def _bar_index_to_dt_str(ix):
     if ix is None:
         return None
@@ -773,11 +801,10 @@ def _submit_close_bar_order(ContextInfo, action, reason, signal_bar, close_px, s
         if action == 'buy':
             _try_buy(ContextInfo, close_px, after_hours_fix=False)
             if _position_volume() > 0:
-                na = trs_stop_long_anchor(close_px)
-                gvar.long_stop_trs = na if gvar.long_stop_trs is None else max(gvar.long_stop_trs, na)
+                _set_long_stop_trs(trs_stop_long_anchor(close_px), persist=False)
         elif action == 'sell' and int(sell_vol or 0) >= 100:
             _sell_all(ContextInfo, int(sell_vol), reason, close_px, after_hours_fix=False)
-            gvar.long_stop_trs = None
+            _clear_long_stop_trs(persist=False)
         return
     if _is_after_hours_fix_window():
         _execute_after_hours_order(ContextInfo, action, reason, close_px, sell_vol)
@@ -797,13 +824,12 @@ def _execute_after_hours_order(ContextInfo, action, reason, close_px, sell_vol=0
     if action == 'buy':
         _try_buy(ContextInfo, px_f, after_hours_fix=True)
         if _position_volume() > 0:
-            na = trs_stop_long_anchor(px_f)
-            gvar.long_stop_trs = na if gvar.long_stop_trs is None else max(gvar.long_stop_trs, na)
+            _set_long_stop_trs(trs_stop_long_anchor(px_f))
     elif action == 'sell':
         vol = int(sell_vol or 0)
         if vol >= 100:
             _sell_all(ContextInfo, vol, reason, px_f, after_hours_fix=True)
-            gvar.long_stop_trs = None
+            _clear_long_stop_trs()
     log_info(
         '[%s] 盘后定价已提交 %s @%.3f (prType=%d)'
         % (SCRIPT_VERSION, '买入' if action == 'buy' else '卖出', px_f, PRTYPE_AFTER_FIX)
@@ -930,6 +956,12 @@ def _collect_strategy_position_dict():
         to_save[code] = entry
     if getattr(gvar, 'use_oss_for_state', False):
         to_save['_available_cash'] = round(float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY)), 2)
+        lst = getattr(gvar, 'long_stop_trs', None)
+        if lst is not None:
+            try:
+                to_save['_long_stop_trs'] = round(float(lst), 4)
+            except (TypeError, ValueError):
+                pass
     return to_save
 
 
@@ -945,6 +977,12 @@ def _position_blob_from_oss_raw(raw):
     if cash_meta is not None:
         try:
             to_save['_available_cash'] = round(float(cash_meta), 2)
+        except (TypeError, ValueError):
+            pass
+    stop_meta = raw.get('_long_stop_trs')
+    if stop_meta is not None:
+        try:
+            to_save['_long_stop_trs'] = round(float(stop_meta), 4)
         except (TypeError, ValueError):
             pass
     for code, info in raw.items():
@@ -1097,11 +1135,7 @@ def _run_once_k012(ContextInfo):
     pos_vol = _position_volume()
 
     if pos_vol > 0:
-        anchor = trs_stop_long_anchor(close_px)
-        if gvar.long_stop_trs is None:
-            gvar.long_stop_trs = anchor
-        else:
-            gvar.long_stop_trs = max(gvar.long_stop_trs, anchor)
+        _set_long_stop_trs(trs_stop_long_anchor(close_px))
         if low_px <= gvar.long_stop_trs:
             gvar.last_order_reason = '跟踪止损'
             if gvar.is_backtest:
@@ -1129,13 +1163,13 @@ def _run_once_k012(ContextInfo):
                     )
                 else:
                     _sell_all(ContextInfo, sell_vol, gvar.last_order_reason, close_px)
-                    gvar.long_stop_trs = None
+                    _clear_long_stop_trs()
             # 跟踪止损信号优先；同一根K线不再继续开仓/加仓。
             return
 
     pos_vol = _position_volume()
     if pos_vol <= 0:
-        gvar.long_stop_trs = None
+        _clear_long_stop_trs()
 
     if long_cond:
         open_reason = _k012_open_reason_short(gc, trend_ok, breakout_ok)
@@ -1151,8 +1185,7 @@ def _run_once_k012(ContextInfo):
             else:
                 _try_buy(ContextInfo, close_px)
                 if _position_volume() > 0:
-                    na = trs_stop_long_anchor(close_px)
-                    gvar.long_stop_trs = na if gvar.long_stop_trs is None else max(gvar.long_stop_trs, na)
+                    _set_long_stop_trs(trs_stop_long_anchor(close_px))
                 else:
                     log_info('[%s] 买入未成交或持仓仍为0（或现金不足一手）' % SCRIPT_VERSION)
 
@@ -1446,6 +1479,14 @@ def load_strategy_position(quiet=False):
             else:
                 gvar.strategy_available_cash = float(ACCOUNT_MONEY)
                 log_info('[OSS] position.json 未含 _available_cash，已按 ACCOUNT_MONEY=%.2f 初始化' % float(ACCOUNT_MONEY))
+            stop_meta = raw.get('_long_stop_trs')
+            if stop_meta is not None:
+                try:
+                    gvar.long_stop_trs = float(stop_meta)
+                except (TypeError, ValueError):
+                    gvar.long_stop_trs = None
+            elif not quiet:
+                gvar.long_stop_trs = None
             for code, info in raw.items():
                 if _reserved_position_key(code) or not isinstance(info, dict):
                     continue
@@ -1471,6 +1512,12 @@ def load_strategy_position(quiet=False):
                     {k: v for k, v in gvar.strategy_position.items() if not _reserved_position_key(k)},
                     gvar.strategy_available_cash,
                 ))
+            if _position_volume() > 0 and getattr(gvar, 'long_stop_trs', None) is not None:
+                log_info('[OSS] 已恢复跟踪止损线 _long_stop_trs=%.4f' % float(gvar.long_stop_trs))
+            elif _position_volume() > 0 and not quiet:
+                log_info(
+                    '[OSS] 有持仓但 position.json 无 _long_stop_trs，跟踪止损线将从本根 K 起重新累计'
+                )
         except Exception as e:
             log_info('[OSS] 加载策略持仓失败: %s' % e)
             gvar.strategy_position = {}
@@ -1735,6 +1782,8 @@ def update_strategy_position(code, direction, volume, trade_price=None):
         del gvar.strategy_position[key]
     else:
         gvar.strategy_position[key] = st
+    if _position_volume() <= 0 and getattr(gvar, 'long_stop_trs', None) is not None:
+        gvar.long_stop_trs = None
     if getattr(gvar, 'use_oss_for_state', False):
         tp = float(trade_price or 0)
         sold = min(vol, v) if direction.upper() != 'BUY' and v > 0 else vol
