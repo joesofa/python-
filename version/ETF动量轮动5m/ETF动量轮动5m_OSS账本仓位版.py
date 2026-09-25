@@ -19,7 +19,7 @@
 【v9】实盘 OSS：OBJECT_PREFIX 下 position.json / tradelog.txt；纯 HTTP + OSS V1 签名（HMAC-SHA1），无需 oss2。
 【v12 OSS账本仓位】由 moss 版另存：去除手工仓保护；实盘不读柜台持仓；买卖以 OSS position.json 为准（见上）。
 【与本地版对齐】交易参数、候选池、轮动/回测/实盘资金逻辑与 `20260513_v12_ETF动量轮动5m本地版.py` 一致；`STRATEGY_NAME` 仍为全英文以便柜台备注与 OSS 前缀一致；仅持久化走 OSS（及禁 IO 时的路径策略）。
-【整仓重选】持仓动量下降后替代池要求 momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLD（默认 -1）；delta>0 旧逻辑见 `20260603_v14_ETF动量轮动5m_OSS账本_整仓重选delta大于0.py`。
+【整仓重选】持仓动量下降退出后：在 momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLD（默认 -1）且未超阈的候选中，选 **momentum 最大** 的标的；动量前5选 delta 最大见 v16/v22。
 '''
 import os
 import json
@@ -90,7 +90,7 @@ OSS_STRATEGY_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
 # 虚拟托管格式：https://{bucket}.oss-{region}.aliyuncs.com（不要用 Access Point endpoint）
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 # 默认直连 OSS（HTTPS 443）。仅当 QMT 拦截外网 requests 时再改为 True，并启动本机 oss_proxy。
 OSS_HTTP_PROXY_ENABLED = False
@@ -133,8 +133,8 @@ CODE_LIST = [
 N_DAYS = 20
 # 持仓动量下降退出：momentum_delta = 当前动量 - 前一交易日动量；小于该阈值才卖出
 MOMENTUM_DROP_EXIT_THRESHOLD = -1.0
-# 持仓动量下降退出后：在按 momentum 排名前 N 的候选里，选 momentum_delta 数值最大的标的（须 delta > MOMENTUM_DROP_EXIT_THRESHOLD，与退出阈值一致）
-MOMENTUM_REPLACEMENT_TOP_N = 5
+# 持仓动量下降退出后：在 momentum_delta > 退出阈值的候选中，选 momentum 数值最大的标的（不限动量前 N）
+MOMENTUM_REPLACEMENT_TOP_N = 5  # 历史参数；v23+ 整仓重选已改为全池按 momentum 最大
 # 新买入标的要求 momentum_delta > 0
 BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE = False
 # 市场环境过滤：沪深300近 N 日收益率绝对值低于阈值，认为震荡，目标仓位降为 0
@@ -1418,12 +1418,8 @@ def _execute_rotation_trade_core(ContextInfo):
             gvar.select_list = []
             log_info(f'[持仓动量下降退出] 市场震荡过滤生效，目标从 {old_select} 调整为空仓')
         else:
-            try:
-                top_n = max(1, int(MOMENTUM_REPLACEMENT_TOP_N))
-            except (TypeError, ValueError):
-                top_n = 5
             replacement_pool = []
-            for candidate in (getattr(gvar, 'momentum_ranked_list', []) or [])[:top_n]:
+            for candidate in (getattr(gvar, 'momentum_ranked_list', []) or []):
                 if candidate in momentum_drop_hold_codes or candidate in stop_sold_today:
                     continue
                 mom = gvar.momentum_by_code.get(candidate) if isinstance(gvar.momentum_by_code, dict) else None
@@ -1435,14 +1431,20 @@ def _execute_rotation_trade_core(ContextInfo):
                 delta = _momentum_delta_for_code(candidate)
                 if delta is None or delta <= drop_threshold:
                     continue
-                replacement_pool.append((candidate, delta))
+                replacement_pool.append((candidate, float(mom), delta))
             replacement_pool.sort(key=lambda x: x[1], reverse=True)
-            new_select = [c for c, _delta in replacement_pool[:SELECT_NUM]]
+            new_select = [c for c, _mom, _delta in replacement_pool[:SELECT_NUM]]
             gvar.select_list = new_select
             if replacement_pool:
                 log_info(
-                    '[持仓动量下降退出] 替代池=动量前%d，按 momentum_delta 最大且>%.2f选择: %s'
-                    % (top_n, drop_threshold, '; '.join('%s delta=%.2f' % (c, d) for c, d in replacement_pool))
+                    '[持仓动量下降退出] 替代池=delta>%.2f，按 momentum 最大选择: %s'
+                    % (
+                        drop_threshold,
+                        '; '.join(
+                            '%s mom=%.2f delta=%.2f' % (c, m, d)
+                            for c, m, d in replacement_pool[: max(SELECT_NUM, 5)]
+                        ),
+                    )
                 )
             log_info(f'[持仓动量下降退出] 目标从 {old_select} 调整为 {gvar.select_list}')
     elif getattr(gvar, 'market_filter_is_range', False):

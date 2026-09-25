@@ -77,7 +77,7 @@ OSS_STRATEGY_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
 # 虚拟托管格式：https://{bucket}.oss-{region}.aliyuncs.com（不要用 Access Point endpoint）
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 # 路径代理：True 时 HTTP 发往本地 oss_proxy；V1 签名仍用真实 bucket/object_key
 OSS_HTTP_PROXY_ENABLED = True

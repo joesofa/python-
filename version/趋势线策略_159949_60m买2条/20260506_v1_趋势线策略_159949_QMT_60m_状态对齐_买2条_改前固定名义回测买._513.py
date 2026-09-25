@@ -17,8 +17,9 @@
 4. 趋势线跌破：价格有效跌破上升趋势线，作为止损/清仓信号
 
 【本策略信号规则】
-- 买入：仅「放量突破下降趋势线」（上一根收盘在下降线下方，本根放量且收盘至线上方）。
-- 卖出：价格有效跌破上升趋势线（收盘价低于趋势线 > 0.8%），或跟踪止损触发
+- 买入：空仓且收盘在下降线上方。优先「放量上穿」；若已在线上也可开仓（放量）；
+  若刚上穿后若干根内仍在线上，即使本根未放量也可补买（突破根放量即可）。
+- 卖出：价格有效跌破上升趋势线（收盘价低于趋势线超过 TRENDLINE_TOUCH_PCT），或跟踪止损触发
 - 趋势线有效期：需要至少 2 个有效触点才认为趋势线成立
 - 周期：60分钟
 
@@ -56,7 +57,7 @@ BROKER_FORBIDS_FILE_IO = True
 STRATEGY_NAME = '159949趋势线60m破降线'
 ORDER_TIMEOUT = 10
 
-SYMBOL = '515880.SH'
+SYMBOL = '159949.SH'
 CODE_LIST = [SYMBOL]
 BAR_PERIOD = '60m'
 
@@ -73,6 +74,9 @@ TRS_STOP_PCT = 10.0        # 跟踪止损比例（%）（从5%降到3%）
 # 突破时成交量确认（60分钟版 - 稍低要求）
 BREAKOUT_VOL_RATIO = 0.8  # 突破时成交量需 >= 均量的倍数（从1.5降到1.3）
 VOL_MA_PERIOD = 10        # 成交量均线周期（从20降到10）
+# 买入：不只抓上穿那一根。已在下降线上方且放量也可开仓；突破后 N 根内仍在线上可补买。
+ALLOW_BUY_ALREADY_ABOVE_DOWNTREND = True
+BREAKOUT_CATCHUP_BARS = 8  # 含本根，60m 约 2 个交易日
 
 # 日志：已不再逐根打印行情；仅开仓/平仓/成交回报等简短行（本开关保留兼容，当前未使用）
 LOG_SIGNAL = False
@@ -259,6 +263,41 @@ def price_above_trendline(slope, intercept, price, idx):
     '''价格是否在趋势线之上'''
     tv = trendline_value_at(slope, intercept, idx)
     return price > tv
+
+
+def _vol_surge_at(volumes, bar_i, period, ratio):
+    '''第 bar_i 根是否放量（相对截至该根的成交量均线）。'''
+    n = len(volumes)
+    if bar_i < 0 or bar_i >= n:
+        return False
+    start = bar_i - period + 1
+    if start < 0:
+        start = 0
+    ma = float(np.mean(volumes[start:bar_i + 1]))
+    if ma <= 0:
+        return float(volumes[bar_i]) > 0
+    return float(volumes[bar_i]) >= ma * ratio
+
+
+def _downtrend_cross_up_on_bar(slope, intercept, closes, bar_i):
+    '''本根收盘上穿下降线：上一根在线下，本根在线上。'''
+    if bar_i < 1:
+        return False
+    above = price_above_trendline(slope, intercept, closes[bar_i], bar_i)
+    prev_below = not price_above_trendline(slope, intercept, closes[bar_i - 1], bar_i - 1)
+    return bool(above and prev_below)
+
+
+def _recent_downtrend_breakout_bar(slope, intercept, closes, last_i, catchup_bars):
+    '''从 last_i 往回（含本根）找最近一次上穿下降线的 K 索引；没有则 -1。'''
+    if last_i < 1:
+        return -1
+    look = min(max(0, int(catchup_bars)), last_i)
+    for back in range(0, look + 1):
+        j = last_i - back
+        if _downtrend_cross_up_on_bar(slope, intercept, closes, j):
+            return j
+    return -1
 
 
 def price_distance_from_trendline_pct(slope, intercept, price, idx):
@@ -707,13 +746,30 @@ def _run_trendline_strategy(ContextInfo):
         buy_signal = False
         buy_reason = ''
 
-        # 放量突破下降趋势线
-        if down_line is not None and price_above_trendline(down_line[0], down_line[1], curr_close, len(df) - 1) and vol_surge:
-            # 确认之前在下
-            prev_below = not price_above_trendline(down_line[0], down_line[1], prev_close, len(df) - 2)
-            if prev_below:
-                buy_signal = True
-                buy_reason = '放量突破下降线'
+        # 下降线上方即可考虑开仓：上穿当根 / 已在线上 / 突破后若干根内补买
+        if down_line is not None:
+            idx = len(df) - 1
+            ds, di_ln = down_line[0], down_line[1]
+            above_now = price_above_trendline(ds, di_ln, curr_close, idx)
+            if above_now:
+                prev_below = not price_above_trendline(ds, di_ln, prev_close, idx - 1)
+                brk_j = _recent_downtrend_breakout_bar(
+                    ds, di_ln, closes, idx, BREAKOUT_CATCHUP_BARS
+                )
+                brk_vol = False
+                if brk_j >= 0:
+                    brk_vol = _vol_surge_at(
+                        volumes, brk_j, VOL_MA_PERIOD, BREAKOUT_VOL_RATIO
+                    )
+                if prev_below and vol_surge:
+                    buy_signal = True
+                    buy_reason = '放量突破下降线'
+                elif ALLOW_BUY_ALREADY_ABOVE_DOWNTREND and vol_surge:
+                    buy_signal = True
+                    buy_reason = '已在下降线上方'
+                elif brk_j >= 0 and (vol_surge or brk_vol):
+                    buy_signal = True
+                    buy_reason = '突破后补买'
 
         if buy_signal:
             log_info('%s 开仓 %s' % (dt_str, buy_reason))

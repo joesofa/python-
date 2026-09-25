@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="170mm" height="120mm" viewBox="0 0 170 120">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#000" stroke-width="1"/>
+    </marker>
+    <style>
+      .box { fill: none; stroke: #000; stroke-width: 0.5; }
+      .line { fill: none; stroke: #000; stroke-width: 0.45; }
+      .dash { fill: none; stroke: #000; stroke-width: 0.4; stroke-dasharray: 2 1.5; }
+      .txt { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 3.2px; fill: #000; }
+      .small { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 2.7px; fill: #000; }
+      .num { font-family: "Times New Roman", SimSun, serif; font-size: 3.2px; font-weight: bold; fill: #000; }
+      .title { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 4.2px; font-weight: bold; fill: #000; }
+    </style>
+  </defs>
+
+  <text x="82" y="8" text-anchor="middle" class="title">图1 微流控前处理芯片总体结构示意图</text>
+  <rect x="12" y="16" width="146" height="82" class="box"/>
+  <text x="18" y="23" class="num">100</text><text x="29" y="23" class="txt">芯片基体</text>
+  <rect x="22" y="36" width="22" height="28" class="box"/><text x="30" y="33" class="num">1</text><text x="24" y="72" class="small">前过滤/富集</text>
+  <rect x="55" y="36" width="22" height="28" class="box"/><text x="63" y="33" class="num">2</text><text x="58" y="72" class="small">裂解腔</text>
+  <rect x="88" y="36" width="22" height="28" class="box"/><text x="96" y="33" class="num">3</text><text x="90" y="72" class="small">抑制剂去除</text>
+  <rect x="121" y="36" width="22" height="28" class="box"/><text x="129" y="33" class="num">4</text><text x="118" y="72" class="small">洗脱/反应混合</text>
+  <rect x="128" y="86" width="24" height="8" class="box"/><text x="138" y="83" class="num">5</text><text x="124" y="103" class="small">dPCR对接端口</text>
+  <line x1="44" y1="50" x2="55" y2="50" class="line" marker-end="url(#arrow)"/>
+  <line x1="77" y1="50" x2="88" y2="50" class="line" marker-end="url(#arrow)"/>
+  <line x1="110" y1="50" x2="121" y2="50" class="line" marker-end="url(#arrow)"/>
+  <path d="M143 50 C154 50 154 90 152 90" class="line" marker-end="url(#arrow)"/>
+  <line x1="15" y1="50" x2="22" y2="50" class="line" marker-end="url(#arrow)"/>
+  <text x="4" y="51" class="small">样本入口101</text>
+  <text x="12" y="112" class="small">1:前过滤与病原体富集区；2:裂解区；3:抑制剂去除与核酸纯化区；4:洗脱及RT-dPCR反应液混合区；5:对接端口。</text>
+
+</svg>

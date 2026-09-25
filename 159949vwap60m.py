@@ -56,7 +56,7 @@ BROKER_FORBIDS_FILE_IO = True
 OSS_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 PROXY_ENABLED = True
 # 一创 QMT 常拦截局域网 IP；同机请用 127.0.0.1 并在本机运行 oss_proxy

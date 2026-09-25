@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="170mm" height="125mm" viewBox="0 0 170 125">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#000" stroke-width="1"/>
+    </marker>
+    <style>
+      .box { fill: none; stroke: #000; stroke-width: 0.5; }
+      .line { fill: none; stroke: #000; stroke-width: 0.45; }
+      .dash { fill: none; stroke: #000; stroke-width: 0.4; stroke-dasharray: 2 1.5; }
+      .txt { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 3.2px; fill: #000; }
+      .small { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 2.7px; fill: #000; }
+      .num { font-family: "Times New Roman", SimSun, serif; font-size: 3.2px; font-weight: bold; fill: #000; }
+      .title { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 4.2px; font-weight: bold; fill: #000; }
+    </style>
+  </defs>
+
+  <text x="85" y="8" text-anchor="middle" class="title">图2 第一区域与第二区域结构示意图</text>
+  <rect x="10" y="16" width="150" height="42" class="box"/><text x="13" y="21" class="num">1</text><text x="23" y="21" class="txt">第一区域</text>
+  <rect x="18" y="30" width="18" height="10" class="box"/><text x="20" y="28" class="num">101</text><text x="17" y="46" class="small">样本入口</text>
+  <rect x="48" y="26" width="28" height="18" class="box"/><text x="58" y="24" class="num">11</text><text x="49" y="49" class="small">微柱阵列</text>
+  <g>
+    <circle cx="53" cy="30" r="0.9" class="line"/><circle cx="58" cy="30" r="0.9" class="line"/><circle cx="63" cy="30" r="0.9" class="line"/><circle cx="68" cy="30" r="0.9" class="line"/>
+    <circle cx="55.5" cy="35" r="0.9" class="line"/><circle cx="60.5" cy="35" r="0.9" class="line"/><circle cx="65.5" cy="35" r="0.9" class="line"/><circle cx="70.5" cy="35" r="0.9" class="line"/>
+    <circle cx="53" cy="40" r="0.9" class="line"/><circle cx="58" cy="40" r="0.9" class="line"/><circle cx="63" cy="40" r="0.9" class="line"/><circle cx="68" cy="40" r="0.9" class="line"/>
+  </g>
+  <rect x="90" y="26" width="28" height="18" class="box"/><text x="100" y="24" class="num">12</text><text x="88" y="49" class="small">多孔膜/捕获层</text>
+  <line x1="36" y1="35" x2="48" y2="35" class="line" marker-end="url(#arrow)"/>
+  <line x1="76" y1="35" x2="90" y2="35" class="line" marker-end="url(#arrow)"/>
+  <line x1="118" y1="35" x2="139" y2="35" class="line" marker-end="url(#arrow)"/>
+  <rect x="139" y="30" width="16" height="10" class="box"/><text x="141" y="28" class="num">13</text><text x="136" y="46" class="small">第一废液腔</text>
+  <path d="M147 54 C126 62 116 55 107 44" class="dash" marker-end="url(#arrow)"/><text x="120" y="62" class="small">14 反向冲洗流路</text>
+  <rect x="10" y="72" width="150" height="42" class="box"/><text x="13" y="77" class="num">2</text><text x="23" y="77" class="txt">第二区域</text>
+  <rect x="32" y="86" width="58" height="18" class="box"/><text x="57" y="84" class="num">21</text><text x="42" y="98" class="small">双模式/热辅助裂解腔</text>
+  <rect x="46" y="106" width="30" height="4" class="box"/><text x="51" y="117" class="small">23 加热模块</text>
+  <rect x="97" y="86" width="32" height="18" class="box"/><text x="108" y="84" class="num">22</text><text x="102" y="98" class="small">PZT</text>
+  <circle cx="45" cy="91" r="1.1" class="line"/><circle cx="53" cy="95" r="0.9" class="line"/><circle cx="63" cy="91" r="1.2" class="line"/><circle cx="73" cy="96" r="1" class="line"/>
+  <text x="33" y="82" class="small">24 裂解微珠</text>
+  <line x1="61" y1="58" x2="61" y2="72" class="line" marker-end="url(#arrow)"/>
+  <line x1="90" y1="95" x2="97" y2="95" class="line" marker-end="url(#arrow)"/>
+  <line x1="129" y1="95" x2="154" y2="95" class="line" marker-end="url(#arrow)"/><text x="138" y="91" class="small">至第三区域</text>
+  <text x="15" y="122" class="small">第一区域通过物理截留和/或吸附捕获富集病原体；第二区域通过化学裂解剂、裂解微珠、PZT及加热模块释放核酸。</text>
+
+</svg>

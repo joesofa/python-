@@ -1,0 +1,28 @@
+{
+  "data_bars": 3000,
+  "period": [
+    "2023-10-13 09:30:00",
+    "2026-04-03 15:00:00"
+  ],
+  "note": "近 3000 根 60m 精简网格；全样本需自行复验",
+  "recommended_SlopeParams": {
+    "FAST_LEN": 10,
+    "SLOW_LEN": 28,
+    "CHANNEL_LEN": 18,
+    "CHANNEL_STD_MULT": 1.8,
+    "DAILY_MA5": 5,
+    "INITIAL_STOP_PCT": 0.06,
+    "K_MAX": 1.0,
+    "K_MIN": 0.25,
+    "K_DECAY_BARS": 35,
+    "ADDON_VOLUME_RATIO": 0.0
+  },
+  "metrics": {
+    "total_return": 85.11,
+    "sharpe": 1.497,
+    "max_dd": 7.87,
+    "trades": 60,
+    "win_rate": 46.67,
+    "score": 81.811
+  }
+}

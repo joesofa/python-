@@ -1,0 +1,168 @@
+<svg viewBox="0 0 680 680" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <text style="font: 400 15px sans-serif; fill: #1a1a1a;" x="340" y="20" text-anchor="middle">图 4 — 传统方法 vs 本发明流程对比</text>
+
+  <!-- Left: Traditional -->
+  <text style="font: 500 13px sans-serif; fill: #C03030;" x="180" y="48" text-anchor="middle">传统手工法 (60–120 min)</text>
+
+  <line x1="40" y1="56" x2="40" y2="620" stroke="#E08080" stroke-width="1" stroke-dasharray="6,3"/>
+
+  <rect x="30" y="62" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="81" text-anchor="middle">称重粪便样本</text>
+
+  <line x1="90" y1="92" x2="90" y2="104" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="108" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="127" text-anchor="middle">PBS 稀释混匀</text>
+
+  <line x1="90" y1="138" x2="90" y2="150" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="154" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="173" text-anchor="middle">离心去渣</text>
+
+  <line x1="90" y1="184" x2="90" y2="196" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="200" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="219" text-anchor="middle">上清液转移</text>
+
+  <line x1="90" y1="230" x2="90" y2="242" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="246" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="265" text-anchor="middle">加裂解液</text>
+
+  <line x1="90" y1="276" x2="90" y2="288" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="292" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="311" text-anchor="middle">65°C / 70°C 孵育</text>
+
+  <line x1="90" y1="322" x2="90" y2="334" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="338" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="357" text-anchor="middle">柱式纯化</text>
+
+  <line x1="90" y1="368" x2="90" y2="380" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="384" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="403" text-anchor="middle">洗涤 × 2–3</text>
+
+  <line x1="90" y1="414" x2="90" y2="426" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="430" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="449" text-anchor="middle">洗脱核酸</text>
+
+  <line x1="90" y1="460" x2="90" y2="472" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="476" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="495" text-anchor="middle">测浓度 (NanoDrop)</text>
+
+  <line x1="90" y1="506" x2="90" y2="518" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="522" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="541" text-anchor="middle">配制 dPCR Mix</text>
+
+  <line x1="90" y1="552" x2="90" y2="564" stroke="#E08080" stroke-width="0.8" marker-end="url(#ar4)"/>
+
+  <rect x="30" y="568" width="120" height="30" rx="6" fill="#FDEAEA" stroke="#E08080" stroke-width="0.7"/>
+  <text style="font: 400 11px sans-serif; fill: #C03030;" x="90" y="587" text-anchor="middle">上机 dPCR</text>
+
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="90" y="620" text-anchor="middle">← 繁琐、耗时、易污染</text>
+
+  <!-- Right: Invention -->
+  <text style="font: 500 13px sans-serif; fill: #2A7A2A;" x="500" y="48" text-anchor="middle">本发明 (≤ 30 min)</text>
+
+  <line x1="260" y1="56" x2="260" y2="620" stroke="#5AAA5A" stroke-width="1" stroke-dasharray="6,3"/>
+
+  <rect x="270" y="62" width="160" height="70" rx="8" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="350" y="82" text-anchor="middle">上样</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="100" text-anchor="middle">取 ~100 mg 粪便</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="116" text-anchor="middle">+ 1 mL PBS | 注入芯片</text>
+
+  <line x1="350" y1="132" x2="350" y2="150" stroke="#4CAA4C" stroke-width="1.2" marker-end="url(#ar4)"/>
+
+  <rect x="270" y="154" width="160" height="70" rx="8" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="350" y="174" text-anchor="middle">Zone 1 — 过滤富集</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="192" text-anchor="middle">微柱 + 膜截留</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="208" text-anchor="middle">反向冲洗回收 | 2 min</text>
+
+  <line x1="350" y1="224" x2="350" y2="242" stroke="#4CAA4C" stroke-width="1.2" marker-end="url(#ar4)"/>
+
+  <rect x="270" y="246" width="160" height="80" rx="8" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="350" y="266" text-anchor="middle">Zone 2 — 双模裂解</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="284" text-anchor="middle">65°C + PZT磁珠</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="300" text-anchor="middle">化学+机械+热 | 15 min</text>
+
+  <line x1="350" y1="326" x2="350" y2="344" stroke="#4CAA4C" stroke-width="1.2" marker-end="url(#ar4)"/>
+
+  <rect x="270" y="348" width="160" height="80" rx="8" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="350" y="368" text-anchor="middle">Zone 3 — 抑制剂去除</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="386" text-anchor="middle">壳聚糖 + SiO₂ SPE</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="402" text-anchor="middle">EtOH 洗 + 干燥 | 5 min</text>
+
+  <line x1="350" y1="428" x2="350" y2="446" stroke="#4CAA4C" stroke-width="1.2" marker-end="url(#ar4)"/>
+
+  <rect x="270" y="450" width="160" height="70" rx="8" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="350" y="470" text-anchor="middle">Zone 4 — 混合</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="488" text-anchor="middle">TE 洗脱 + MM 混合</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="504" text-anchor="middle">Dean涡流 | 2 min</text>
+
+  <line x1="350" y1="520" x2="350" y2="538" stroke="#4CAA4C" stroke-width="1.2" marker-end="url(#ar4)"/>
+
+  <rect x="270" y="542" width="160" height="60" rx="8" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="350" y="562" text-anchor="middle">Zone 5 — 对接 dPCR</text>
+  <text style="font: 400 10px sans-serif; fill: #5AAA5A;" x="350" y="580" text-anchor="middle">Luer / 平口 / 内建 | 1 min</text>
+
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="350" y="620" text-anchor="middle">← 全程密闭、全自动、≤30 min</text>
+
+  <!-- Comparison metrics -->
+  <rect x="460" y="62" width="200" height="580" rx="8" fill="#FFFDF0" stroke="#CCAA22" stroke-width="1"/>
+  <text style="font: 500 12px sans-serif; fill: #A08820;" x="560" y="82" text-anchor="middle">关键对比</text>
+
+  <line x1="475" y1="92" x2="645" y2="92" stroke="#CCAA22" stroke-width="0.4"/>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="110" text-anchor="middle">操作步骤</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="128" text-anchor="middle">传统: 12+ 步</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="128" text-anchor="middle">本发明: 1 步上样</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="156" text-anchor="middle">总耗时</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="174" text-anchor="middle">60–120 min</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="174" text-anchor="middle">≤ 30 min</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="202" text-anchor="middle">抑制剂去除</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="220" text-anchor="middle">单一策略</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="220" text-anchor="middle">多级协同</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="248" text-anchor="middle">污染风险</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="266" text-anchor="middle">高 (开盖多)</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="266" text-anchor="middle">低 (全程密闭)</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="294" text-anchor="middle">设备需求</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="312" text-anchor="middle">离心机等</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="312" text-anchor="middle">芯片+气泵</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="340" text-anchor="middle">试剂消耗</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="358" text-anchor="middle">多管多步</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="358" text-anchor="middle">预封装</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="386" text-anchor="middle">人员要求</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="404" text-anchor="middle">专业培训</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="404" text-anchor="middle">简单操作</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="432" text-anchor="middle">病毒裂解</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="450" text-anchor="middle">单独处理</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="450" text-anchor="middle">同步完成</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="478" text-anchor="middle">dPCR 对接</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="496" text-anchor="middle">需手动转移</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="496" text-anchor="middle">自动对接</text>
+
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="560" y="524" text-anchor="middle">POCT 适用</text>
+  <text style="font: 400 10px sans-serif; fill: #C03030;" x="505" y="542" text-anchor="middle">困难</text>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="615" y="542" text-anchor="middle">可适用</text>
+
+  <text style="font: 400 10px sans-serif; fill: #999;" x="340" y="665" text-anchor="middle">图 3 或图 4 — 传统方法与本发明操作流程及性能对比</text>
+</svg>

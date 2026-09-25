@@ -1,0 +1,123 @@
+{
+  "source": "D:\\pythonstrategy\\15994960m.csv",
+  "data_rows": 7570,
+  "data_period": [
+    "2020-01-02 09:30:00",
+    "2026-04-03 15:00:00"
+  ],
+  "selection_cost_rate_per_side": 0.0005,
+  "fixed_parameters": {
+    "CHANNEL_STD_MULT": 1.8,
+    "K_MAX": 1.0,
+    "DAILY_MA5": 5,
+    "MAX_ADDON_TIMES": 2
+  },
+  "search_counts": {
+    "signal_combinations": 512,
+    "top_signals_risk_refined": 18,
+    "risk_combinations_per_signal": 700,
+    "risk_evaluations": 12600
+  },
+  "recommended": {
+    "FAST_LEN": 16,
+    "SLOW_LEN": 36,
+    "CHANNEL_LEN": 32,
+    "INITIAL_STOP_PCT": 0.07,
+    "K_MIN": 0.45,
+    "K_DECAY_BARS": 70,
+    "ADDON_VOLUME_RATIO": 0.25
+  },
+  "metrics": {
+    "train_2020_2023": {
+      "total_return": 0.380486,
+      "cagr": 0.084187,
+      "sharpe": 0.91268,
+      "max_dd": 0.141682,
+      "trades": 49,
+      "win_rate": 0.469388,
+      "profit_factor": 1.70911,
+      "exposure": 0.137113,
+      "addons": 0,
+      "ending_equity": 138048.61735
+    },
+    "validation_2024": {
+      "total_return": 0.639057,
+      "cagr": 0.64184,
+      "sharpe": 1.982276,
+      "max_dd": 0.071245,
+      "trades": 13,
+      "win_rate": 0.538462,
+      "profit_factor": 4.754336,
+      "exposure": 0.159504,
+      "addons": 0,
+      "ending_equity": 163905.6564
+    },
+    "holdout_2025_2026": {
+      "total_return": 0.044298,
+      "cagr": 0.035329,
+      "sharpe": 0.378748,
+      "max_dd": 0.098981,
+      "trades": 26,
+      "win_rate": 0.538462,
+      "profit_factor": 1.190915,
+      "exposure": 0.219205,
+      "addons": 0,
+      "ending_equity": 104429.8265
+    },
+    "full_2020_2026": {
+      "total_return": 1.30478,
+      "cagr": 0.14292,
+      "sharpe": 1.027,
+      "max_dd": 0.147927,
+      "trades": 89,
+      "win_rate": 0.494382,
+      "profit_factor": 2.009488,
+      "exposure": 0.15786,
+      "addons": 0,
+      "ending_equity": 230477.9963
+    }
+  },
+  "friction_sensitivity_full_sample": {
+    "zero_cost": {
+      "total_return": 1.51896,
+      "cagr": 0.159285,
+      "sharpe": 1.128156,
+      "max_dd": 0.129562,
+      "trades": 89,
+      "win_rate": 0.494382,
+      "profit_factor": 2.181061,
+      "exposure": 0.15786,
+      "addons": 0,
+      "ending_equity": 251896.0
+    },
+    "5bp_per_side": {
+      "total_return": 1.30478,
+      "cagr": 0.14292,
+      "sharpe": 1.027,
+      "max_dd": 0.147927,
+      "trades": 89,
+      "win_rate": 0.494382,
+      "profit_factor": 2.009488,
+      "exposure": 0.15786,
+      "addons": 0,
+      "ending_equity": 230477.9963
+    },
+    "10bp_per_side": {
+      "total_return": 1.108576,
+      "cagr": 0.126767,
+      "sharpe": 0.925297,
+      "max_dd": 0.177227,
+      "trades": 89,
+      "win_rate": 0.483146,
+      "profit_factor": 1.855108,
+      "exposure": 0.15786,
+      "addons": 0,
+      "ending_equity": 210857.5786
+    }
+  },
+  "addon_identification": {
+    "selected_addon_events": 0,
+    "note": "策略初始仓位接近满仓；若无实际加仓成交，ADDON_VOLUME_RATIO 无法由该回测识别，建议设 0。"
+  },
+  "runtime_seconds": 733.16
+}

@@ -1,0 +1,223 @@
+{
+  "selection_rule": "2020-2024逐年稳定性；2025-2026未参与选择",
+  "candidate_count": 1001,
+  "recommended": {
+    "FAST_LEN": 4,
+    "SLOW_LEN": 28,
+    "CHANNEL_LEN": 12,
+    "INITIAL_STOP_PCT": 0.07,
+    "K_MIN": 0.25,
+    "K_DECAY_BARS": 35,
+    "ADDON_VOLUME_RATIO": 0.0
+  },
+  "comparison": {
+    "recommended": {
+      "pre2025": {
+        "total_return": 0.839647,
+        "cagr": 0.129752,
+        "sharpe": 0.967507,
+        "max_dd": 0.115237,
+        "trades": 157,
+        "win_rate": 0.471338,
+        "profit_factor": 1.89367,
+        "exposure": 0.127063,
+        "addons": 0,
+        "ending_equity": 183964.68105
+      },
+      "holdout": {
+        "total_return": -0.05622,
+        "cagr": -0.045289,
+        "sharpe": -0.346967,
+        "max_dd": 0.134266,
+        "trades": 60,
+        "win_rate": 0.333333,
+        "profit_factor": 0.861814,
+        "exposure": 0.176159,
+        "addons": 0,
+        "ending_equity": 94378.00485
+      },
+      "full": {
+        "total_return": 0.736058,
+        "cagr": 0.092263,
+        "sharpe": 0.736895,
+        "max_dd": 0.139361,
+        "trades": 217,
+        "win_rate": 0.43318,
+        "profit_factor": 1.436012,
+        "exposure": 0.136856,
+        "addons": 0,
+        "ending_equity": 173605.8064
+      }
+    },
+    "old_10_28_18": {
+      "pre2025": {
+        "total_return": 0.08484,
+        "cagr": 0.016431,
+        "sharpe": 0.192805,
+        "max_dd": 0.230596,
+        "trades": 114,
+        "win_rate": 0.429825,
+        "profit_factor": 1.086378,
+        "exposure": 0.170132,
+        "addons": 0,
+        "ending_equity": 108483.99275
+      },
+      "holdout": {
+        "total_return": 0.132027,
+        "cagr": 0.104431,
+        "sharpe": 0.926976,
+        "max_dd": 0.104657,
+        "trades": 36,
+        "win_rate": 0.472222,
+        "profit_factor": 1.469067,
+        "exposure": 0.230464,
+        "addons": 0,
+        "ending_equity": 113202.6687
+      },
+      "full": {
+        "total_return": 0.228107,
+        "cagr": 0.033419,
+        "sharpe": 0.328131,
+        "max_dd": 0.230596,
+        "trades": 150,
+        "win_rate": 0.44,
+        "profit_factor": 1.177158,
+        "exposure": 0.182166,
+        "addons": 0,
+        "ending_equity": 122810.67585
+      }
+    }
+  },
+  "top10": [
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.25,
+      "K_DECAY_BARS": 35,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.45,
+      "K_DECAY_BARS": 25,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.35,
+      "K_DECAY_BARS": 25,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.15,
+      "K_DECAY_BARS": 25,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.15,
+      "K_DECAY_BARS": 35,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.55,
+      "K_DECAY_BARS": 15,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.45,
+      "K_DECAY_BARS": 15,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.07,
+      "K_MIN": 0.25,
+      "K_DECAY_BARS": 25,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.08,
+      "K_MIN": 0.35,
+      "K_DECAY_BARS": 15,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.124392818175025,
+      "pre2025_cagr": 0.12975209501046114,
+      "pre2025_sharpe": 0.9675065316213746,
+      "pre2025_max_dd": 0.115237151296432
+    },
+    {
+      "FAST_LEN": 4,
+      "SLOW_LEN": 28,
+      "CHANNEL_LEN": 12,
+      "INITIAL_STOP_PCT": 0.08,
+      "K_MIN": 0.45,
+      "K_DECAY_BARS": 15,
+      "ADDON_VOLUME_RATIO": 0.0,
+      "annual_robust_score": 12.123077360429537,
+      "pre2025_cagr": 0.13090791057134799,
+      "pre2025_sharpe": 0.9668181858863479,
+      "pre2025_max_dd": 0.115237151296432
+    }
+  ]
+}

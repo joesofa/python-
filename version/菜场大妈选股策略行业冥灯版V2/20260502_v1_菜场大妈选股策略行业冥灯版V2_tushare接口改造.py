@@ -62,7 +62,7 @@ TOKEN = '3664fe220cb675ae1661e7ad96c51e2592a0ef72c93d29da3d65b692'
 # 初始化Tushare (QMT兼容：通过importlib加载DataApi，避免import tushare触发lxml崩溃)
 def _load_tushare_api():
     # tushare pro/client.py 路径，请根据实际安装位置修改
-    client_py = r'C:\Python314\Lib\site-packages\tushare\pro\client.py'
+    client_py = r'D:\迅投QMT实盘交易端_一创证券版\bin.x64\Lib\site-packages\tushare\pro\client.py'
     spec = importlib.util.spec_from_file_location("tushare.pro.client", client_py)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

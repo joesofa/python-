@@ -65,7 +65,7 @@ OSS_ACCESS_KEY_SECRET = (
 OSS_STATE_ENABLED = os.environ.get('OSS_STATE_ENABLED', '').strip().lower() in ('1', 'true', 'yes')
 if OSS_STATE_ENABLED and not (OSS_ACCESS_KEY_ID and OSS_ACCESS_KEY_SECRET):
     OSS_STATE_ENABLED = False
-OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantstategy-fwh').strip()
+OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantlily').strip()
 OSS_ENDPOINT = (
     os.environ.get('OSS_ENDPOINT', '').strip()
     or ('https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com')

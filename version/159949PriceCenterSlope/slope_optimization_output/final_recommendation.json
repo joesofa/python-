@@ -1,0 +1,238 @@
+{
+  "recommended": {
+    "FAST_LEN": 16,
+    "SLOW_LEN": 36,
+    "CHANNEL_LEN": 32,
+    "INITIAL_STOP_PCT": 0.07,
+    "K_MIN": 0.45,
+    "K_DECAY_BARS": 70,
+    "ADDON_VOLUME_RATIO": 0.0
+  },
+  "fixed": {
+    "CHANNEL_STD_MULT": 1.8,
+    "K_MAX": 1.0,
+    "DAILY_MA5": 5,
+    "MAX_ADDON_TIMES": 2
+  },
+  "data": {
+    "rows": 7570,
+    "start": "2020-01-02 09:30:00",
+    "end": "2026-04-03 15:00:00",
+    "cost_rate_per_side": 0.0005
+  },
+  "selection": {
+    "method": "2020-2024参数选择，2025-01-01至2026-04-03留作样本外检验",
+    "plateau_within_one_score_point": {
+      "FAST_LEN": [
+        16
+      ],
+      "SLOW_LEN": [
+        36
+      ],
+      "CHANNEL_LEN": [
+        32
+      ],
+      "INITIAL_STOP_PCT": [
+        0.07,
+        0.08,
+        0.1
+      ],
+      "K_MIN": [
+        0.25,
+        0.45,
+        0.55
+      ],
+      "K_DECAY_BARS": [
+        25,
+        35,
+        50,
+        70
+      ],
+      "ADDON_VOLUME_RATIO": [
+        0.0,
+        0.25,
+        0.5,
+        1.0
+      ]
+    },
+    "addon_conclusion": "近满仓结构下加仓贡献不足以稳定识别，最终关闭。"
+  },
+  "comparison": {
+    "recommended": {
+      "pre2025_selection": {
+        "total_return": 1.206874,
+        "cagr": 0.171663,
+        "sharpe": 1.153652,
+        "max_dd": 0.147953,
+        "trades": 63,
+        "win_rate": 0.47619,
+        "profit_factor": 2.546667,
+        "exposure": 0.142574,
+        "addons": 0,
+        "ending_equity": 220687.4464
+      },
+      "holdout_2025_2026": {
+        "total_return": 0.044298,
+        "cagr": 0.035329,
+        "sharpe": 0.378748,
+        "max_dd": 0.098981,
+        "trades": 26,
+        "win_rate": 0.538462,
+        "profit_factor": 1.190915,
+        "exposure": 0.219205,
+        "addons": 0,
+        "ending_equity": 104429.8265
+      },
+      "full_2020_2026": {
+        "total_return": 1.304724,
+        "cagr": 0.142916,
+        "sharpe": 1.026962,
+        "max_dd": 0.147953,
+        "trades": 89,
+        "win_rate": 0.494382,
+        "profit_factor": 2.009459,
+        "exposure": 0.15786,
+        "addons": 0,
+        "ending_equity": 230472.43585
+      }
+    },
+    "old": {
+      "pre2025_selection": {
+        "total_return": 0.08484,
+        "cagr": 0.016431,
+        "sharpe": 0.192805,
+        "max_dd": 0.230596,
+        "trades": 114,
+        "win_rate": 0.429825,
+        "profit_factor": 1.086378,
+        "exposure": 0.170132,
+        "addons": 0,
+        "ending_equity": 108483.99275
+      },
+      "holdout_2025_2026": {
+        "total_return": 0.132027,
+        "cagr": 0.104431,
+        "sharpe": 0.926976,
+        "max_dd": 0.104657,
+        "trades": 36,
+        "win_rate": 0.472222,
+        "profit_factor": 1.469067,
+        "exposure": 0.230464,
+        "addons": 0,
+        "ending_equity": 113202.6687
+      },
+      "full_2020_2026": {
+        "total_return": 0.228107,
+        "cagr": 0.033419,
+        "sharpe": 0.328131,
+        "max_dd": 0.230596,
+        "trades": 150,
+        "win_rate": 0.44,
+        "profit_factor": 1.177158,
+        "exposure": 0.182166,
+        "addons": 0,
+        "ending_equity": 122810.67585
+      }
+    }
+  },
+  "buy_hold_full": {
+    "total_return": 1.227182,
+    "cagr": 0.136675,
+    "sharpe": 0.563845,
+    "max_dd": 0.599205,
+    "ending_equity": 222718.1833
+  },
+  "yearly": [
+    {
+      "year": 2020,
+      "total_return": 0.389847,
+      "cagr": 0.391419,
+      "sharpe": 2.597195,
+      "max_dd": 0.057375,
+      "trades": 14,
+      "win_rate": 0.642857,
+      "profit_factor": 5.491835,
+      "exposure": 0.1893,
+      "addons": 0,
+      "ending_equity": 138984.7332
+    },
+    {
+      "year": 2021,
+      "total_return": -0.014664,
+      "cagr": -0.014836,
+      "sharpe": -0.236239,
+      "max_dd": 0.105207,
+      "trades": 15,
+      "win_rate": 0.466667,
+      "profit_factor": 0.886626,
+      "exposure": 0.14321,
+      "addons": 0,
+      "ending_equity": 98533.5631
+    },
+    {
+      "year": 2022,
+      "total_return": 0.01021,
+      "cagr": 0.01036,
+      "sharpe": 0.169761,
+      "max_dd": 0.04601,
+      "trades": 10,
+      "win_rate": 0.5,
+      "profit_factor": 1.146523,
+      "exposure": 0.119835,
+      "addons": 0,
+      "ending_equity": 101021.0419
+    },
+    {
+      "year": 2023,
+      "total_return": -0.029084,
+      "cagr": -0.029502,
+      "sharpe": -0.517666,
+      "max_dd": 0.08601,
+      "trades": 10,
+      "win_rate": 0.2,
+      "profit_factor": 0.697672,
+      "exposure": 0.094215,
+      "addons": 0,
+      "ending_equity": 97091.6032
+    },
+    {
+      "year": 2024,
+      "total_return": 0.639032,
+      "cagr": 0.641816,
+      "sharpe": 1.982191,
+      "max_dd": 0.071246,
+      "trades": 13,
+      "win_rate": 0.538462,
+      "profit_factor": 4.754192,
+      "exposure": 0.159504,
+      "addons": 0,
+      "ending_equity": 163903.2097
+    },
+    {
+      "year": 2025,
+      "total_return": 0.13886,
+      "cagr": 0.139778,
+      "sharpe": 1.227923,
+      "max_dd": 0.087872,
+      "trades": 21,
+      "win_rate": 0.619048,
+      "profit_factor": 2.057581,
+      "exposure": 0.230453,
+      "addons": 0,
+      "ending_equity": 113886.0233
+    },
+    {
+      "year": 2026,
+      "total_return": -0.083048,
+      "cagr": -0.302223,
+      "sharpe": -4.281509,
+      "max_dd": 0.098993,
+      "trades": 5,
+      "win_rate": 0.2,
+      "profit_factor": 0.061249,
+      "exposure": 0.172881,
+      "addons": 0,
+      "ending_equity": 91695.19495
+    }
+  ]
+}

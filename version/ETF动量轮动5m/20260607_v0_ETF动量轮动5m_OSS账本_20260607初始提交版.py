@@ -51,7 +51,7 @@ ACCOUNT_MONEY = 50000 # 15万元
 # 按固定比例配置总仓位，ACCOUNT_MODE为RATIO时有效
 ACCOUNT_RATIO = 1 # 占整个账户资金的30%，数值在0~1.0之间
 # 策略进行交易的时间，格式为HH:MM:SS，必须在交易时间段内
-STRATEGY_TRADETIME = '09:40:00' # 09:40:00开始交易
+STRATEGY_TRADETIME = '09:35:00' # 09:40:00开始交易
 # 订单超时时间，单位为秒
 ORDER_TIMEOUT = 60  # 超过60秒未成交的订单，自动撤单再重新下单
 # 回测轮动买入：可买资金 = 本系数 ×卖出成交并刷新后的 m_dAvailable（不在此叠加名义卖出额）
@@ -82,7 +82,7 @@ OSS_STRATEGY_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
 # 虚拟托管格式：https://{bucket}.oss-{region}.aliyuncs.com（不要用 Access Point endpoint）
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 # 默认直连 OSS（HTTPS 443）。仅当 QMT 拦截外网 requests 时再改为 True，并启动本机 oss_proxy。
 OSS_HTTP_PROXY_ENABLED = False

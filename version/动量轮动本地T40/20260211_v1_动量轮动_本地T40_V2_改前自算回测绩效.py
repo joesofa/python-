@@ -62,7 +62,7 @@ DOWNLOAD_FORCE_FULL = False  # True 时忽略状态文件，等价全量重下
 MOMENTUM_DAYS = 10          # 动量周期：10日
 MA_FILTER_DAYS = 20         # 趋势过滤均线：20日
 TOP_N = 1                   # 只买第一名
-SWITCH_THRESHOLD = 0.005    # 换仓动量差阈值：0.5%
+SWITCH_THRESHOLD = 0.001    # 换仓动量差阈值：0.1%
 STOP_LOSS_PCT = 0.05        # 固定止损：-5%
 TRAILING_STOP_PCT = 0.03    # 移动止盈：最高点回撤 3%
 
@@ -93,7 +93,7 @@ LST_ETF = {
     "800证保": "515630.SH", "动漫游戏": "159869.SZ", "SHS创新药": "159622.SZ",
     "CS电池": "159796.SZ", "CS稀金属": "562800.SH", "中证旅游": "159766.SZ",
     "金融科技": "159851.SZ", "中国互联网30": "159605.SZ", "机器人": "562500.SH",
-    "中韩半导体": "513310.SH", "绿色电力": "562550.SH"
+    "科创半导体": "588200.SH", "绿色电力": "562550.SH"
 }
 CODE_LIST = list(LST_ETF.values())
 STRATEGY_NAME = '动量轮动V2'

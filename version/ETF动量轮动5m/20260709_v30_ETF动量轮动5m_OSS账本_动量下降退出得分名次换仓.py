@@ -89,7 +89,7 @@ OSS_STRATEGY_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
 # 虚拟托管格式：https://{bucket}.oss-{region}.aliyuncs.com（不要用 Access Point endpoint）
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 # 默认直连 OSS（HTTPS 443）。仅当 QMT 拦截外网 requests 时再改为 True，并启动本机 oss_proxy。
 OSS_HTTP_PROXY_ENABLED = False
@@ -138,7 +138,7 @@ MOMENTUM_REPLACEMENT_TOP_N = 5
 BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE = False
 # 市场环境过滤：沪深300近 N 日收益率绝对值低于阈值，认为震荡，目标仓位降为 0
 MARKET_FILTER_INDEX = '000300.SH'
-MARKET_FILTER_LOOKBACK_DAYS = 5
+MARKET_FILTER_LOOKBACK_DAYS = 6
 # 判定震荡：|近 N 日收益率|（%）小于本值则目标空仓；须为正数，否则 abs(x) < 负阈值恒不成立
 MARKET_FILTER_ABS_RETURN_THRESHOLD = 0.2
 # 选入ETF数目
@@ -167,7 +167,7 @@ MOMENTUM_CEILING_BY_CODE = {
     '562550.SH': 17,
     '562500.SH': 17,
     '562800.SH': 20,
-    '588000.SH': 21,
+    '588000.SH': 22,
     '588200.SH': 30,
 }
 # 单笔跟踪止损（%）：收盘价上移锚点；须连续 N 根 5m 收盘 ≤ trs_stop 才卖；设 None 关闭
@@ -2041,7 +2041,7 @@ def _refresh_trs_stop_after_load(ContextInfo):
 	实盘 restart：init 加载持仓后，按现价重算 trs_stop = max(OSS 读入值, 现价×(1-pct/100))。
 	避免 OSS 中 trs_stop 滞后于停策略前内存抬升，导致重启后保护弱于设定回撤。
 	'''
-	if gvar.is_backtest:
+    	if gvar.is_backtest:
 		return
 	if STRATEGY_TRS_STOP_PCT is None and not TRS_STOP_PCT_BY_CODE:
 		return

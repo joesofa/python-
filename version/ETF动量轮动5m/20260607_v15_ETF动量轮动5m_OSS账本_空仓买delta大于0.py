@@ -1,24 +1,24 @@
 #encoding:gbk
 '''
-²ßÂÔ£ºETFÐ§ÂÊ¶¯Á¿ÂÖ¶¯²ßÂÔV2£¨»Ø²âÊµÅÌÒ»Ìå°æ£©
-¿ª·¢Õß£º¹«ÖÚºÅ¡¾Á¿»¯¾ýÒ²¡¿
-Î¢ÐÅWeChat£ºquantman01
-·çÏÕÌáÊ¾£ºÊÐ³¡ÓÐ·çÏÕ£¬Í¶×ÊÐè½÷É÷¡£
-ËùÓÐ²ßÂÔË¼Â·ºÍ²ßÂÔÔ´Âë½ö¹©²Î¿¼ºÍÑ§Ï°£¬²»¹¹³ÉÍ¶×Ê½¨Òé£¬
-²ßÂÔ»Ø²â½ö´ú±íÀúÊ·ÊÕÒæ£¬²»´ú±íÎ´À´ÊÕÒæ¡£
+ï¿½ï¿½ï¿½Ô£ï¿½ETFÐ§ï¿½Ê¶ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½V2ï¿½ï¿½ï¿½Ø²ï¿½Êµï¿½ï¿½Ò»ï¿½ï¿½æ£©
+ï¿½ï¿½ï¿½ï¿½ï¿½ß£ï¿½ï¿½ï¿½ï¿½ÚºÅ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò²ï¿½ï¿½
+Î¢ï¿½ï¿½WeChatï¿½ï¿½quantman01
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½Ð³ï¿½ï¿½Ð·ï¿½ï¿½Õ£ï¿½Í¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+ï¿½ï¿½ï¿½Ð²ï¿½ï¿½ï¿½Ë¼Â·ï¿½Í²ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î¿ï¿½ï¿½ï¿½Ñ§Ï°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¶ï¿½Ê½ï¿½ï¿½é£¬
+ï¿½ï¿½ï¿½Ô»Ø²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½æ£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½æ¡£
 
-¡¾Ö¹Ëð¡¿²Î¿¼Ç÷ÊÆÏßË¼Â·£º¸ú×ÙÖ¹Ëð STRATEGY_TRS_STOP_PCT£¨Ä¬ÈÏ 5%£©£¬
-Ò»ÂÉÓÃ TRS_STOP_BAR_PERIOD£¨Ä¬ÈÏ 5m£©K ÏßµÄ low/close ÅÐ¶¨£»Óë¶¯Á¿ÈÕ K ÅÅÃû½âñî£»»Ø²âÔÚÖ÷Í¼ K ÉÏ´¥·¢¼ì²éµ«È¡¼ÛÓÃ 5m£¬ÊµÅÌ¶¨Ê±Æ÷Ô¼Ã¿ 10 Ãë¡£
-ÊµÅÌ restart£ºinit ¼ÓÔØ OSS ºó¶Ô³Ö²Ö trs_stop = max(OSS Öµ, ÏÖ¼Û¡Á(1-pct))£¬±ÜÃâ¾É trs_stop µ¼ÖÂ±£»¤ÈõÓÚÉè¶¨»Ø³·¡£
+ï¿½ï¿½Ö¹ï¿½ð¡¿²Î¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë¼Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ STRATEGY_TRS_STOP_PCTï¿½ï¿½Ä¬ï¿½ï¿½ 5%ï¿½ï¿½ï¿½ï¿½
+Ò»ï¿½ï¿½ï¿½ï¿½ TRS_STOP_BAR_PERIODï¿½ï¿½Ä¬ï¿½ï¿½ 5mï¿½ï¿½K ï¿½ßµï¿½ low/close ï¿½Ð¶ï¿½ï¿½ï¿½ï¿½ë¶¯ï¿½ï¿½ï¿½ï¿½ K ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î£»ï¿½Ø²ï¿½ï¿½ï¿½ï¿½ï¿½Í¼ K ï¿½Ï´ï¿½ï¿½ï¿½ï¿½ï¿½éµ«È¡ï¿½ï¿½ï¿½ï¿½ 5mï¿½ï¿½Êµï¿½Ì¶ï¿½Ê±ï¿½ï¿½Ô¼Ã¿ 10 ï¿½ë¡£
+Êµï¿½ï¿½ restartï¿½ï¿½init ï¿½ï¿½ï¿½ï¿½ OSS ï¿½ï¿½Ô³Ö²ï¿½ trs_stop = max(OSS Öµ, ï¿½Ö¼Û¡ï¿½(1-pct))ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ trs_stop ï¿½ï¿½ï¿½Â±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½è¶¨ï¿½Ø³ï¿½ï¿½ï¿½
 
-¡¾OSS ÕË±¾²ÖÎ»¡¿ÊµÅÌÆôÓÃ OSS Ê±£º³Ö²Ö/ÏÖ½ðÕË±¾ÓÉ deal_callback °´³É½»¸üÐÂ£»ÂÖ¶¯ÂòÈëÔ¤Ëã=min(¹ñÌ¨ m_dAvailable, OSS._available_cash+±¾ÂÖÔ¤¹ÀÂô³ö¶î)¡Á0.999£¬²»µÈ OSS Ë¢ÐÂ¡£
+ï¿½ï¿½OSS ï¿½Ë±ï¿½ï¿½ï¿½Î»ï¿½ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSS Ê±ï¿½ï¿½ï¿½Ö²ï¿½/ï¿½Ö½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ deal_callback ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½ï¿½Â£ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½=min(ï¿½ï¿½Ì¨ m_dAvailable, OSS._available_cash+ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)ï¿½ï¿½0.999ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSS Ë¢ï¿½Â¡ï¿½
 
-¡¾¶¯Á¿µ¥±êµÄãÐÖµ¡¿MOMENTUM_CEILING_BY_CODE£º¸÷´úÂë¶¯Á¿£¨%£©³¬¹ý¸ÃÖµÔòÂÖ¶¯Âô³ö¡¢ÇÒ¸Ã´Î²»ÓèÂòÈë£»×ÔµÃ·ÖÅÅÃûÏòÏÂÑ¡È¡¡¸Î´³¬¸÷×ÔãÐÖµ¡¹µÄ SELECT_NUM Ö»¡£
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½MOMENTUM_CEILING_BY_CODEï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë¶¯ï¿½ï¿½ï¿½ï¿½%ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò¸Ã´Î²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë£»ï¿½ÔµÃ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡È¡ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ SELECT_NUM Ö»ï¿½ï¿½
 
-¡¾v9¡¿ÊµÅÌ OSS£ºOBJECT_PREFIX ÏÂ position.json / tradelog.txt£»´¿ HTTP + OSS V1 Ç©Ãû£¨HMAC-SHA1£©£¬ÎÞÐè oss2¡£
-¡¾v12 OSSÕË±¾²ÖÎ»¡¿ÓÉ moss °æÁí´æ£ºÈ¥³ýÊÖ¹¤²Ö±£»¤£»ÊµÅÌ²»¶Á¹ñÌ¨³Ö²Ö£»ÂòÂôÒÔ OSS position.json Îª×¼£¨¼ûÉÏ£©¡£
-¡¾Óë±¾µØ°æ¶ÔÆë¡¿½»Ò×²ÎÊý¡¢ºòÑ¡³Ø¡¢ÂÖ¶¯/»Ø²â/ÊµÅÌ×Ê½ðÂß¼­Óë `20260513_v12_ETF¶¯Á¿ÂÖ¶¯5m±¾µØ°æ.py` Ò»ÖÂ£»`STRATEGY_NAME` ÈÔÎªÈ«Ó¢ÎÄÒÔ±ã¹ñÌ¨±¸×¢Óë OSS Ç°×ºÒ»ÖÂ£»½ö³Ö¾Ã»¯×ß OSS£¨¼°½û IO Ê±µÄÂ·¾¶²ßÂÔ£©¡£
-¡¾±¾µµËµÃ÷¡¿×Ô v14 Áí´æ£º¿Õ²ÖÊ×´ÎÂò½øÒªÇó momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLD£¨Ä¬ÈÏ -1£©£»ÆÕÍ¨ÂÖ¶¯µ÷²Ö²»ÒªÇó delta ÃÅ¼÷£»³Ö²Ö¶¯Á¿ÏÂ½µÕû²ÖÖØÑ¡Ìæ´ú³ØÈÔÒªÇó delta > 0¡£
+ï¿½ï¿½v9ï¿½ï¿½Êµï¿½ï¿½ OSSï¿½ï¿½OBJECT_PREFIX ï¿½ï¿½ position.json / tradelog.txtï¿½ï¿½ï¿½ï¿½ HTTP + OSS V1 Ç©ï¿½ï¿½ï¿½ï¿½HMAC-SHA1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ oss2ï¿½ï¿½
+ï¿½ï¿½v12 OSSï¿½Ë±ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ moss ï¿½ï¿½ï¿½ï¿½ï¿½æ£ºÈ¥ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½Ì²ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½Ö²Ö£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSS position.json Îª×¼ï¿½ï¿½ï¿½ï¿½ï¿½Ï£ï¿½ï¿½ï¿½
+ï¿½ï¿½ï¿½ë±¾ï¿½Ø°ï¿½ï¿½ï¿½ë¡¿ï¿½ï¿½ï¿½×²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½Ø¡ï¿½ï¿½Ö¶ï¿½/ï¿½Ø²ï¿½/Êµï¿½ï¿½ï¿½Ê½ï¿½ï¿½ß¼ï¿½ï¿½ï¿½ `20260513_v12_ETFï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½5mï¿½ï¿½ï¿½Ø°ï¿½.py` Ò»ï¿½Â£ï¿½`STRATEGY_NAME` ï¿½ï¿½ÎªÈ«Ó¢ï¿½ï¿½ï¿½Ô±ï¿½ï¿½Ì¨ï¿½ï¿½×¢ï¿½ï¿½ OSS Ç°×ºÒ»ï¿½Â£ï¿½ï¿½ï¿½ï¿½Ö¾Ã»ï¿½ï¿½ï¿½ OSSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ IO Ê±ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½
+ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ v14 ï¿½ï¿½ï¿½æ£ºï¿½Õ²ï¿½ï¿½×´ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLDï¿½ï¿½Ä¬ï¿½ï¿½ -1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½Ö²ï¿½Òªï¿½ï¿½ delta ï¿½Å¼ï¿½ï¿½ï¿½ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ delta > 0ï¿½ï¿½
 '''
 import os
 import json
@@ -35,107 +35,107 @@ import time as ttime
 from datetime import datetime, time, timedelta
 from sklearn.linear_model import LinearRegression
 
-# ===========²ÎÊýÉèÖÃ==================
-# ×Ê½ðÕËºÅ£¬ÌîÐ´×Ô¼ºµÄ¹ÉÆ±×Ê½ðÕËºÅ
+# ===========ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½==================
+# ï¿½Ê½ï¿½ï¿½ËºÅ£ï¿½ï¿½ï¿½Ð´ï¿½Ô¼ï¿½ï¿½Ä¹ï¿½Æ±ï¿½Ê½ï¿½ï¿½Ëºï¿½
 ACCOUNT_ID = '162011872'
-# ÕËºÅÀàÐÍ£º¹ÉÆ±
+# ï¿½Ëºï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½Æ±
 ACCOUNT_TYPE = 'STOCK'
-# ×Ü²ÖÎ»Ä£Ê½£º´òËãÓÃ¶àÉÙÇ®ÅÜÕâ¸ö²ßÂÔ£¬¿ÉÑ¡ÖµÎªMONEYºÍRATIO
-# MONEY-°´¹Ì¶¨½ð¶î£¬²»»áËæ×ÅÕË»§×Ê½ð±ä»¯¶ø±ä»¯
-# RATIO-°´Õ¼Õû¸öÕË»§µÄ±ÈÀý£¬»áËæ×ÅÕË»§×Ê½ð±ä»¯¶ø±ä»¯
+# ï¿½Ü²ï¿½Î»Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½Ç®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½Ñ¡ÖµÎªMONEYï¿½ï¿½RATIO
+# MONEY-ï¿½ï¿½ï¿½Ì¶ï¿½ï¿½ï¿½î£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½Ê½ï¿½ä»¯ï¿½ï¿½ï¿½ä»¯
+# RATIO-ï¿½ï¿½Õ¼ï¿½ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½Ê½ï¿½ä»¯ï¿½ï¿½ï¿½ä»¯
 ACCOUNT_MODE = 'MONEY'
-# °´¹Ì¶¨½ð¶îÅäÖÃ×Ü²ÖÎ»£¬ACCOUNT_MODEÎªMONEYÊ±ÓÐÐ§
-ACCOUNT_MONEY = 50000 # 15ÍòÔª
-# °´¹Ì¶¨±ÈÀýÅäÖÃ×Ü²ÖÎ»£¬ACCOUNT_MODEÎªRATIOÊ±ÓÐÐ§
-ACCOUNT_RATIO = 1 # Õ¼Õû¸öÕË»§×Ê½ðµÄ30%£¬ÊýÖµÔÚ0~1.0Ö®¼ä
-# ²ßÂÔ½øÐÐ½»Ò×µÄÊ±¼ä£¬¸ñÊ½ÎªHH:MM:SS£¬±ØÐëÔÚ½»Ò×Ê±¼ä¶ÎÄÚ
-STRATEGY_TRADETIME = '09:40:00' # 09:40:00¿ªÊ¼½»Ò×
-# ¶©µ¥³¬Ê±Ê±¼ä£¬µ¥Î»ÎªÃë
-ORDER_TIMEOUT = 60  # ³¬¹ý60ÃëÎ´³É½»µÄ¶©µ¥£¬×Ô¶¯³·µ¥ÔÙÖØÐÂÏÂµ¥
-# »Ø²âÂÖ¶¯ÂòÈë£º¿ÉÂò×Ê½ð = ±¾ÏµÊý ¡ÁÂô³ö³É½»²¢Ë¢ÐÂºóµÄ m_dAvailable£¨²»ÔÚ´Ëµþ¼ÓÃûÒåÂô³ö¶î£©
+# ï¿½ï¿½ï¿½Ì¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ü²ï¿½Î»ï¿½ï¿½ACCOUNT_MODEÎªMONEYÊ±ï¿½ï¿½Ð§
+ACCOUNT_MONEY = 50000 # 15ï¿½ï¿½Ôª
+# ï¿½ï¿½ï¿½Ì¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ü²ï¿½Î»ï¿½ï¿½ACCOUNT_MODEÎªRATIOÊ±ï¿½ï¿½Ð§
+ACCOUNT_RATIO = 1 # Õ¼ï¿½ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½Ê½ï¿½ï¿½30%ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½0~1.0Ö®ï¿½ï¿½
+# ï¿½ï¿½ï¿½Ô½ï¿½ï¿½Ð½ï¿½ï¿½×µï¿½Ê±ï¿½ä£¬ï¿½ï¿½Ê½ÎªHH:MM:SSï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½
+STRATEGY_TRADETIME = '09:40:00' # 09:40:00ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±Ê±ï¿½ä£¬ï¿½ï¿½Î»Îªï¿½ï¿½
+ORDER_TIMEOUT = 60  # ï¿½ï¿½ï¿½ï¿½60ï¿½ï¿½Î´ï¿½É½ï¿½ï¿½Ä¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½
+# ï¿½Ø²ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ë£ºï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ = ï¿½ï¿½Ïµï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½Ë¢ï¿½Âºï¿½ï¿½ m_dAvailableï¿½ï¿½ï¿½ï¿½ï¿½Ú´Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î£©
 BACKTEST_ROTATION_BUY_CASH_FACTOR = 0.999
-# »Ø²â£ºÂÖ¶¯Âô³öÎ¯ÍÐºóµÈ´ýÃëÊý£¬ÔÙ¶ÁÕË»§ÂòÐÂ±êµÄ£¨ÓëÊµÅÌ¡¸ÏÈÂôÔÙµÈ³É½»¡¹Ò»ÖÂ£»¹ý¶Ì¿ÉÄÜ m_dAvailable Î´¸üÐÂ£©
+# ï¿½Ø²â£ºï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½Î¯ï¿½Ðºï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¶ï¿½ï¿½Ë»ï¿½ï¿½ï¿½ï¿½Â±ï¿½Ä£ï¿½ï¿½ï¿½Êµï¿½Ì¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÙµÈ³É½ï¿½ï¿½ï¿½Ò»ï¿½Â£ï¿½ï¿½ï¿½ï¿½Ì¿ï¿½ï¿½ï¿½ m_dAvailable Î´ï¿½ï¿½ï¿½Â£ï¿½
 BACKTEST_POST_SELL_SLEEP_SEC = 2.0
-# »Ø²â°´¡¸09:40 ½»Ò×¼Û¡Á±¾ÏµÊý¡¹ÔÙ°´×îÐ¡¼Û²îÏòÉÏÈ¡Õû£¬¹ÀËã¿ÉÂò¹ÉÊý
+# ï¿½Ø²â°´ï¿½ï¿½09:40 ï¿½ï¿½ï¿½×¼Û¡ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½Ù°ï¿½ï¿½ï¿½Ð¡ï¿½Û²ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 BACKTEST_BUY_PRICE_PAD = 1.015
-# »Ø²âÔÚÉÏÊö¹ÉÊýÉÏÔÙ¼õ¶àÉÙÕûÊÖ£¨1=¼õ100¹É£©£¬½øÒ»²½±ÜÃâ·Ïµ¥
+# ï¿½Ø²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ù¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö£ï¿½1=ï¿½ï¿½100ï¿½É£ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ïµï¿½
 BACKTEST_BUY_LOT_TRIM = 2
-# »Ø²â£º·Ö¸ø¸Ã±êµÄµÄÏÖ½ðÔÙ¼õÕâÃ´¶à¡¸Ôª¡¹ºóÔÙËã¹ÉÊý£¨º¬Ó¶½ð/¶³½áÎó²î£©
+# ï¿½Ø²â£ºï¿½Ö¸ï¿½ï¿½Ã±ï¿½Äµï¿½ï¿½Ö½ï¿½ï¿½Ù¼ï¿½ï¿½ï¿½Ã´ï¿½à¡¸Ôªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¶ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î£©
 BACKTEST_BUY_YUAN_RESERVE = 300.0
-# »Ø²â£º¼Û¸ñÏòÉÏÈ¡Õûµ½µÄ×îÐ¡¼Û²î£¨A¹É ETF ¶àÎª 0.001£©
+# ï¿½Ø²â£ºï¿½Û¸ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½Û²î£¨Aï¿½ï¿½ ETF ï¿½ï¿½Îª 0.001ï¿½ï¿½
 BACKTEST_BUY_PRICE_TICK = 0.001
-# ÊµÅÌ£ºÂÖ¶¯Âô³öºóÂÖÑ¯±¾²ßÂÔÂôµ¥Ö±ÖÁ¡¸Î´½á¡¹ÏûÊ§»ò³¬Ê±£¬±ÜÃâÂôÎ´Íê¾ÍÂò¡¢Âòµ¥·Ïµ¥
+# Êµï¿½Ì£ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½Î´ï¿½á¡¹ï¿½ï¿½Ê§ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½òµ¥·Ïµï¿½
 LIVE_ROTATION_POST_SELL_MAX_WAIT_SEC = 10.0
 LIVE_ROTATION_POST_SELL_POLL_SEC = 0.5
 LIVE_ROTATION_POST_SELL_INITIAL_SLEEP_SEC = 0.5
-# ²ßÂÔÏà¹ØÎÄ¼þµÄ±¾µØ´æ´¢¸ùÂ·¾¶£¨½ö BROKER_FORBIDS_FILE_IO=False ÇÒ OSS Î´ÆôÓÃÊ±Ê¹ÓÃ£©
-_LOCAL_STRATEGY_ROOT = r'D:\Ñ¸Í¶QMTÊµÅÌ½»Ò×¶Ë_Ò»´´Ö¤È¯°æ\userdata\users'
-# È¯ÉÌ½ûÖ¹±¾µØÎÄ¼þ¶ÁÐ´Ê±ÉèÎª True£¨²»Ð´ÈÕÖ¾ÎÄ¼þ¡¢²»¶ÁÐ´³Ö²ÖÎÄ¼þ£¬³Ö²Ö¸ÄÎª´Ó¹ñÌ¨½Ó¿ÚÊµÊ±»ñÈ¡£©
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ä±ï¿½ï¿½Ø´æ´¢ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ BROKER_FORBIDS_FILE_IO=False ï¿½ï¿½ OSS Î´ï¿½ï¿½ï¿½ï¿½Ê±Ê¹ï¿½Ã£ï¿½
+_LOCAL_STRATEGY_ROOT = r'D:\Ñ¸Í¶QMTÊµï¿½Ì½ï¿½ï¿½×¶ï¿½_Ò»ï¿½ï¿½Ö¤È¯ï¿½ï¿½\userdata\users'
+# È¯ï¿½Ì½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Ð´Ê±ï¿½ï¿½Îª Trueï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½Ö¾ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½Ö²ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ö²Ö¸ï¿½Îªï¿½Ó¹ï¿½Ì¨ï¿½Ó¿ï¿½ÊµÊ±ï¿½ï¿½È¡ï¿½ï¿½
 BROKER_FORBIDS_FILE_IO = True
 
-# ---------- °¢ÀïÔÆ OSS£ºposition.json / tradelog.txt£¨v9£©----------
-# ·çÏÕÌáÊ¾£ºÃÜÔ¿Ð´Ô´ÂëÒ×Ð¹Â¶£¬ÎðÌá½»¹«¹²²Ö¿â£»Ð¹Â©ºóÇë RAM ½ûÓÃ²¢ÂÖ»»¡£
-# ´¿ HTTP + OSS V1 Ç©Ãû£¨HMAC-SHA1£©£¬ÎÞÐè oss2£¬¼æÈÝ QMT É³Ïä£¨½ûÖ¹ÎÄ¼þIO£©¡£
+# ---------- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSSï¿½ï¿½position.json / tradelog.txtï¿½ï¿½v9ï¿½ï¿½----------
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Ô¿Ð´Ô´ï¿½ï¿½ï¿½ï¿½Ð¹Â¶ï¿½ï¿½ï¿½ï¿½ï¿½á½»ï¿½ï¿½ï¿½ï¿½ï¿½Ö¿â£»Ð¹Â©ï¿½ï¿½ï¿½ï¿½ RAM ï¿½ï¿½ï¿½Ã²ï¿½ï¿½Ö»ï¿½ï¿½ï¿½
+# ï¿½ï¿½ HTTP + OSS V1 Ç©ï¿½ï¿½ï¿½ï¿½HMAC-SHA1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ oss2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ QMT É³ï¿½ä£¨ï¿½ï¿½Ö¹ï¿½Ä¼ï¿½IOï¿½ï¿½ï¿½ï¿½
 OSS_STRATEGY_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
-# ÐéÄâÍÐ¹Ü¸ñÊ½£ºhttps://{bucket}.oss-{region}.aliyuncs.com£¨²»ÒªÓÃ Access Point endpoint£©
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+# ï¿½ï¿½ï¿½ï¿½ï¿½Ð¹Ü¸ï¿½Ê½ï¿½ï¿½https://{bucket}.oss-{region}.aliyuncs.comï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ Access Point endpointï¿½ï¿½
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
-# Ä¬ÈÏÖ±Á¬ OSS£¨HTTPS 443£©¡£½öµ± QMT À¹½ØÍâÍø requests Ê±ÔÙ¸ÄÎª True£¬²¢Æô¶¯±¾»ú oss_proxy¡£
+# Ä¬ï¿½ï¿½Ö±ï¿½ï¿½ OSSï¿½ï¿½HTTPS 443ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ QMT ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ requests Ê±ï¿½Ù¸ï¿½Îª Trueï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ oss_proxyï¿½ï¿½
 OSS_HTTP_PROXY_ENABLED = False
-OSS_HTTP_PROXY_URL = 'http://127.0.0.1:8899'  # ½ö OSS_HTTP_PROXY_ENABLED=True Ê±ÉúÐ§£»Ðë 127.0.0.1£¬ÎðÓÃ¾ÖÓòÍø IP
-# requests ¶ÁÐ´ OSS ³¬Ê±£¨Ãë£©£»³É½»»Ø±¨Ïß³ÌÄÚ²»ÒË³¤×èÈû
+OSS_HTTP_PROXY_URL = 'http://127.0.0.1:8899'  # ï¿½ï¿½ OSS_HTTP_PROXY_ENABLED=True Ê±ï¿½ï¿½Ð§ï¿½ï¿½ï¿½ï¿½ 127.0.0.1ï¿½ï¿½ï¿½ï¿½ï¿½Ã¾ï¿½ï¿½ï¿½ï¿½ï¿½ IP
+# requests ï¿½ï¿½Ð´ OSS ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ë£©ï¿½ï¿½ï¿½É½ï¿½ï¿½Ø±ï¿½ï¿½ß³ï¿½ï¿½Ú²ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½ï¿½
 OSS_HTTP_TIMEOUT_SEC = 12
-# ¶ÔÏóÇ°×º£¬Ä©Î²ÐëÎª¡¸/¡¹£¬Óë userdata ÏÂÒ»¼¶Ä¿Â¼Í¬Ãû±ãÓÚ¶ÔÕÕ
+# ï¿½ï¿½ï¿½ï¿½Ç°×ºï¿½ï¿½Ä©Î²ï¿½ï¿½Îªï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ userdata ï¿½ï¿½Ò»ï¿½ï¿½Ä¿Â¼Í¬ï¿½ï¿½ï¿½ï¿½ï¿½Ú¶ï¿½ï¿½ï¿½
 OSS_OBJECT_PREFIX = 'ETFMomentumRotationStrategyV3/'
-# ²ßÂÔÃû³Æ£¨QMT Î¯ÍÐ±¸×¢¡¢ORDER ¹ýÂË¡¢deal_callback Ç°×º£©£ºÐëÓëÀúÊ·Ò»ÖÂÇë±£³ÖÓ¢ÎÄ£»Îðº¬ÏÂ»®Ïß¡¢¿Õ¸ñ
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ£ï¿½QMT Î¯ï¿½Ð±ï¿½×¢ï¿½ï¿½ORDER ï¿½ï¿½ï¿½Ë¡ï¿½deal_callback Ç°×ºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·Ò»ï¿½ï¿½ï¿½ë±£ï¿½ï¿½Ó¢ï¿½Ä£ï¿½ï¿½ï¿½ï¿½Â»ï¿½ï¿½ß¡ï¿½ï¿½Õ¸ï¿½
 STRATEGY_NAME = 'ETFMomentumRotationStrategyV3'
-# ºòÑ¡³ØETFÁÐ±í
+# ï¿½ï¿½Ñ¡ï¿½ï¿½ETFï¿½Ð±ï¿½
 CODE_LIST = [
-    '159949.SZ',  # ´´Òµ°åETF£¬´ú±í³É³¤
-    '513100.SH',  # ÄÉÖ¸ETF£¬´ú±íÍâÅÌ
-    '518880.SH',   # »Æ½ðETF£¬´ú±íÉÌÆ·
-    '159928.SZ',   #Ïû·Ñ
-    '516510.SH',   #ÔÆ¼ÆËã
-    '515980.SH',   #ÈË¹¤ÖÇÄÜ
-    '512710.SH',   #¾ü¹¤ÁúÍ·
-    '515880.SH',   #Í¨ÐÅ
-    '588000.SH',   #¿Æ´´50
-    '515790.SH',   #¹â·ü
-    '515630.SH',   #Ö¤±£
-    '159869.SZ',   #ÓÎÏ·
-    '159796.SZ',   #µç³Ø
-    '562800.SH',   #Ï¡ÓÐ½ðÊô
-    '159766.SZ',   #ÂÃÓÎ
-    '159851.SZ',   #½ðÈÚ¿Æ¼¼
-    '562500.SH',   #»úÆ÷ÈË
-    '588200.SH',   #¿Æ´´Ð¾Æ¬
-    '562550.SH',   #µçÁ¦
-    '159865.SZ',   #ÐóÄÁ
-    '159622.SZ',   #´´ÐÂÒ©
+    '159949.SZ',  # ï¿½ï¿½Òµï¿½ï¿½ETFï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É³ï¿½
+    '513100.SH',  # ï¿½ï¿½Ö¸ETFï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    '518880.SH',   # ï¿½Æ½ï¿½ETFï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ·
+    '159928.SZ',   #ï¿½ï¿½ï¿½ï¿½
+    '516510.SH',   #ï¿½Æ¼ï¿½ï¿½ï¿½
+    '515980.SH',   #ï¿½Ë¹ï¿½ï¿½ï¿½ï¿½ï¿½
+    '512710.SH',   #ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í·
+    '515880.SH',   #Í¨ï¿½ï¿½
+    '588000.SH',   #ï¿½Æ´ï¿½50
+    '515790.SH',   #ï¿½ï¿½ï¿½
+    '515630.SH',   #Ö¤ï¿½ï¿½
+    '159869.SZ',   #ï¿½ï¿½Ï·
+    '159796.SZ',   #ï¿½ï¿½ï¿½
+    '562800.SH',   #Ï¡ï¿½Ð½ï¿½ï¿½ï¿½
+    '159766.SZ',   #ï¿½ï¿½ï¿½ï¿½
+    '159851.SZ',   #ï¿½ï¿½ï¿½Ú¿Æ¼ï¿½
+    '562500.SH',   #ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    '588200.SH',   #ï¿½Æ´ï¿½Ð¾Æ¬
+    '562550.SH',   #ï¿½ï¿½ï¿½ï¿½
+    '159865.SZ',   #ï¿½ï¿½ï¿½ï¿½
+    '159622.SZ',   #ï¿½ï¿½ï¿½ï¿½Ò©
 ]
-# ¶¯Á¿ºÍÐ§ÂÊÏµÊý¼ÆËã³¤¶È
+# ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð§ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ã³¤ï¿½ï¿½
 N_DAYS = 20
-# ³Ö²Ö¶¯Á¿ÏÂ½µÍË³ö£ºmomentum_delta = µ±Ç°¶¯Á¿ - Ç°Ò»½»Ò×ÈÕ¶¯Á¿£»Ð¡ÓÚ¸ÃãÐÖµ²ÅÂô³ö
+# ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½momentum_delta = ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ - Ç°Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Õ¶ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½Ú¸ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 MOMENTUM_DROP_EXIT_THRESHOLD = -1.0
-# ³Ö²Ö¶¯Á¿ÏÂ½µÍË³öºó£ºÔÚ°´ momentum ÅÅÃûÇ° N µÄºòÑ¡Àï£¬Ñ¡ momentum_delta ÊýÖµ×î´óµÄ±êµÄ£¨Ðë momentum_delta > 0£©
+# ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½Ú°ï¿½ momentum ï¿½ï¿½ï¿½ï¿½Ç° N ï¿½Äºï¿½Ñ¡ï¿½ï£¬Ñ¡ momentum_delta ï¿½ï¿½Öµï¿½ï¿½ï¿½Ä±ï¿½Ä£ï¿½ï¿½ï¿½ momentum_delta > 0ï¿½ï¿½
 MOMENTUM_REPLACEMENT_TOP_N = 5
-# ¿Õ²ÖÊ×´ÎÂò½ø£¨ÂÖ¶¯¿ªÊ¼Ê±²ßÂÔ³ØÎÞ³Ö²Ö£©ÒªÇó momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLD£¨Ä¬ÈÏ -1£©£»ÆÕÍ¨ÂÖ¶¯µ÷²Ö²»ÒªÇó
+# ï¿½Õ²ï¿½ï¿½×´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½Ê¼Ê±ï¿½ï¿½ï¿½Ô³ï¿½ï¿½Þ³Ö²Ö£ï¿½Òªï¿½ï¿½ momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLDï¿½ï¿½Ä¬ï¿½ï¿½ -1ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½Ö²ï¿½Òªï¿½ï¿½
 EMPTY_BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE = True
-# ÒÑ·ÏÆú£ºÔøÓÃÓÚËùÓÐÂòÈë£»ÇëÓÃ EMPTY_BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE
+# ï¿½Ñ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë£»ï¿½ï¿½ï¿½ï¿½ EMPTY_BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE
 BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE = False
-# ÊÐ³¡»·¾³¹ýÂË£º»¦Éî300½ü N ÈÕÊÕÒæÂÊ¾ø¶ÔÖµµÍÓÚãÐÖµ£¬ÈÏÎªÕðµ´£¬Ä¿±ê²ÖÎ»½µÎª 0
+# ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½ï¿½300ï¿½ï¿½ N ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½Îªï¿½ðµ´£ï¿½Ä¿ï¿½ï¿½ï¿½Î»ï¿½ï¿½Îª 0
 MARKET_FILTER_INDEX = '000300.SH'
 MARKET_FILTER_LOOKBACK_DAYS = 5
-# ÅÐ¶¨Õðµ´£º|½ü N ÈÕÊÕÒæÂÊ|£¨%£©Ð¡ÓÚ±¾ÖµÔòÄ¿±ê¿Õ²Ö£»ÐëÎªÕýÊý£¬·ñÔò abs(x) < ¸ºãÐÖµºã²»³ÉÁ¢
+# ï¿½Ð¶ï¿½ï¿½ðµ´£ï¿½|ï¿½ï¿½ N ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½|ï¿½ï¿½%ï¿½ï¿½Ð¡ï¿½Ú±ï¿½Öµï¿½ï¿½Ä¿ï¿½ï¿½Õ²Ö£ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ abs(x) < ï¿½ï¿½ï¿½ï¿½Öµï¿½ã²»ï¿½ï¿½ï¿½ï¿½
 MARKET_FILTER_ABS_RETURN_THRESHOLD = 0.2
-# Ñ¡ÈëETFÊýÄ¿
+# Ñ¡ï¿½ï¿½ETFï¿½ï¿½Ä¿
 SELECT_NUM = 1
-# µ¥±êµÄ¶¯Á¿ÉÏÏÞ£¨%£©£º¶¯Á¿ > ´ËÖµÊÓÎª¹ýÈÈ£¬ÂÖ¶¯ÖÐÂô³ö£¬ÇÒ**²»µÃ**Ñ¡ÈëÐÂ²Ö£»Îª None ±íÊ¾¸Ã±êµÄ²»×öÉÏÏÞ
-# È±ÂëÊ±ÓÃ MOMENTUM_CEILING
+# ï¿½ï¿½ï¿½ï¿½Ä¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ£ï¿½%ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ > ï¿½ï¿½Öµï¿½ï¿½Îªï¿½ï¿½ï¿½È£ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½**ï¿½ï¿½ï¿½ï¿½**Ñ¡ï¿½ï¿½ï¿½Â²Ö£ï¿½Îª None ï¿½ï¿½Ê¾ï¿½Ã±ï¿½Ä²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+# È±ï¿½ï¿½Ê±ï¿½ï¿½ MOMENTUM_CEILING
 MOMENTUM_CEILING = 16
-# ¸÷ETF·Ö±ðãÐÖµ£¨¶¯Á¿=100*ln(Ä©/³õpivot)£©£»ÂòÈëÖ»´Ó¡¸¶¯Á¿¡Ü¸÷×ÔãÐÖµ¡¹µÄ±êµÄÖÐ°´µÃ·Ö´Ó¸ßµ½µÍÑ¡ SELECT_NUM
+# ï¿½ï¿½ETFï¿½Ö±ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½=100*ln(Ä©/ï¿½ï¿½pivot)ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ü¸ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Ä±ï¿½ï¿½ï¿½Ð°ï¿½ï¿½Ã·Ö´Ó¸ßµï¿½ï¿½ï¿½Ñ¡ SELECT_NUM
 MOMENTUM_CEILING_BY_CODE = {
     '159622.SZ': 19,
     '159766.SZ': 11,
@@ -159,65 +159,65 @@ MOMENTUM_CEILING_BY_CODE = {
     '588000.SH': 21,
     '588200.SH': 30,
 }
-# µ¥±Ê¸ú×ÙÖ¹Ëð£¨%£©£ºÓëÇ÷ÊÆÏß²ßÂÔÒ»ÖÂ£¬ÓÃÊÕÅÌ¼ÛÉÏÒÆÃªµã£¬×îµÍ¼ÛµøÆÆÖ¹Ëð¼ÛÔòÂô³ö£»Éè None ¹Ø±Õ
+# ï¿½ï¿½ï¿½Ê¸ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½%ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß²ï¿½ï¿½ï¿½Ò»ï¿½Â£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¼ï¿½ï¿½ï¿½ï¿½ï¿½Ãªï¿½ã£¬ï¿½ï¿½Í¼Ûµï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ None ï¿½Ø±ï¿½
 STRATEGY_TRS_STOP_PCT = 5.0
-# ·ÖÆ·ÖÖ¸ú×ÙÖ¹Ëð£¨%£©£º¸ß²¨¶¯Æ·ÖÖÊÊµ±·Å¿í£»Î´ÁÐ³öÔòÊ¹ÓÃ STRATEGY_TRS_STOP_PCT
+# ï¿½ï¿½Æ·ï¿½Ö¸ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½%ï¿½ï¿½ï¿½ï¿½ï¿½ß²ï¿½ï¿½ï¿½Æ·ï¿½ï¿½ï¿½Êµï¿½ï¿½Å¿ï¿½ï¿½ï¿½Î´ï¿½Ð³ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½ STRATEGY_TRS_STOP_PCT
 TRS_STOP_PCT_BY_CODE = {
-    '515790.SH': 5.0,  # ¹â·ü£¬¸ß²¨¶¯£¬·Å¿íÖ¹Ëð
-    '588200.SH': 5.0,  # ¿Æ´´Ð¾Æ¬
-    '518880.SH': 5.0,  # »Æ½ð£¬½ÏÎÈ¶¨µ«ÓÐÍ»ÆÆÐÐÇé
+    '515790.SH': 5.0,  # ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å¿ï¿½Ö¹ï¿½ï¿½
+    '588200.SH': 5.0,  # ï¿½Æ´ï¿½Ð¾Æ¬
+    '518880.SH': 5.0,  # ï¿½Æ½ð£¬½ï¿½ï¿½È¶ï¿½ï¿½ï¿½ï¿½ï¿½Í»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
-# ¸ú×ÙÖ¹ËðÍ³Ò»ÓÃ¸ÃÖÜÆÚ K ÏßÈ¡ low/close£¨²»ÓÃÈÕ K£»¶¯Á¿ÅÅÃûÈÔÓÃÈÕÏß£©
+# ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Í³Ò»ï¿½Ã¸ï¿½ï¿½ï¿½ï¿½ï¿½ K ï¿½ï¿½È¡ low/closeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Kï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß£ï¿½
 TRS_STOP_BAR_PERIOD = '5m'
 
-# ÊµÅÌ init£ºÆô¶¯Ê±Ô¤ÏÈ download_history_data£¬±ÜÃâ±¾µØÎ´Íê³ÉÏÂÔØµ¼ÖÂÈÕÏß/·ÖÊ±Í£ÔÚ¾É½»Ò×ÈÕ¡¢µÃ·Ö½©»¯
+# Êµï¿½ï¿½ initï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±Ô¤ï¿½ï¿½ download_history_dataï¿½ï¿½ï¿½ï¿½ï¿½â±¾ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½Ê±Í£ï¿½Ú¾É½ï¿½ï¿½ï¿½ï¿½Õ¡ï¿½ï¿½Ã·Ö½ï¿½ï¿½ï¿½
 STARTUP_DOWNLOAD_RECENT_ENABLED = True
 STARTUP_DOWNLOAD_LOOKBACK_DAYS = 7
 STARTUP_DOWNLOAD_PERIODS = ('1d', '5m', '1m')
 
-# OSS position.json ÖÐÓë±êµÄÎÞ¹ØµÄ±£Áô¼ü£¨Îðµ±×÷Ö¤È¯´úÂë£©
+# OSS position.json ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ¹ØµÄ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤È¯ï¿½ï¿½ï¿½ë£©
 OSS_POSITION_META_KEYS = ('_available_cash',)
 
-# ===========È«¾Ö±äÁ¿==================
-# È«¾Ö±äÁ¿
+# ===========È«ï¿½Ö±ï¿½ï¿½ï¿½==================
+# È«ï¿½Ö±ï¿½ï¿½ï¿½
 class GlobalVariable(object):
     pass
 gvar = GlobalVariable()
-gvar.stg_start_dt = None  # ±¾´Î²ßÂÔ³ÌÐòÆô¶¯µÄÈÕÆÚÊ±¼ä
-gvar.is_backtest = True  # ÊÇ·ñÎª»Ø²âÄ£Ê½
-gvar.strategy_folder = r'D:\Ñ¸Í¶QMTÊµÅÌ½»Ò×¶Ë_Ò»´´Ö¤È¯°æ\userdata\users\ETFÐ§ÂÊ¶¯Á¿ÂÖ¶¯²ßÂÔV2'  # ½ö OSS Î´ÆôÓÃÇÒÔÊÐí±¾µØIOÊ±Ê¹ÓÃ
-gvar.position_file = r'D:\Ñ¸Í¶QMTÊµÅÌ½»Ò×¶Ë_Ò»´´Ö¤È¯°æ\userdata\users\ETFÐ§ÂÊ¶¯Á¿ÂÖ¶¯²ßÂÔV2\position.json'  # ³Ö²ÖÎÄ¼þÂ·¾¶
-gvar.tradelog_file = r'D:\Ñ¸Í¶QMTÊµÅÌ½»Ò×¶Ë_Ò»´´Ö¤È¯°æ\userdata\users\ETFÐ§ÂÊ¶¯Á¿ÂÖ¶¯²ßÂÔV2\tradelog.txt'  # ½»Ò×ÈÕÖ¾ÎÄ¼þÂ·¾¶
-gvar.quick_trade = 0 # passorderº¯ÊýµÄ¿ìËÙÏÂµ¥Ä£Ê½£¬0-·ñ£¬1-ÊÇ
-gvar.strategy_position = {}  # ²ßÂÔ³Ö²Ö
-gvar.trs_stop_by_code = {}  # ´úÂë -> ¸ú×ÙÖ¹Ëð¼Û£¨ÓëÇ÷ÊÆÏß TRS Âß¼­Ò»ÖÂ£©
-gvar.bt_rotation_date = None  # »Ø²â£ºÒÑÖ´ÐÐ¹ýÂÖ¶¯½»Ò×µÄ½»Ò×ÈÕ£¨ÓëÖ¹Ëð½âñî£¬Ã¿ÈÕÖÁ¶àÒ»´Î£©
-gvar.bt_handlebar_banner_date = None  # »Ø²â£ºhandlebar ÈÕÆÚºá·ùÒÑ´òÓ¡µ½µÄ½»Ò×ÈÕ£¬±ÜÃâ 5m Ã¿¸ù K Ë¢ÆÁ
+gvar.stg_start_dt = None  # ï¿½ï¿½ï¿½Î²ï¿½ï¿½Ô³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
+gvar.is_backtest = True  # ï¿½Ç·ï¿½Îªï¿½Ø²ï¿½Ä£Ê½
+gvar.strategy_folder = r'D:\Ñ¸Í¶QMTÊµï¿½Ì½ï¿½ï¿½×¶ï¿½_Ò»ï¿½ï¿½Ö¤È¯ï¿½ï¿½\userdata\users\ETFÐ§ï¿½Ê¶ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½V2'  # ï¿½ï¿½ OSS Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½IOÊ±Ê¹ï¿½ï¿½
+gvar.position_file = r'D:\Ñ¸Í¶QMTÊµï¿½Ì½ï¿½ï¿½×¶ï¿½_Ò»ï¿½ï¿½Ö¤È¯ï¿½ï¿½\userdata\users\ETFÐ§ï¿½Ê¶ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½V2\position.json'  # ï¿½Ö²ï¿½ï¿½Ä¼ï¿½Â·ï¿½ï¿½
+gvar.tradelog_file = r'D:\Ñ¸Í¶QMTÊµï¿½Ì½ï¿½ï¿½×¶ï¿½_Ò»ï¿½ï¿½Ö¤È¯ï¿½ï¿½\userdata\users\ETFÐ§ï¿½Ê¶ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½V2\tradelog.txt'  # ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½Ä¼ï¿½Â·ï¿½ï¿½
+gvar.quick_trade = 0 # passorderï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½Âµï¿½Ä£Ê½ï¿½ï¿½0-ï¿½ï¿½1-ï¿½ï¿½
+gvar.strategy_position = {}  # ï¿½ï¿½ï¿½Ô³Ö²ï¿½
+gvar.trs_stop_by_code = {}  # ï¿½ï¿½ï¿½ï¿½ -> ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Û£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ TRS ï¿½ß¼ï¿½Ò»ï¿½Â£ï¿½
+gvar.bt_rotation_date = None  # ï¿½Ø²â£ºï¿½ï¿½Ö´ï¿½Ð¹ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½×µÄ½ï¿½ï¿½ï¿½ï¿½Õ£ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½î£¬Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Î£ï¿½
+gvar.bt_handlebar_banner_date = None  # ï¿½Ø²â£ºhandlebar ï¿½ï¿½ï¿½Úºï¿½ï¿½ï¿½Ñ´ï¿½Ó¡ï¿½ï¿½ï¿½Ä½ï¿½ï¿½ï¿½ï¿½Õ£ï¿½ï¿½ï¿½ï¿½ï¿½ 5m Ã¿ï¿½ï¿½ K Ë¢ï¿½ï¿½
 gvar.canceling_order_id_list = []
-gvar.strategy_available_cash = float(ACCOUNT_MONEY)  # OSS ÕË±¾¿ÉÓÃ×Ê½ð£¨Ôª£© # ÓÃÓÚ´æ´¢Ðè´ý³·µ¥³É¹¦µÄÎ¯ÍÐµ¥ID£¬·ÀÖ¹ÖØ¸´³·µ¥
-gvar.momentum_by_code = {}  # ×î½üÒ»´Î calculate_etf_scores ¼ÆËãµÃµ½µÄ ´úÂë->¶¯Á¿(%)£¬¹©ÂÖ¶¯³¬ãÐÖµÅÐ¶Ï
-gvar.prev_momentum_by_code = {}  # ×î½üÒ»´Î¼ÆËãµÃµ½µÄÇ°Ò»½»Ò×ÈÕ¶¯Á¿£¬¹©³Ö²Ö¶¯Á¿ÏÂ½µÍË³öÅÐ¶Ï
-gvar.ranked_list = []  # ×î½üÒ»´ÎµÃ·ÖÅÅÃû
-gvar.momentum_ranked_list = []  # ×î½üÒ»´Î°´ momentum ´Ó¸ßµ½µÍÅÅÐò
-gvar.score_df = None  # ×î½üÒ»´ÎµÃ·Ö±í
-gvar.market_filter_is_range = False  # »¦Éî300Õðµ´¹ýÂËÊÇ·ñ´¥·¢
-gvar.market_filter_momentum = None  # »¦Éî300½ü N ÈÕÊÕÒæÂÊ£¨%£©
-gvar.trs_stop_sold_by_date = {}  # ÈÕÆÚ -> µ±ÈÕÒÑ±»¸ú×ÙÖ¹ËðÂô³öµÄ´úÂë¼¯ºÏ£»µ±ÈÕÂÖ¶¯²»ÔÙÂò»Ø
+gvar.strategy_available_cash = float(ACCOUNT_MONEY)  # OSS ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½Ôªï¿½ï¿½ # ï¿½ï¿½ï¿½Ú´æ´¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½IDï¿½ï¿½ï¿½ï¿½Ö¹ï¿½Ø¸ï¿½ï¿½ï¿½ï¿½ï¿½
+gvar.momentum_by_code = {}  # ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ calculate_etf_scores ï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½->ï¿½ï¿½ï¿½ï¿½(%)ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½Ð¶ï¿½
+gvar.prev_momentum_by_code = {}  # ï¿½ï¿½ï¿½Ò»ï¿½Î¼ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½Ç°Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Õ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½ï¿½Ð¶ï¿½
+gvar.ranked_list = []  # ï¿½ï¿½ï¿½Ò»ï¿½ÎµÃ·ï¿½ï¿½ï¿½ï¿½ï¿½
+gvar.momentum_ranked_list = []  # ï¿½ï¿½ï¿½Ò»ï¿½Î°ï¿½ momentum ï¿½Ó¸ßµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+gvar.score_df = None  # ï¿½ï¿½ï¿½Ò»ï¿½ÎµÃ·Ö±ï¿½
+gvar.market_filter_is_range = False  # ï¿½ï¿½ï¿½ï¿½300ï¿½ðµ´¹ï¿½ï¿½ï¿½ï¿½Ç·ñ´¥·ï¿½
+gvar.market_filter_momentum = None  # ï¿½ï¿½ï¿½ï¿½300ï¿½ï¿½ N ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê£ï¿½%ï¿½ï¿½
+gvar.trs_stop_sold_by_date = {}  # ï¿½ï¿½ï¿½ï¿½ -> ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä´ï¿½ï¿½ë¼¯ï¿½Ï£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-# OSS v9£¨ÓÉ init_strategy_files ÖÃÎ»£©
+# OSS v9ï¿½ï¿½ï¿½ï¿½ init_strategy_files ï¿½ï¿½Î»ï¿½ï¿½
 gvar.use_oss_for_state = False
 gvar.oss_key_position = None
 gvar.oss_key_tradelog = None
-# ÊµÅÌ init£ºOSS tradelog ÏÈ»º³åºóÒ»´ÎÐÔÐ´Èë£¬¼õÉÙ HTTP Íù·µ
+# Êµï¿½ï¿½ initï¿½ï¿½OSS tradelog ï¿½È»ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ HTTP ï¿½ï¿½ï¿½ï¿½
 gvar.oss_tradelog_batch_active = False
 gvar._oss_tradelog_pending = []
-# Ò»´´ QMT£ºdeal_callback Ïß³ÌÀïÖ±½Ó requests Ð´ OSS ³£±»À¹½Ø£¨·Ç·¨ IP/¿¨ËÀ£©£»³É½»ºóÖ»ÖÃÎ»£¬ÓÉ run_time Ö÷Ïß³ÌË¢ position.json
+# Ò»ï¿½ï¿½ QMTï¿½ï¿½deal_callback ï¿½ß³ï¿½ï¿½ï¿½Ö±ï¿½ï¿½ requests Ð´ OSS ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø£ï¿½ï¿½Ç·ï¿½ IP/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ run_time ï¿½ï¿½ï¿½ß³ï¿½Ë¢ position.json
 gvar._oss_position_deferred = False
-gvar._oss_empty_reload_warned = False  # OSS GET Îª¿ÕÊ±½ö¾¯¸æÒ»´Î£¬ÎðÃ¿ 10 ÃëË¢ÆÁ
-gvar._oss_position_last_blob = None  # ÉÏ´Î³É¹¦ PUT µÄ JSON£¬ÄÚÈÝÎ´±äÔòÌø¹ýÐ´Èë
+gvar._oss_empty_reload_warned = False  # OSS GET Îªï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Î£ï¿½ï¿½ï¿½Ã¿ 10 ï¿½ï¿½Ë¢ï¿½ï¿½
+gvar._oss_position_last_blob = None  # ï¿½Ï´Î³É¹ï¿½ PUT ï¿½ï¿½ JSONï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½
 
-# È¯ÉÌ½ûÖ¹ÈÎºÎ±¾µØ userdata ¶ÁÐ´Ê±£ºÎð±£ÁôÄ£¿é¶¥²ãµÄÄ¬ÈÏ´ÅÅÌÂ·¾¶£¬
-# ·ñÔò init() ÔçÓÚ init_strategy_files µÄ log_info »áÎóÐ´½ûÖ¹Â·¾¶²¢±¨ Forbidden FileIO¡£
+# È¯ï¿½Ì½ï¿½Ö¹ï¿½ÎºÎ±ï¿½ï¿½ï¿½ userdata ï¿½ï¿½Ð´Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£ï¿½é¶¥ï¿½ï¿½ï¿½Ä¬ï¿½Ï´ï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½
+# ï¿½ï¿½ï¿½ï¿½ init() ï¿½ï¿½ï¿½ï¿½ init_strategy_files ï¿½ï¿½ log_info ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½Ö¹Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Forbidden FileIOï¿½ï¿½
 if BROKER_FORBIDS_FILE_IO:
     gvar.strategy_folder = None
     gvar.position_file = None
@@ -229,12 +229,12 @@ def _broker_file_io_blocked():
 
 
 # =====================================================================
-#  OSS HTTP API£¨´¿ÄÚÁª£¬ÎÞÐè oss2£»OSS V1 Ç©Ãû HMAC-SHA1£©
-#  ³É¹¦ÑéÖ¤£ºÐéÄâÍÐ¹Ü endpoint https://{bucket}.oss-cn-shanghai.aliyuncs.com
+#  OSS HTTP APIï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ oss2ï¿½ï¿½OSS V1 Ç©ï¿½ï¿½ HMAC-SHA1ï¿½ï¿½
+#  ï¿½É¹ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¹ï¿½ endpoint https://{bucket}.oss-cn-shanghai.aliyuncs.com
 # =====================================================================
 
 def _oss_sign_v1(method, object_key='', content_type='', content_md5=''):
-    '''Éú³É OSS V1 Authorization Í·ºÍ Date Í·'''
+    '''ï¿½ï¿½ï¿½ï¿½ OSS V1 Authorization Í·ï¿½ï¿½ Date Í·'''
     from urllib.parse import quote as _quote
     date_gmt = _dt.datetime.utcnow().strftime('%a, %d %b %Y %H:%M:%S GMT')
     resource = '/' + OSS_BUCKET_NAME + '/'
@@ -266,7 +266,7 @@ def _oss_url(object_key=''):
 
 
 def _init_oss_for_strategy():
-    '''³õÊ¼»¯ OSS HTTP ²ÎÊý£»Ê§°ÜÔòÅ×³ö¹© init_strategy_files ²¶»ñ¡£'''
+    '''ï¿½ï¿½Ê¼ï¿½ï¿½ OSS HTTP ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½ï¿½ï¿½ï¿½×³ï¿½ï¿½ï¿½ init_strategy_files ï¿½ï¿½ï¿½ï¿½'''
     import socket
     from urllib.parse import urlparse as _urlparse
     proxy_str = OSS_HTTP_PROXY_URL if OSS_HTTP_PROXY_ENABLED else OSS_ENDPOINT
@@ -278,7 +278,7 @@ def _init_oss_for_strategy():
         if OSS_HTTP_PROXY_ENABLED:
             proxy_port = parsed.port or 8899
         else:
-            # Ö±Á¬ OSS£ºURL ³£Îª https://bucket.oss-xxx.aliyuncs.com ÎÞÏÔÊ½¶Ë¿Ú£¬ÐëÓÃ 443£¬ÎðÎóÓÃ´úÀíÄ¬ÈÏ 8899
+            # Ö±ï¿½ï¿½ OSSï¿½ï¿½URL ï¿½ï¿½Îª https://bucket.oss-xxx.aliyuncs.com ï¿½ï¿½ï¿½ï¿½Ê½ï¿½Ë¿Ú£ï¿½ï¿½ï¿½ï¿½ï¿½ 443ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã´ï¿½ï¿½ï¿½Ä¬ï¿½ï¿½ 8899
             if parsed.port is not None:
                 proxy_port = int(parsed.port)
             elif (parsed.scheme or '').lower() == 'https':
@@ -286,20 +286,20 @@ def _init_oss_for_strategy():
             else:
                 proxy_port = 80
         if OSS_HTTP_PROXY_ENABLED and proxy_host != '127.0.0.1' and proxy_host != 'localhost':
-            print('[OSS-¾¯¸æ] ´úÀíÖ÷»úÎª %s£¬Ò»´´ QMT ³£À¹½Ø·Ç¹«Íø IP£»Çë¸ÄÎª 127.0.0.1 ÇÒÔÚ±¾»úÆô¶¯ oss_proxy¡£' % proxy_host)
+            print('[OSS-ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îª %sï¿½ï¿½Ò»ï¿½ï¿½ QMT ï¿½ï¿½ï¿½ï¿½ï¿½Ø·Ç¹ï¿½ï¿½ï¿½ IPï¿½ï¿½ï¿½ï¿½ï¿½Îª 127.0.0.1 ï¿½ï¿½ï¿½Ú±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ oss_proxyï¿½ï¿½' % proxy_host)
         s = socket.socket()
         s.settimeout(5)
         s.connect((proxy_host, proxy_port))
         s.close()
-        mode = '´úÀí' if OSS_HTTP_PROXY_ENABLED else 'Ö±Á¬'
-        print('[OSS-Õï¶Ï] %s socket %s:%d ³É¹¦' % (mode, proxy_host, proxy_port))
+        mode = 'ï¿½ï¿½ï¿½ï¿½' if OSS_HTTP_PROXY_ENABLED else 'Ö±ï¿½ï¿½'
+        print('[OSS-ï¿½ï¿½ï¿½] %s socket %s:%d ï¿½É¹ï¿½' % (mode, proxy_host, proxy_port))
     except Exception as e:
-        mode = '´úÀí' if OSS_HTTP_PROXY_ENABLED else 'Ö±Á¬'
-        print('[OSS-Õï¶Ï] %s socket %s:%d Ê§°Ü: %s' % (mode, proxy_host, proxy_port, e))
+        mode = 'ï¿½ï¿½ï¿½ï¿½' if OSS_HTTP_PROXY_ENABLED else 'Ö±ï¿½ï¿½'
+        print('[OSS-ï¿½ï¿½ï¿½] %s socket %s:%d Ê§ï¿½ï¿½: %s' % (mode, proxy_host, proxy_port, e))
     aid = (OSS_ACCESS_KEY_ID or '').strip()
     sec = (OSS_ACCESS_KEY_SECRET or '').strip()
     if not aid or not sec:
-        raise RuntimeError('ÇëÔÚÔ´ÂëÖÐÌîÐ´ OSS_ACCESS_KEY_ID Óë OSS_ACCESS_KEY_SECRET')
+        raise RuntimeError('ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ OSS_ACCESS_KEY_ID ï¿½ï¿½ OSS_ACCESS_KEY_SECRET')
     pre = OSS_OBJECT_PREFIX.strip()
     if not pre.endswith('/'):
         pre += '/'
@@ -313,7 +313,7 @@ def _init_oss_for_strategy():
 
 
 def _oss_read_utf8_body(key):
-    '''GET ¶ÔÏó£¬·µ»Ø UTF-8 ×Ö·û´®£»404 ·µ»Ø¿Õ×Ö·û´®£»ÆäËû´íÎóÅ×³ö¡£'''
+    '''GET ï¿½ï¿½ï¿½ó£¬·ï¿½ï¿½ï¿½ UTF-8 ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½404 ï¿½ï¿½ï¿½Ø¿ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×³ï¿½ï¿½ï¿½'''
     import requests as _req
     hdrs = _oss_sign_v1('GET', key)
     try:
@@ -329,7 +329,7 @@ def _oss_read_utf8_body(key):
 
 
 def _oss_put_utf8_body(key, text, content_type):
-    '''PUT ¶ÔÏó£¨UTF-8 ±àÂë£©¡£'''
+    '''PUT ï¿½ï¿½ï¿½ï¿½UTF-8 ï¿½ï¿½ï¿½ë£©ï¿½ï¿½'''
     import requests as _req
     if not isinstance(text, str):
         text = '' if text is None else str(text)
@@ -346,7 +346,7 @@ def _oss_put_utf8_body(key, text, content_type):
 
 
 def _format_write_exception(exc):
-    '''°ÑÐ´ÈëÊ§°ÜÒì³£Õ¹¿ªÎª¿É¶Áµ¥ÐÐ¡£'''
+    '''ï¿½ï¿½Ð´ï¿½ï¿½Ê§ï¿½ï¿½ï¿½ì³£Õ¹ï¿½ï¿½Îªï¿½É¶ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½'''
     return '%s: %s' % (type(exc).__name__, exc)
 
 
@@ -356,13 +356,13 @@ def _oss_append_tradelog_line(fragment):
     try:
         prev = _oss_read_utf8_body(key)
     except Exception as e:
-        print('[OSS] ¶ÁÈ¡ tradelog Ê§°Ü£¬½«´Ó¿ÕÎÄ¼þ×·¼Ó:', e)
+        print('[OSS] ï¿½ï¿½È¡ tradelog Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½Ó¿ï¿½ï¿½Ä¼ï¿½×·ï¿½ï¿½:', e)
         prev = ''
     _oss_put_utf8_body(key, prev + fragment, 'text/plain; charset=utf-8')
 
 
 def _oss_live_tradelog_batch_begin():
-    '''ÊµÅÌ OSS£º¿ªÊ¼¶Ô±¾ÂÖ¶¨Ê±ÈÎÎñ»º³å tradelog£¨½µµÍ GET/PUT ÆµÂÊ£¬¼õÇáÒ»´´·Ç·¨ IP ÎóÅÐ£©¡£'''
+    '''Êµï¿½ï¿½ OSSï¿½ï¿½ï¿½ï¿½Ê¼ï¿½Ô±ï¿½ï¿½Ö¶ï¿½Ê±ï¿½ï¿½ï¿½ñ»º³ï¿½ tradelogï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ GET/PUT Æµï¿½Ê£ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ç·ï¿½ IP ï¿½ï¿½ï¿½Ð£ï¿½ï¿½ï¿½'''
     if gvar.is_backtest or not getattr(gvar, 'use_oss_for_state', False):
         return False
     gvar.oss_tradelog_batch_active = True
@@ -376,7 +376,7 @@ def _oss_live_tradelog_batch_end(batch_started):
 
 
 def _oss_flush_tradelog_batch():
-    '''½«»º³åµÄ tradelog Ò»´ÎÐÔÐ´Èë OSS£¨1 ´Î GET + 1 ´Î PUT£©£»ÓÃÓÚ init Óë¸÷ÊµÅÌ¶¨Ê±ÈÎÎñÄ©Î²¡£'''
+    '''ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ tradelog Ò»ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ OSSï¿½ï¿½1 ï¿½ï¿½ GET + 1 ï¿½ï¿½ PUTï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ init ï¿½ï¿½ï¿½Êµï¿½Ì¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ä©Î²ï¿½ï¿½'''
     if not getattr(gvar, 'use_oss_for_state', False):
         gvar.oss_tradelog_batch_active = False
         gvar._oss_tradelog_pending = []
@@ -390,12 +390,12 @@ def _oss_flush_tradelog_batch():
     try:
         prev = _oss_read_utf8_body(key)
     except Exception as e:
-        print('[OSS] flush tradelog GET Ê§°Ü:', e)
+        print('[OSS] flush tradelog GET Ê§ï¿½ï¿½:', e)
         prev = ''
     try:
         _oss_put_utf8_body(key, prev + ''.join(pending), 'text/plain; charset=utf-8')
     except Exception as e:
-        print('[OSS] flush tradelog PUT Ê§°Ü:', e)
+        print('[OSS] flush tradelog PUT Ê§ï¿½ï¿½:', e)
 
 # =====================================================================
 
@@ -426,7 +426,7 @@ def _reserved_position_key(code):
 
 
 def _ledger_position_dict():
-    '''´ÓÄÚ´æÕË±¾¹¹Ôì {code: {volume}}£¬¹©ÂÖ¶¯/Ö¹ËðÊ¹ÓÃ£¨²»¶Á¹ñÌ¨£©¡£'''
+    '''ï¿½ï¿½ï¿½Ú´ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ {code: {volume}}ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½/Ö¹ï¿½ï¿½Ê¹ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½'''
     out = {}
     for code, ent in (gvar.strategy_position or {}).items():
         if _reserved_position_key(code) or not isinstance(ent, dict):
@@ -438,7 +438,7 @@ def _ledger_position_dict():
 
 
 def _ledger_snapshot():
-    '''ÄÚ´æÕË±¾¿ìÕÕ£¬ÓÃÓÚ OSS Ë¢ÐÂÊ±ÅÐ¶ÏÊÇ·ñÓÐ±ä»¯£¨±ÜÃâ¶¨Ê±Æ÷Ë¢ÆÁ£©¡£'''
+    '''ï¿½Ú´ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½Õ£ï¿½ï¿½ï¿½ï¿½ï¿½ OSS Ë¢ï¿½ï¿½Ê±ï¿½Ð¶ï¿½ï¿½Ç·ï¿½ï¿½Ð±ä»¯ï¿½ï¿½ï¿½ï¿½ï¿½â¶¨Ê±ï¿½ï¿½Ë¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½'''
     pos = {}
     for code, ent in (gvar.strategy_position or {}).items():
         if _reserved_position_key(code) or not isinstance(ent, dict):
@@ -457,7 +457,7 @@ def _ledger_snapshot():
 
 
 def reload_strategy_position_from_oss():
-    '''ÊµÅÌÂÖ¶¯Ç°´Ó OSS Ë¢ÐÂÕË±¾£¨use_oss Ê±£©¡£Ö¹Ëð¶¨Ê±Æ÷²»ÖØÔØ£¬ÒÔÃâ¸²¸ÇÄÚ´æ trs_stop ²¢Ë¢ÆÁ¡£'''
+    '''Êµï¿½ï¿½ï¿½Ö¶ï¿½Ç°ï¿½ï¿½ OSS Ë¢ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½use_oss Ê±ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø£ï¿½ï¿½ï¿½ï¿½â¸²ï¿½ï¿½ï¿½Ú´ï¿½ trs_stop ï¿½ï¿½Ë¢ï¿½ï¿½ï¿½ï¿½'''
     if gvar.is_backtest or not getattr(gvar, 'use_oss_for_state', False):
         return
     load_strategy_position(quiet=True)
@@ -470,7 +470,7 @@ def _seed_ledger_cash_from_account_money():
 
 
 def _ledger_apply_buy(code, volume, deal_price=None):
-    '''Ö÷Ïß³Ì¼ÇÕË£ºÂòÈë£¨Î¯ÍÐ·¢³öºó»ò³É½»»Ø±¨¾ù¿Éµ÷ÓÃ£©¡£'''
+    '''ï¿½ï¿½ï¿½ß³Ì¼ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½ë£¨Î¯ï¿½Ð·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É½ï¿½ï¿½Ø±ï¿½ï¿½ï¿½ï¿½Éµï¿½ï¿½Ã£ï¿½ï¿½ï¿½'''
     vol = int(volume)
     if vol <= 0:
         return
@@ -495,7 +495,7 @@ def _ledger_apply_buy(code, volume, deal_price=None):
 
 
 def _ledger_apply_sell(code, volume, deal_price=None):
-    '''Ö÷Ïß³Ì¼ÇÕË£ºÂô³ö¡£'''
+    '''ï¿½ï¿½ï¿½ß³Ì¼ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½'''
     vol = int(volume)
     if vol <= 0 or code not in gvar.strategy_position:
         return
@@ -514,7 +514,7 @@ def _ledger_apply_sell(code, volume, deal_price=None):
 
 
 def _collect_strategy_position_dict():
-    '''ÄÚ´æ strategy_position -> Óë position.json Í¬½á¹¹µÄ dict'''
+    '''ï¿½Ú´ï¿½ strategy_position -> ï¿½ï¿½ position.json Í¬ï¿½á¹¹ï¿½ï¿½ dict'''
     to_save = {}
     for code, pos_info in gvar.strategy_position.items():
         if _reserved_position_key(code):
@@ -533,7 +533,7 @@ def _position_json_blob(to_save):
 
 
 def _position_blob_from_oss_raw(raw):
-    '''½« OSS position.json ½âÎö½á¹û¹æ·¶»¯ÎªÓë _collect Ò»ÖÂµÄ blob£¨ÓÃÓÚÅÐ¶ÏÔÆ¶ËÊÇ·ñ±ä»¯£©¡£'''
+    '''ï¿½ï¿½ OSS position.json ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½æ·¶ï¿½ï¿½Îªï¿½ï¿½ _collect Ò»ï¿½Âµï¿½ blobï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½ï¿½Æ¶ï¿½ï¿½Ç·ï¿½ä»¯ï¿½ï¿½ï¿½ï¿½'''
     to_save = {}
     if not isinstance(raw, dict):
         return _position_json_blob({})
@@ -558,7 +558,7 @@ def _position_blob_from_oss_raw(raw):
 
 
 def _oss_put_position_if_changed(to_save):
-    '''PUT position.json£»ÓëÉÏ´ÎÄÚÈÝÏàÍ¬ÔòÌø¹ý£¨±ÜÃâÖ¹ËðÌ§¼ÛµÈÖØ¸´Ë¢ OSS£©¡£'''
+    '''PUT position.jsonï¿½ï¿½ï¿½ï¿½ï¿½Ï´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Ì§ï¿½Ûµï¿½ï¿½Ø¸ï¿½Ë¢ OSSï¿½ï¿½ï¿½ï¿½'''
     blob = _position_json_blob(to_save)
     if blob == getattr(gvar, '_oss_position_last_blob', None):
         return False
@@ -568,7 +568,7 @@ def _oss_put_position_if_changed(to_save):
 
 
 def _oss_position_write_log():
-    log_info('[OSS] ÒÑÐ´Èë position.json key=%s cash=%.2f pos=%s' % (
+    log_info('[OSS] ï¿½ï¿½Ð´ï¿½ï¿½ position.json key=%s cash=%.2f pos=%s' % (
         gvar.oss_key_position,
         float(getattr(gvar, 'strategy_available_cash', 0)),
         gvar.strategy_position,
@@ -577,8 +577,8 @@ def _oss_position_write_log():
 
 def flush_deferred_oss_position(ContextInfo):
     '''
-    ÔÚÖ÷²ßÂÔ¶¨Ê±Ïß³ÌÖÐ°Ñ³É½»»Ø±¨ÀïÑÓ³ÙµÄ position.json Ð´Èë OSS¡£
-    ±ÜÃâÔÚ deal_callback ÀïÖ±½Ó requests ´¥·¢Ò»´´¡¸·Ç·¨ IP¡¹»ò³¤Ê±¼ä×èÈû¡£
+    ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½Ê±ï¿½ß³ï¿½ï¿½Ð°Ñ³É½ï¿½ï¿½Ø±ï¿½ï¿½ï¿½ï¿½Ó³Ùµï¿½ position.json Ð´ï¿½ï¿½ OSSï¿½ï¿½
+    ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ deal_callback ï¿½ï¿½Ö±ï¿½ï¿½ requests ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ IPï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     '''
     if getattr(gvar, 'is_backtest', False):
         return
@@ -594,39 +594,39 @@ def flush_deferred_oss_position(ContextInfo):
         else:
             gvar._oss_position_deferred = False
     except Exception as e:
-        log_info('[OSS] ÑÓ³ÙË¢ÐÂ position.json Ê§°Ü£¨½«ÏÂÖÜÆÚÖØÊÔ£©: %s' % e)
+        log_info('[OSS] ï¿½Ó³ï¿½Ë¢ï¿½ï¿½ position.json Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô£ï¿½: %s' % e)
 
 
-#======passorderÏÂµ¥³£ÓÃº¯Êý²ÎÊý(Îð¸Ä)======
-#½»Ò×ÀàÐÍ£ºÂòÈë
+#======passorderï¿½Âµï¿½ï¿½ï¿½ï¿½Ãºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(ï¿½ï¿½ï¿½)======
+#ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½ï¿½
 OPTYPE_BUY = 23
-#½»Ò×ÀàÐÍ£ºÂô³ö
+#ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½ï¿½
 OPTYPE_SELL = 24
-#ÏÂµ¥ÀàÐÍ£º¹É/ÊÖ·½Ê½ÏÂµ¥
+#ï¿½Âµï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½/ï¿½Ö·ï¿½Ê½ï¿½Âµï¿½
 ORDER_TYPE_VOLUME = 1101
-#ÏÂµ¥ÀàÐÍ£º½ð¶î£¨Ôª£©·½Ê½ÏÂµ¥
+#ï¿½Âµï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½î£¨Ôªï¿½ï¿½ï¿½ï¿½Ê½ï¿½Âµï¿½
 ORDER_TYPE_MONEY = 1102
-# ÏÂµ¥Ñ¡¼ÛÀàÐÍ£º
-# ¶ÔÊÖ¼Û(¶Ô·½Ò»µµ¼Û¸ñ)
+# ï¿½Âµï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½
+# ï¿½ï¿½ï¿½Ö¼ï¿½(ï¿½Ô·ï¿½Ò»ï¿½ï¿½ï¿½Û¸ï¿½)
 PRTYPE_OPPOSITEBEST = 14 
-# Ö¸¶¨¼Û
+# Ö¸ï¿½ï¿½ï¿½ï¿½
 PRTYPE_FIXED = 11
-#======order¶ÔÏóµÄÃ¶¾ÙÖµ(Îð¸Ä)======
+#======orderï¿½ï¿½ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½Öµ(ï¿½ï¿½ï¿½)======
 ORDER_DIRECTION = {
-    'BUY': 48, # ÂòÈë
-    'SELL': 49, # Âô³ö
+    'BUY': 48, # ï¿½ï¿½ï¿½ï¿½
+    'SELL': 49, # ï¿½ï¿½ï¿½ï¿½
 }
-# Î¯ÍÐ×´Ì¬×Öµä
+# Î¯ï¿½ï¿½×´Ì¬ï¿½Öµï¿½
 ORDER_STATUS = {
-    'WAIT_REPORTING': 49, # ´ý±¨
-    'REPORTED': 50, # ÒÑ±¨£¨ÒÑ±¨³öµ½¹ñÌ¨£¬´ý³É½»£©
-    'REPORTED_CANCEL': 51, # ÒÑ±¨´ý³·£¨¶ÔÒÑ±¨×´Ì¬µÄÎ¯ÍÐ³·µ¥Âð£¬µÈ´ý¹ñÌ¨´¦Àí³·µ¥ÇëÇó£©
-    'PARTSUCC_CANCEL': 52, # ²¿³É´ý³·£¨ÒÑ±¨µ½¹ñÌ¨£¬ÒÑÓÐ²¿·Ö³É½»£¬ÒÑ·¢³ö¶ÔÊ£Óà²¿·ÖµÄ³·µ¥£¬´ý¹ñÌ¨´¦Àí³·µ¥ÇëÇó£©
-    'PART_CANCELED': 53, # ²¿³·£¨ÒÑ±¨µ½¹ñÌ¨£¬ÒÑÓÐ²¿·Ö³É½»£¬Ê£Óà²¿·ÖÒÑ³·£©
-    'CANCELED': 54, # ÒÑ³·
-    'PART_SUCC': 55, # ²¿³É£¨ÒÑ±¨µ½¹ñÌ¨£¬ÒÑÓÐ²¿·Ö³É½»£©
-    'SUCCEEDED': 56, # ÒÑ³É
-    'JUNK': 57 # ·Ïµ¥£¨²»·ûºÏ±¨µ¥Ìõ¼þ£¬Î¯ÍÐ±»´ò»Ø£¬Ïà¹ØÐÅÏ¢ÔÙÎ¯ÍÐµÄ·Ïµ¥Ô­Òò×Ö¶Î²é¿´£©
+    'WAIT_REPORTING': 49, # ï¿½ï¿½ï¿½ï¿½
+    'REPORTED': 50, # ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½
+    'REPORTED_CANCEL': 51, # ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½×´Ì¬ï¿½ï¿½Î¯ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ð£¬µÈ´ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    'PARTSUCC_CANCEL': 52, # ï¿½ï¿½ï¿½É´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½Ð²ï¿½ï¿½Ö³É½ï¿½ï¿½ï¿½ï¿½Ñ·ï¿½ï¿½ï¿½ï¿½ï¿½Ê£ï¿½à²¿ï¿½ÖµÄ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    'PART_CANCELED': 53, # ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½Ð²ï¿½ï¿½Ö³É½ï¿½ï¿½ï¿½Ê£ï¿½à²¿ï¿½ï¿½ï¿½Ñ³ï¿½ï¿½ï¿½
+    'CANCELED': 54, # ï¿½Ñ³ï¿½
+    'PART_SUCC': 55, # ï¿½ï¿½ï¿½É£ï¿½ï¿½Ñ±ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½Ð²ï¿½ï¿½Ö³É½ï¿½ï¿½ï¿½
+    'SUCCEEDED': 56, # ï¿½Ñ³ï¿½
+    'JUNK': 57 # ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î¯ï¿½Ð±ï¿½ï¿½ï¿½Ø£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Î¯ï¿½ÐµÄ·Ïµï¿½Ô­ï¿½ï¿½ï¿½Ö¶Î²é¿´ï¿½ï¿½
 }
 
 
@@ -697,7 +697,7 @@ def _buy_delta_ok(code):
 
 
 def _filter_empty_buy_delta(buy_list):
-    '''¿Õ²ÖÊ×´ÎÂò½ø£º½ö±£Áô momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLD£¨Ä¬ÈÏ -1£©µÄ±êµÄ'''
+    '''ï¿½Õ²ï¿½ï¿½×´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ momentum_delta > MOMENTUM_DROP_EXIT_THRESHOLDï¿½ï¿½Ä¬ï¿½ï¿½ -1ï¿½ï¿½ï¿½Ä±ï¿½ï¿½'''
     if not buy_list or not EMPTY_BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE:
         return buy_list
     min_delta = _empty_buy_min_delta()
@@ -705,11 +705,11 @@ def _filter_empty_buy_delta(buy_list):
     for code in buy_list:
         delta = _momentum_delta_for_code(code)
         if delta is None:
-            log_info(f'[¿Õ²ÖÂò½ø] Ìø¹ý [{code}]£ºmomentum_delta ²»¿ÉÓÃ')
+            log_info(f'[ï¿½Õ²ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½momentum_delta ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
             continue
         if delta <= min_delta:
             log_info(
-                f'[¿Õ²ÖÂò½ø] Ìø¹ý [{code}]£ºmomentum_delta={delta:.2f} <= {min_delta:.2f}'
+                f'[ï¿½Õ²ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½momentum_delta={delta:.2f} <= {min_delta:.2f}'
             )
             continue
         out.append(code)
@@ -742,14 +742,14 @@ def _calc_market_filter_momentum(ContextInfo, end_date):
             return None
         return 100.0 * (last / first - 1.0)
     except Exception as e:
-        log_info(f'[ÊÐ³¡¹ýÂË] ¼ÆËã{MARKET_FILTER_INDEX}½ü{MARKET_FILTER_LOOKBACK_DAYS}ÈÕÊÕÒæÂÊÊ§°Ü: {e}')
+        log_info(f'[ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ï¿½ï¿½{MARKET_FILTER_INDEX}ï¿½ï¿½{MARKET_FILTER_LOOKBACK_DAYS}ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½: {e}')
         return None
 
 
 def _startup_download_recent_history():
     '''
-    ½öÊµÅÌ£ºÆô¶¯Ê±ÅúÁ¿ download_history_data£¬²¹È« CODE_LIST ¼°ÊÐ³¡¹ýÂËÖ¸Êý½üÆÚ 1d/5m/1m¡£
-    end Îª¿Õ±íÊ¾ÏÂÔØµ½¿Í»§¶Ëµ±Ç°¿ÉÓÃµÄ×îÐÂÇø¼ä¡£
+    ï¿½ï¿½Êµï¿½Ì£ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ download_history_dataï¿½ï¿½ï¿½ï¿½È« CODE_LIST ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 1d/5m/1mï¿½ï¿½
+    end Îªï¿½Õ±ï¿½Ê¾ï¿½ï¿½ï¿½Øµï¿½ï¿½Í»ï¿½ï¿½Ëµï¿½Ç°ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ä¡£
     '''
     if getattr(gvar, 'is_backtest', True):
         return
@@ -772,7 +772,7 @@ def _startup_download_recent_history():
     ok = 0
     failed = []
 
-    log_info('[ÐÐÇéÔ¤ÏÂÔØ] Æô¶¯£ºÔ¼ %d ÈÕÀúÌì periods=%s codes=%d tasks=%d start=%s end=latest'
+    log_info('[ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ %d ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ periods=%s codes=%d tasks=%d start=%s end=latest'
              % (n, ','.join(periods), len(codes), total, start))
 
     for code in codes:
@@ -783,29 +783,29 @@ def _startup_download_recent_history():
             except Exception as e:
                 failed.append((code, period, str(e)))
 
-    log_info('[ÐÐÇéÔ¤ÏÂÔØ] Íê³É£º³É¹¦ %d / %d' % (ok, total))
+    log_info('[ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½É£ï¿½ï¿½É¹ï¿½ %d / %d' % (ok, total))
     if failed:
         for code, period, err in failed[:20]:
-            log_info('[ÐÐÇéÔ¤ÏÂÔØ] Ê§°Ü %s %s : %s' % (code, period, err))
+            log_info('[ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½] Ê§ï¿½ï¿½ %s %s : %s' % (code, period, err))
         if len(failed) > 20:
-            log_info('[ÐÐÇéÔ¤ÏÂÔØ] ¡­ ÁíÓÐ %d ÌõÊ§°ÜÊ¡ÂÔ' % (len(failed) - 20))
+            log_info('[ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ %d ï¿½ï¿½Ê§ï¿½ï¿½Ê¡ï¿½ï¿½' % (len(failed) - 20))
 
 
 def init(ContextInfo):
     '''
-    ²ßÂÔ³õÊ¼»¯º¯Êý
+    ï¿½ï¿½ï¿½Ô³ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     '''
-    # Éè¶¨½»Ò×ÕËºÅ
+    # ï¿½è¶¨ï¿½ï¿½ï¿½ï¿½ï¿½Ëºï¿½
     ContextInfo.set_account(ACCOUNT_ID)
     
-    # ¼ÇÂ¼³ÌÐòÆô¶¯Ê±¼ä£¬½«Ê±¼äÌáÇ°£¬·ÀÖ¹±¾µØµçÄÔÊ±¼ä±È·þÎñÆ÷µÄ¿ì
+    # ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ä£¬ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½Ê±ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½
     gvar.stg_start_dt = datetime.now() - timedelta(seconds=10)
     
-    # ÅÐ¶ÏÊÇ·ñÎª»Ø²âÄ£Ê½
+    # ï¿½Ð¶ï¿½ï¿½Ç·ï¿½Îªï¿½Ø²ï¿½Ä£Ê½
     gvar.is_backtest = ContextInfo.do_back_test
 
     if gvar.is_backtest:
-        log_info('Ä¿Ç°ÊÇ»Ø²âÄ£Ê½')
+        log_info('Ä¿Ç°ï¿½Ç»Ø²ï¿½Ä£Ê½')
         gvar.quick_trade = 0
         gvar.bt_rotation_date = None
         gvar.bt_handlebar_banner_date = None
@@ -828,53 +828,53 @@ def init(ContextInfo):
 
         _startup_download_recent_history()
 
-        # ÐëÔçÓÚÊ×Ìõ log_info£ºÍê³É OSS ³õÊ¼»¯»òÇå¿Õ½ûÖ¹ IO ÏÂµÄÄ¬ÈÏ´ÅÅÌÂ·¾¶£¬±ÜÃâ Forbidden FileIO
+        # ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ log_infoï¿½ï¿½ï¿½ï¿½ï¿½ OSS ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ½ï¿½Ö¹ IO ï¿½Âµï¿½Ä¬ï¿½Ï´ï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Forbidden FileIO
         init_strategy_files()
 
-        log_info('Ä¿Ç°ÊÇÊµÅÌÄ£Ê½£¨OSS ÕË±¾²ÖÎ»£º²»¶Á¹ñÌ¨³Ö²Ö£©')
+        log_info('Ä¿Ç°ï¿½ï¿½Êµï¿½ï¿½Ä£Ê½ï¿½ï¿½OSS ï¿½Ë±ï¿½ï¿½ï¿½Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½Ö²Ö£ï¿½')
 
         load_strategy_position()
         _refresh_trs_stop_after_load(ContextInfo)
         verify_and_update_position()
-        # ¼ì²éºÍ´¦ÀíÀúÊ·¶©µ¥
+        # ï¿½ï¿½ï¿½Í´ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½
         handle_history_orders(ContextInfo)
         
-        # ÉèÖÃ¶¨Ê±ÈÎÎñ
+        # ï¿½ï¿½ï¿½Ã¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½
         if datetime.now().strftime('%H:%M:%S') <= STRATEGY_TRADETIME:
             stg_run_time = gvar.stg_start_dt.strftime('%Y-%m-%d') + ' ' + STRATEGY_TRADETIME
-            log_info(f'²ßÂÔ[{STRATEGY_NAME}]½«ÔÚ [{stg_run_time}] ¿ªÊ¼½»Ò×£¬ÇëµÈ´ý...')
+            log_info(f'ï¿½ï¿½ï¿½ï¿½[{STRATEGY_NAME}]ï¿½ï¿½ï¿½ï¿½ [{stg_run_time}] ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½×£ï¿½ï¿½ï¿½È´ï¿½...')
         else:
             if datetime.now().strftime('%H:%M:%S') < '15:00:00':
                 stg_run_time = (datetime.now() + timedelta(seconds=3)).strftime('%Y-%m-%d %H:%M:%S')
-                log_info(f'²ßÂÔ[{STRATEGY_NAME}]Á¢¼´¿ªÊ¼½»Ò×...')
+                log_info(f'ï¿½ï¿½ï¿½ï¿½[{STRATEGY_NAME}]ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½...')
             else:
                 stg_run_time = (gvar.stg_start_dt + timedelta(days=1)).strftime('%Y-%m-%d') + ' ' + STRATEGY_TRADETIME
-                log_info(f'½ñÈÕÊÐ³¡ÒÑÊÕÅÌ£¬²ßÂÔ[{STRATEGY_NAME}]½«ÔÚ [{stg_run_time}] ¿ªÊ¼½»Ò×£¬ÇëµÈ´ý...')
+                log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì£ï¿½ï¿½ï¿½ï¿½ï¿½[{STRATEGY_NAME}]ï¿½ï¿½ï¿½ï¿½ [{stg_run_time}] ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½×£ï¿½ï¿½ï¿½È´ï¿½...')
 
         _oss_flush_tradelog_batch()
 
-        # ¶¨Ê±Ö´ÐÐETFÂÖ¶¯²ßÂÔ£¬ÔÚÉè¶¨µÄÊ±¼äÖ´ÐÐÒ»´Î
+        # ï¿½ï¿½Ê±Ö´ï¿½ï¿½ETFï¿½Ö¶ï¿½ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½ï¿½è¶¨ï¿½ï¿½Ê±ï¿½ï¿½Ö´ï¿½ï¿½Ò»ï¿½ï¿½
         ContextInfo.run_time('execute_rotation_trade', '1nDay', stg_run_time)
         
-        # Ã¿¸ô10Ãë¼ì²éÒ»´ÎÎ¯ÍÐµ¥£¬¶Ô³¬Ê±Î´È«²¿³É½»µÄÎ¯ÍÐ½øÐÐ³·µ¥
+        # Ã¿ï¿½ï¿½10ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½Ô³ï¿½Ê±Î´È«ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½Î¯ï¿½Ð½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½
         ContextInfo.run_time('handle_pending_orders', '10nSecond', stg_run_time)
 
-        # Ã¿¸ô2Ãë¼ì²éÒ»´Î´ý³·µ¥£¬¶ÔÒÑ³·µ¥³É¹¦µÄÎ¯ÍÐ½øÐÐÖØÐÂÏÂµ¥
+        # Ã¿ï¿½ï¿½2ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ³ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½Î¯ï¿½Ð½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½
         ContextInfo.run_time('handle_canceling_orders', '2nSecond', stg_run_time)
 
-        # ¸ú×ÙÖ¹Ëð£¨ÓëÇ÷ÊÆÏß TRS Í¬ÀàÂß¼­£©£¬ÅÌÖÐ¶¨Ê±¼ì²é
+        # ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ TRS Í¬ï¿½ï¿½ï¿½ß¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½Ê±ï¿½ï¿½ï¿½
         ContextInfo.run_time('check_trailing_stop_and_sell', '10nSecond', stg_run_time)
 
-        # OSS position£º³É½»»Ø±¨Ïß³ÌÄÚ requests Ò×±»Ò»´´ÅÐ·Ç·¨ IP£»¸ÄÎªÖ÷Ïß³ÌÃ¿ 2 ÃëË¢ÑÓ³Ù¶ÓÁÐ
+        # OSS positionï¿½ï¿½ï¿½É½ï¿½ï¿½Ø±ï¿½ï¿½ß³ï¿½ï¿½ï¿½ requests ï¿½×±ï¿½Ò»ï¿½ï¿½ï¿½Ð·Ç·ï¿½ IPï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ß³ï¿½Ã¿ 2 ï¿½ï¿½Ë¢ï¿½Ó³Ù¶ï¿½ï¿½ï¿½
         ContextInfo.run_time('flush_deferred_oss_position', '2nSecond', stg_run_time)
 
         
 def handlebar(ContextInfo):
     '''
-    KÏß´¦Àíº¯Êý
+    Kï¿½ß´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     '''
     
-    # ÊµÅÌÄ£Ê½ÏÂ²»Ê¹ÓÃhandlebarº¯ÊýÖ´ÐÐ½»Ò×
+    # Êµï¿½ï¿½Ä£Ê½ï¿½Â²ï¿½Ê¹ï¿½ï¿½handlebarï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ð½ï¿½ï¿½ï¿½
     if not gvar.is_backtest:
         return
     
@@ -890,26 +890,26 @@ def handlebar(ContextInfo):
         gvar.bt_handlebar_banner_date = today
         log_info(f'------------{today}------------')
 
-    # Ö¹Ëð£ºÓë¶¯Á¿ÂÖ¶¯½âñî£»Ö÷Í¼ K ½ö×÷´¥·¢½Ú×à£¬È¡¼ÛÓÃ TRS_STOP_BAR_PERIOD£¨5m£©
+    # Ö¹ï¿½ï¿½ï¿½ë¶¯ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½î£»ï¿½ï¿½Í¼ K ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½à£¬È¡ï¿½ï¿½ï¿½ï¿½ TRS_STOP_BAR_PERIODï¿½ï¿½5mï¿½ï¿½
     if STRATEGY_TRS_STOP_PCT is not None or TRS_STOP_PCT_BY_CODE:
         if is_daily or _in_a_share_trading_session(hhmmss):
             check_trailing_stop_and_sell(ContextInfo)
 
-    # ÂÖ¶¯£ºÓëÊµÅÌ 1nDay+STRATEGY_TRADETIME ¶ÔÆë£¬Ã¿¸ö½»Ò×ÈÕÖÁ¶àÒ»´Î
+    # ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½ 1nDay+STRATEGY_TRADETIME ï¿½ï¿½ï¿½ë£¬Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½
     if _should_run_rotation_backtest(today, hhmmss, is_daily):
         execute_rotation_trade(ContextInfo)
 
 
 def calculate_etf_scores(ContextInfo):
     '''
-    ¼ÆËãºòÑ¡³ØËùÓÐETFµÄ¶¯Á¿µÃ·Ö
+    ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ETFï¿½Ä¶ï¿½ï¿½ï¿½ï¿½Ã·ï¿½
     '''
-    # µ±Ç°½»Ò×ÈÕ
+    # ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     today = timetag_to_datetime(ContextInfo.get_bar_timetag(ContextInfo.barpos), '%Y%m%d')
-    # ÉÏÒ»¸ö½»Ò×ÈÕ
+    # ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     previous_date = get_previous_nth_trading_date(ContextInfo, today) 
 
-    # »ñÈ¡ETFµÄÀúÊ·¼Û¸ñÊý¾Ý£º¶àÈ¡ 1 Ìì£¬ÓÃÓÚ±È½Ïµ±Ç°¶¯Á¿ÓëÇ°Ò»½»Ò×ÈÕ¶¯Á¿
+    # ï¿½ï¿½È¡ETFï¿½ï¿½ï¿½ï¿½Ê·ï¿½Û¸ï¿½ï¿½ï¿½ï¿½Ý£ï¿½ï¿½ï¿½È¡ 1 ï¿½ì£¬ï¿½ï¿½ï¿½Ú±È½Ïµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Õ¶ï¿½ï¿½ï¿½
     price_dict = ContextInfo.get_market_data_ex(fields=['open','high','low','close'], stock_code=CODE_LIST, period='1d', end_time=previous_date, 
                                                 count=N_DAYS + 1, dividend_type='back', fill_data=False, subscribe=False)
     
@@ -923,32 +923,32 @@ def calculate_etf_scores(ContextInfo):
                 continue
             
             df = df.copy()
-            # ¼Û¸ñÖÐÊà
+            # ï¿½Û¸ï¿½ï¿½ï¿½ï¿½ï¿½
             df['pivot'] = (df['open'] + df['high'] + df['low'] + df['close']) / 4.0
             df_curr = df.iloc[-N_DAYS:]
             
-            # ¶¯Á¿£¨Ð±ÂÊ¹ý´óÒ×»Øµ÷£¬ÓÃãÐÖµ¹ýÂË£©
+            # ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½×»Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½Ë£ï¿½
             momentum = 100 * np.log(df_curr['pivot'].iloc[-1] / df_curr['pivot'].iloc[0])
             prev_momentum = np.nan
             if df.shape[0] >= N_DAYS + 1:
                 df_prev = df.iloc[-N_DAYS - 1:-1]
                 prev_momentum = 100 * np.log(df_prev['pivot'].iloc[-1] / df_prev['pivot'].iloc[0])
             
-            # Ð§ÂÊÏµÊý
+            # Ð§ï¿½ï¿½Ïµï¿½ï¿½
             direction = abs(np.log(df_curr['pivot'].iloc[-1]) - np.log(df_curr['pivot'].iloc[0]))
             volatility = np.log(df_curr['pivot']).diff().abs().sum()
             efficiency_ratio = direction / volatility if volatility > 0 else np.nan
             
-            # ETF¶¯Á¿µÃ·Ö = ¶¯Á¿ x Ð§ÂÊÏµÊý
+            # ETFï¿½ï¿½ï¿½ï¿½ï¿½Ã·ï¿½ = ï¿½ï¿½ï¿½ï¿½ x Ð§ï¿½ï¿½Ïµï¿½ï¿½
             score = momentum * efficiency_ratio
             score_df.loc[code, 'score'] = score
             score_df.loc[code, 'momentum'] = momentum
             score_df.loc[code, 'prev_momentum'] = prev_momentum
             score_df.loc[code, 'momentum_delta'] = momentum - prev_momentum if prev_momentum == prev_momentum else np.nan
         except Exception as e:
-            log_info(f'[{code}] µÃ·Ö¼ÆËãÓöµ½´íÎó: {str(e)}')
+            log_info(f'[{code}] ï¿½Ã·Ö¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: {str(e)}')
 
-    # ·ÖÊý´Ó´óµ½Ð¡ÅÅÁÐ
+    # ï¿½ï¿½ï¿½ï¿½ï¿½Ó´ï¿½Ð¡ï¿½ï¿½ï¿½ï¿½
     score_df = score_df.dropna(subset=['score']).sort_values(by='score', ascending=False)
     ranked_list = score_df.index.tolist()
     momentum_ranked_list = score_df.sort_values(by='momentum', ascending=False).index.tolist()
@@ -970,14 +970,14 @@ def calculate_etf_scores(ContextInfo):
         gvar.market_filter_is_range = True
         gvar.select_list = []
         log_info(
-            f'[ÊÐ³¡¹ýÂË] {MARKET_FILTER_INDEX}½ü{MARKET_FILTER_LOOKBACK_DAYS}ÈÕÊÕÒæÂÊ={hs300_mom:.2f}% '
-            f'< {MARKET_FILTER_ABS_RETURN_THRESHOLD:.2f}%£¬ÅÐ¶¨Õðµ´£¬Ä¿±ê²ÖÎ»½µÎª0'
+            f'[ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½] {MARKET_FILTER_INDEX}ï¿½ï¿½{MARKET_FILTER_LOOKBACK_DAYS}ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½={hs300_mom:.2f}% '
+            f'< {MARKET_FILTER_ABS_RETURN_THRESHOLD:.2f}%ï¿½ï¿½ï¿½Ð¶ï¿½ï¿½ðµ´£ï¿½Ä¿ï¿½ï¿½ï¿½Î»ï¿½ï¿½Îª0'
         )
-        log_info(f'[{today}]µÃ·ÖÅÅÐò½á¹û:\n{score_df}')
-        log_info(f'[{today}]Ñ¡ÖÐµÄETF: {gvar.select_list}')
+        log_info(f'[{today}]ï¿½Ã·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½:\n{score_df}')
+        log_info(f'[{today}]Ñ¡ï¿½Ðµï¿½ETF: {gvar.select_list}')
         return
 
-    # Ö»ÂòÈë¡¸¶¯Á¿Î´³¬¹ý¸÷±êµÄ×ÔÉíãÐÖµ¡¹µÄ ETF£º×Ô¸ß·ÖÏòÏÂÌø¹ý³¬ãÐ£¬Ö±ÖÁ´ÕÂú SELECT_NUM
+    # Ö»ï¿½ï¿½ï¿½ë¡¸ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ ETFï¿½ï¿½ï¿½Ô¸ß·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð£ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ SELECT_NUM
     select_list = []
     skipped_over_ceiling = []
     stop_sold_today = _trs_stop_sold_codes(today)
@@ -996,27 +996,27 @@ def calculate_etf_scores(ContextInfo):
             break
     if skipped_over_ceiling:
         log_info(
-            '[ÂÖ¶¯É¸Ñ¡] ¶¯Á¿>µ¥±êµÄãÐ²»Âò: '
-            + '; '.join(f'{c} ¶¯{mom:.1f}>ãÐ{cap}' for c, mom, cap in skipped_over_ceiling)
+            '[ï¿½Ö¶ï¿½É¸Ñ¡] ï¿½ï¿½ï¿½ï¿½>ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð²ï¿½ï¿½ï¿½: '
+            + '; '.join(f'{c} ï¿½ï¿½{mom:.1f}>ï¿½ï¿½{cap}' for c, mom, cap in skipped_over_ceiling)
         )
     if skipped_stop_sold:
         log_info(
-            '[ÂÖ¶¯É¸Ñ¡] µ±ÈÕÒÑ¸ú×ÙÖ¹ËðÂô³ö£¬²»ÔÙÂò»Ø: '
+            '[ï¿½Ö¶ï¿½É¸Ñ¡] ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¸ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½: '
             + ', '.join(skipped_stop_sold)
         )
     gvar.select_list = select_list
     if len(select_list) < SELECT_NUM:
         log_info(
-            f'[{today}] Î´Ñ¡Âú {SELECT_NUM} Ö»£¨¶àÊý¶¯Á¿ÒÑ³¬¸÷±êµÄãÐÖµ»òÊý¾Ý²»×ã£©£¬Êµ¼ÊÄ¿±ê: {gvar.select_list}'
+            f'[{today}] Î´Ñ¡ï¿½ï¿½ {SELECT_NUM} Ö»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½Ý²ï¿½ï¿½ã£©ï¿½ï¿½Êµï¿½ï¿½Ä¿ï¿½ï¿½: {gvar.select_list}'
         )
 
-    log_info(f'[{today}]µÃ·ÖÅÅÐò½á¹û:\n{score_df}')
-    log_info(f'[{today}]Ñ¡ÖÐµÄETF: {gvar.select_list}')
+    log_info(f'[{today}]ï¿½Ã·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½:\n{score_df}')
+    log_info(f'[{today}]Ñ¡ï¿½Ðµï¿½ETF: {gvar.select_list}')
 
 
 def _backtest_bar_close(price_dict, code):
     '''
-    »Ø²âÖÐÈ¡ 5m close¡£ÎÞÊý¾Ý»ò¿Õ±í·µ»Ø None£»ÓÐÊý¾ÝÊ±ÓÃ iloc[-1]£¨Óë count ¸ùÖÐ×îºóÒ»¸ù¶ÔÆë end_time£©¡£
+    ï¿½Ø²ï¿½ï¿½ï¿½È¡ 5m closeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý»ï¿½Õ±ï¿½ï¿½ï¿½ï¿½ï¿½ Noneï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ iloc[-1]ï¿½ï¿½ï¿½ï¿½ count ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ end_timeï¿½ï¿½ï¿½ï¿½
     '''
     ent = price_dict.get(code)
     if ent is None:
@@ -1035,7 +1035,7 @@ def _backtest_bar_close(price_dict, code):
 
 def _backtest_bar_field(price_dict, code, field):
     '''
-    »Ø²âÖÐÈ¡Ö¸¶¨×Ö¶ÎµÄ 5m K ¼Û¸ñ¡£ÈÕ K Ö÷Í¼ÂÖ¶¯Ê±£¬ÐÐÇéÒÑÃª¶¨µ½ STRATEGY_TRADETIME¡£
+    ï¿½Ø²ï¿½ï¿½ï¿½È¡Ö¸ï¿½ï¿½ï¿½Ö¶Îµï¿½ 5m K ï¿½Û¸ï¿½ï¿½ï¿½ K ï¿½ï¿½Í¼ï¿½Ö¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãªï¿½ï¿½ï¿½ï¿½ STRATEGY_TRADETIMEï¿½ï¿½
     '''
     ent = price_dict.get(code)
     if ent is None:
@@ -1054,8 +1054,8 @@ def _backtest_bar_field(price_dict, code, field):
 
 def _backtest_rotation_buy_price(price_dict, code):
     '''
-    »Ø²âÂÖ¶¯ÂòÈëÓÃ½»Ò×Ê±µã¼Û¸ñ¹ÀËã¹ÉÊý£ºÓÅÏÈÈ¡ 09:40 Õâ¸ù 5m K µÄ open£¬
-    ±ÜÃâÓÃ¸Ã K Î´À´ close ËãÁ¿µ¼ÖÂ¹ñÌ¨°´½»Ò×Ê±µã¼ÛÐ£ÑéÊ±×Ê½ð²»×ã¡£
+    ï¿½Ø²ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Û¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ 09:40 ï¿½ï¿½ï¿½ 5m K ï¿½ï¿½ openï¿½ï¿½
+    ï¿½ï¿½ï¿½ï¿½ï¿½Ã¸ï¿½ K Î´ï¿½ï¿½ close ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¹ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ð£ï¿½ï¿½Ê±ï¿½Ê½ï¿½ï¿½ã¡£
     '''
     px = _backtest_bar_field(price_dict, code, 'open')
     if px is not None and px > 0:
@@ -1064,13 +1064,13 @@ def _backtest_rotation_buy_price(price_dict, code):
 
 
 def _live_has_pending_strategy_sells_for_codes(code_set):
-    '''±¾²ßÂÔ¶ÔÉÏÊö´úÂëÊÇ·ñ´æÔÚÎ´È«²¿³É½»µÄÂô³öÎ¯ÍÐ£¨ÓÃÓÚÂÖ¶¯ÏÈÂôºóÂòµÈ´ý£©¡£Òì³£Ê±·µ»Ø None ±íÊ¾Î´Öª¡£'''
+    '''ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½Î´È«ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î¯ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ì³£Ê±ï¿½ï¿½ï¿½ï¿½ None ï¿½ï¿½Ê¾Î´Öªï¿½ï¿½'''
     if not code_set:
         return False
     try:
         order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
     except Exception as e:
-        log_info('ÊµÅÌÂÖ¶¯£º²éÑ¯Î¯ÍÐÁÐ±íÊ§°Ü %s' % e)
+        log_info('Êµï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯Î¯ï¿½ï¿½ï¿½Ð±ï¿½Ê§ï¿½ï¿½ %s' % e)
         return None
     if not order_list:
         return False
@@ -1098,8 +1098,8 @@ def _live_has_pending_strategy_sells_for_codes(code_set):
 
 def _oss_rotation_buy_budget(account, sell_proceeds_est):
     '''
-    OSS ÕË±¾ÂÖ¶¯ÂòÈëÔ¤Ëã£ºmin(¹ñÌ¨ m_dAvailable, OSS._available_cash + ±¾ÂÖÔ¤¹ÀÂô³ö¶î)¡£
-    ²»µÈ deal_callback Ë¢ÐÂÕË±¾£»¹ñÌ¨¸ü´óÊ±ÈÔÒÔ OSS ÕË±¾¿Ú¾¶ÎªÉÏÏÞ¡£
+    OSS ï¿½Ë±ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ã£ºmin(ï¿½ï¿½Ì¨ m_dAvailable, OSS._available_cash + ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)ï¿½ï¿½
+    ï¿½ï¿½ï¿½ï¿½ deal_callback Ë¢ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ OSS ï¿½Ë±ï¿½ï¿½Ú¾ï¿½Îªï¿½ï¿½ï¿½Þ¡ï¿½
     '''
     try:
         oss_cash = max(0.0, float(getattr(gvar, 'strategy_available_cash', ACCOUNT_MONEY)))
@@ -1122,7 +1122,7 @@ def _oss_rotation_buy_budget(account, sell_proceeds_est):
 
 
 def _live_wait_after_rotation_sells(sold_codes_set):
-    '''ÂÖ¶¯·¢ÂôºóµÈ´ý£ºÖ±ÖÁÉÏÊö´úÂëÎÞÎ´½áÂôµ¥»ò³¬Ê±£¬ÔÙ¸ø m_dAvailable Ò»µãÊ±¼äºóÂòÈë¡£'''
+    '''ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ù¸ï¿½ m_dAvailable Ò»ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë¡£'''
     if gvar.is_backtest:
         return
     if not sold_codes_set:
@@ -1147,22 +1147,22 @@ def _live_wait_after_rotation_sells(sold_codes_set):
     while ttime.time() < deadline:
         pending = _live_has_pending_strategy_sells_for_codes(sold_codes_set)
         if pending is None:
-            log_info('ÊµÅÌÂÖ¶¯£ºÎ¯ÍÐ²éÑ¯²»¿ÉÓÃ£¬¶îÍâµÈ´ý 3s ºó°´µ±Ç°¿ÉÓÃÂòÈë')
+            log_info('Êµï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½Î¯ï¿½Ð²ï¿½Ñ¯ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½È´ï¿½ 3s ï¿½ó°´µï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
             ttime.sleep(3.0)
             return
         if not pending:
             ttime.sleep(0.2)
-            log_info('ÊµÅÌÂÖ¶¯£º±¾²ßÂÔ¶ÔÉÏÊö±êµÄµÄÂôµ¥ÒÑÁË½á»òÒÑÎÞ¹Òµ¥£¬¼ÌÐø°´¿ÉÓÃ×Ê½ðÂòÈë')
+            log_info('Êµï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Äµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë½ï¿½ï¿½ï¿½ï¿½ï¿½Þ¹Òµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½ï¿½')
             return
         if not logged:
             log_info(
-                'ÊµÅÌÂÖ¶¯£º¼ì²âµ½Î´½áÂôµ¥£¬ÂÖÑ¯µÈ´ý£¨×î³¤ %.0fs£¬Ã¿ %.1fs ²éÒ»´Î£©¡­'
+                'Êµï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½âµ½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯ï¿½È´ï¿½ï¿½ï¿½ï¿½î³¤ %.0fsï¿½ï¿½Ã¿ %.1fs ï¿½ï¿½Ò»ï¿½Î£ï¿½ï¿½ï¿½'
                 % (max_wait, poll)
             )
             logged = True
         ttime.sleep(poll)
     log_info(
-        'ÊµÅÌÂÖ¶¯£ºµÈ´ýÂôµ¥½áÊøÒÑ´ï %.0fs£¬ÈÔ½«°´µ±Ç° m_dAvailable ÏÂÂòµ¥£¨ÈôÂôÎ´È«³É¿ÉÄÜ×Ê½ðÈÔ²»×ã£©'
+        'Êµï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ´ï¿½ %.0fsï¿½ï¿½ï¿½Ô½ï¿½ï¿½ï¿½ï¿½ï¿½Ç° m_dAvailable ï¿½ï¿½ï¿½òµ¥£ï¿½ï¿½ï¿½ï¿½ï¿½Î´È«ï¿½É¿ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ï¿½Ô²ï¿½ï¿½ã£©'
         % max_wait
     )
     ttime.sleep(0.2)
@@ -1170,7 +1170,7 @@ def _live_wait_after_rotation_sells(sold_codes_set):
 
 def execute_rotation_trade(ContextInfo):
     '''
-    Ö´ÐÐÂÖ¶¯½»Ò×£¨Ö¹ËðÓÉ handlebar Ã¿ K / ÊµÅÌ¶¨Ê±Æ÷µ¥¶À¼ì²é£©
+    Ö´ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½×£ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ handlebar Ã¿ K / Êµï¿½Ì¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½é£©
     '''
     reload_strategy_position_from_oss()
     _batch = _oss_live_tradelog_batch_begin()
@@ -1184,10 +1184,10 @@ def execute_rotation_trade(ContextInfo):
 def _execute_rotation_trade_core(ContextInfo):
     today = timetag_to_datetime(ContextInfo.get_bar_timetag(ContextInfo.barpos), '%Y%m%d')
     
-    # ¼ÆËãºòÑ¡³ØËùÓÐETFµÄ¶¯Á¿µÃ·Ö²¢Ñ¡ÔñÇ°SELECT_NUM¸öETF
+    # ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ETFï¿½Ä¶ï¿½ï¿½ï¿½ï¿½Ã·Ö²ï¿½Ñ¡ï¿½ï¿½Ç°SELECT_NUMï¿½ï¿½ETF
     calculate_etf_scores(ContextInfo)
     
-    # ³Ö²Ö£º»Ø²âÓÃ QMT ´éºÏÕË»§£»ÊµÅÌ OSS Ä£Ê½½öÓÃ position.json ÕË±¾£¨²»¶Á¹ñÌ¨£©
+    # ï¿½Ö²Ö£ï¿½ï¿½Ø²ï¿½ï¿½ï¿½ QMT ï¿½ï¿½ï¿½ï¿½Ë»ï¿½ï¿½ï¿½Êµï¿½ï¿½ OSS Ä£Ê½ï¿½ï¿½ï¿½ï¿½ position.json ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½
     if gvar.is_backtest:
         position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
         position_dict = {
@@ -1234,9 +1234,9 @@ def _execute_rotation_trade_core(ContextInfo):
 
     if momentum_drop_hold_codes:
         log_info(
-            '[³Ö²Ö¶¯Á¿ÏÂ½µÍË³ö] '
+            '[ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½] '
             + '; '.join(
-                '%s µ±Ç°%.2f Ç°ÈÕ%.2f delta=%.2f < %.2f'
+                '%s ï¿½ï¿½Ç°%.2f Ç°ï¿½ï¿½%.2f delta=%.2f < %.2f'
                 % (
                     c,
                     float(gvar.momentum_by_code.get(c)),
@@ -1251,7 +1251,7 @@ def _execute_rotation_trade_core(ContextInfo):
         stop_sold_today = _trs_stop_sold_codes(today)
         if getattr(gvar, 'market_filter_is_range', False):
             gvar.select_list = []
-            log_info(f'[³Ö²Ö¶¯Á¿ÏÂ½µÍË³ö] ÊÐ³¡Õðµ´¹ýÂËÉúÐ§£¬Ä¿±ê´Ó {old_select} µ÷ÕûÎª¿Õ²Ö')
+            log_info(f'[ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½] ï¿½Ð³ï¿½ï¿½ðµ´¹ï¿½ï¿½ï¿½ï¿½ï¿½Ð§ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ {old_select} ï¿½ï¿½ï¿½ï¿½Îªï¿½Õ²ï¿½')
         else:
             try:
                 top_n = max(1, int(MOMENTUM_REPLACEMENT_TOP_N))
@@ -1276,20 +1276,20 @@ def _execute_rotation_trade_core(ContextInfo):
             gvar.select_list = new_select
             if replacement_pool:
                 log_info(
-                    '[³Ö²Ö¶¯Á¿ÏÂ½µÍË³ö] Ìæ´ú³Ø=¶¯Á¿Ç°%d£¬°´ momentum_delta ×î´óÇÒ>0Ñ¡Ôñ: %s'
+                    '[ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½] ï¿½ï¿½ï¿½ï¿½ï¿½=ï¿½ï¿½ï¿½ï¿½Ç°%dï¿½ï¿½ï¿½ï¿½ momentum_delta ï¿½ï¿½ï¿½ï¿½ï¿½>0Ñ¡ï¿½ï¿½: %s'
                     % (top_n, '; '.join('%s delta=%.2f' % (c, d) for c, d in replacement_pool))
                 )
-            log_info(f'[³Ö²Ö¶¯Á¿ÏÂ½µÍË³ö] Ä¿±ê´Ó {old_select} µ÷ÕûÎª {gvar.select_list}')
+            log_info(f'[ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½Ë³ï¿½] Ä¿ï¿½ï¿½ï¿½ {old_select} ï¿½ï¿½ï¿½ï¿½Îª {gvar.select_list}')
     elif getattr(gvar, 'market_filter_is_range', False):
         gvar.select_list = []
-        log_info('[ÊÐ³¡¹ýÂË] Õðµ´ÆÚ²»ÐÂ¿ª²Ö£¬Ä¿±ê³Ö²ÖÎª¿Õ')
+        log_info('[ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½] ï¿½ï¿½ï¿½Ú²ï¿½ï¿½Â¿ï¿½ï¿½Ö£ï¿½Ä¿ï¿½ï¿½Ö²ï¿½Îªï¿½ï¿½')
     
-    log_info(f'µ±Ç°³Ö²Ö: {hold_list}')
-    log_info(f'Ä¿±ê³Ö²Ö: {gvar.select_list}')
+    log_info(f'ï¿½ï¿½Ç°ï¿½Ö²ï¿½: {hold_list}')
+    log_info(f'Ä¿ï¿½ï¿½Ö²ï¿½: {gvar.select_list}')
     
-    # »ñÈ¡×îÐÂÐÐÇéÊý¾Ý£¨Ö»ÐèºòÑ¡³Ø£¬Ö»Âô²ßÂÔ³ØÄÚµÄETF£©
+    # ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý£ï¿½Ö»ï¿½ï¿½ï¿½Ñ¡ï¿½Ø£ï¿½Ö»ï¿½ï¿½ï¿½ï¿½ï¿½Ô³ï¿½ï¿½Úµï¿½ETFï¿½ï¿½
     if gvar.is_backtest:
-        # »Ø²â£ºÂÖ¶¯Ãª¶¨ STRATEGY_TRADETIME£¬ÂòÈëÓÃ¸Ã 5m K µÄ open ¹ÀËãºÍÎ¯ÍÐ
+        # ï¿½Ø²â£ºï¿½Ö¶ï¿½Ãªï¿½ï¿½ STRATEGY_TRADETIMEï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¸ï¿½ 5m K ï¿½ï¿½ open ï¿½ï¿½ï¿½ï¿½ï¿½Î¯ï¿½ï¿½
         rot_end = _rotation_backtest_price_end_time(ContextInfo)
         price_dict_bt = ContextInfo.get_market_data_ex(fields=['open', 'close'], stock_code=CODE_LIST, period='5m',
                                                 end_time=rot_end, count=1, dividend_type=ContextInfo.dividend_type, fill_data=True, subscribe=True)
@@ -1297,13 +1297,13 @@ def _execute_rotation_trade_core(ContextInfo):
     else:
         price_dict = ContextInfo.get_full_tick(CODE_LIST)
     
-    # Ö»Âô³ö²ßÂÔ³ØÄÚ¡¢ÇÒ²»ÔÚÄ¿±ê³Ö²ÖÄÚµÄETF£»·Ç²ßÂÔ³Ø³Ö²Ö±£Áô²»Âô
+    # Ö»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô³ï¿½ï¿½Ú¡ï¿½ï¿½Ò²ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½Ö²ï¿½ï¿½Úµï¿½ETFï¿½ï¿½ï¿½Ç²ï¿½ï¿½Ô³Ø³Ö²Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     sell_volume = 0
     sell_proceeds_est = 0.0
     sold_codes_for_wait = set()
     for code in hold_list:
         if code not in CODE_LIST:
-            log_info(f'[{code}] ·Ç²ßÂÔ³Ø³Ö²Ö£¬±£Áô')
+            log_info(f'[{code}] ï¿½Ç²ï¿½ï¿½Ô³Ø³Ö²Ö£ï¿½ï¿½ï¿½ï¿½ï¿½')
             continue
         cap = MOMENTUM_CEILING_BY_CODE.get(code, MOMENTUM_CEILING)
         mom = gvar.momentum_by_code.get(code) if isinstance(gvar.momentum_by_code, dict) else None
@@ -1311,23 +1311,23 @@ def _execute_rotation_trade_core(ContextInfo):
         momentum_drop = code in momentum_drop_hold_codes
         should_sell = (code not in gvar.select_list) or overheat or momentum_drop
         if not should_sell:
-            log_info(f'¼ÌÐø³ÖÓÐ[{code}]')
+            log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½[{code}]')
             continue
         if overheat:
-            log_info(f'[{code}] ¶¯Á¿{float(mom):.2f} > µ¥±êµÄãÐÖµ{cap}£¬ÂÖ¶¯Âô³ö')
+            log_info(f'[{code}] ï¿½ï¿½ï¿½ï¿½{float(mom):.2f} > ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµ{cap}ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½')
         if momentum_drop:
             prev_mom = gvar.prev_momentum_by_code.get(code)
             log_info(
-                f'[{code}] ³Ö²Ö¶¯Á¿ÏÂ½µ delta={float(mom) - float(prev_mom):.2f} < {float(MOMENTUM_DROP_EXIT_THRESHOLD):.2f}£¬ÂÖ¶¯Âô³ö'
+                f'[{code}] ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½ delta={float(mom) - float(prev_mom):.2f} < {float(MOMENTUM_DROP_EXIT_THRESHOLD):.2f}ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½'
             )
         if code not in price_dict or price_dict[code] is None:
-            log_info(f'Ìø¹ýÂô³ö [{code}]£ºÎÞÐÐÇéÊý¾Ý')
+            log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
             continue
         volume = position_dict[code]['volume']
         if gvar.is_backtest:
             price = _backtest_bar_close(price_dict, code)
             if price is None:
-                log_info(f'Ìø¹ýÂô³ö [{code}]£ºµ±Ç° bar ÎÞÊÕÅÌ¼Û')
+                log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½ï¿½ï¿½Ç° bar ï¿½ï¿½ï¿½ï¿½ï¿½Ì¼ï¿½')
                 continue
         else:
             price = price_dict[code]['lastPrice']
@@ -1339,15 +1339,15 @@ def _execute_rotation_trade_core(ContextInfo):
             except (TypeError, ValueError):
                 pass
             if momentum_drop:
-                tag = ' ³Ö²Ö¶¯Á¿ÏÂ½µ'
+                tag = ' ï¿½Ö²Ö¶ï¿½ï¿½ï¿½ï¿½Â½ï¿½'
             elif overheat:
-                tag = ' ³¬ãÐÖµ'
+                tag = ' ï¿½ï¿½ï¿½ï¿½Öµ'
             else:
-                tag = ' ÂÖ¶¯»»²Ö'
+                tag = ' ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½'
             sell_tag = tag
             if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False):
-                sell_tag = tag + ' positionÕË±¾È«²Ö'
-            msg = f'Âô³ö [{code}] {volume} ·Ý£¬×îÐÂ¼Û¸ñ: {price:.3f}{sell_tag}'
+                sell_tag = tag + ' positionï¿½Ë±ï¿½È«ï¿½ï¿½'
+            msg = f'ï¿½ï¿½ï¿½ï¿½ [{code}] {volume} ï¿½Ý£ï¿½ï¿½ï¿½ï¿½Â¼Û¸ï¿½: {price:.3f}{sell_tag}'
             log_info(msg)
             uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
             passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, code,
@@ -1359,46 +1359,46 @@ def _execute_rotation_trade_core(ContextInfo):
         if gvar.is_backtest:
             sec = float(BACKTEST_POST_SELL_SLEEP_SEC)
             if sell_proceeds_est > 0:
-                log_info('»Ø²âÂÖ¶¯£º±¾ÂÖÃûÒåÂô³öºÏ¼ÆÔ¼ %.2f Ôª£¬µÈ´ý %.1fs ºóÔÙÓÃ¿ÉÓÃ×Ê½ðÎ¯ÍÐÂòÈë' % (sell_proceeds_est, sec))
+                log_info('ï¿½Ø²ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¼ï¿½Ô¼ %.2f Ôªï¿½ï¿½ï¿½È´ï¿½ %.1fs ï¿½ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½Ê½ï¿½Î¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' % (sell_proceeds_est, sec))
             else:
-                log_info('»Ø²âÂÖ¶¯£ºµÈ´ý %.1fs ºóÔÙÓÃ¿ÉÓÃ×Ê½ðÎ¯ÍÐÂòÈë' % sec)
+                log_info('ï¿½Ø²ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½È´ï¿½ %.1fs ï¿½ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½Ê½ï¿½Î¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½' % sec)
             ttime.sleep(sec)
         else:
             _live_wait_after_rotation_sells(sold_codes_for_wait)
     
-    # ÂòÈëÄ¿±ê³Ö²ÖµÄETF
+    # ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½Ö²Öµï¿½ETF
     buy_list = [code for code in gvar.select_list if code not in hold_list]
     if buy_list and rotation_started_empty:
         buy_list = _filter_empty_buy_delta(buy_list)
         if not buy_list and gvar.select_list:
-            log_info('[¿Õ²ÖÂò½ø] Ä¿±ê±êµÄ¾ùÎ´Í¨¹ý momentum_delta>%.2f£¬±¾ÂÖ²»¿ª²Ö' % _empty_buy_min_delta())
+            log_info('[ï¿½Õ²ï¿½ï¿½ï¿½ï¿½] Ä¿ï¿½ï¿½ï¿½Ä¾ï¿½Î´Í¨ï¿½ï¿½ momentum_delta>%.2fï¿½ï¿½ï¿½ï¿½ï¿½Ö²ï¿½ï¿½ï¿½ï¿½ï¿½' % _empty_buy_min_delta())
     elif buy_list and BUY_REQUIRE_MOMENTUM_DELTA_POSITIVE:
         eligible_buy_list = []
         for code in buy_list:
             delta = _momentum_delta_for_code(code)
             if delta is not None and delta <= 0:
-                log_info(f'Ìø¹ýÂòÈë [{code}]£ºmomentum_delta={delta} <= 0£¬¶¯Á¿Î´¼ÌÐøÉÏÉý')
+                log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½momentum_delta={delta} <= 0ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
                 continue
             if delta is None:
                 log_info(
-                    f'ÂòÈë [{code}]£ºmomentum_delta ²»¿ÉÓÃ£¨¶àÎªÈÕÏß²»×ã N_DAYS+1£©£¬'
-                    f'²»À¹½ØÏÂµ¥£»ÈôÐèÑÏ¸ñ delta>0 Çë±£Ö¤ÀúÊ·³¤¶È'
+                    f'ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½momentum_delta ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ß²ï¿½ï¿½ï¿½ N_DAYS+1ï¿½ï¿½ï¿½ï¿½'
+                    f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¸ï¿½ delta>0 ï¿½ë±£Ö¤ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½'
                 )
             eligible_buy_list.append(code)
         buy_list = eligible_buy_list
         
     if len(buy_list) > 0:
-        # »ñÈ¡ÕË»§ÐÅÏ¢
+        # ï¿½ï¿½È¡ï¿½Ë»ï¿½ï¿½ï¿½Ï¢
         account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
-        # È·¶¨²ßÂÔÕ¼ÓÃ×Ê½ð£¬ÓÉÓÚ·ÑÂÊ¡¢»¬µã¡¢³·µ¥ÔÙÏÂµ¥µÈÓ°Ïì£¬½¨Òé²»Òª100%Âú²Ö
+        # È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½ï¿½ï¿½Ê½ï¿½ï¿½ï¿½ï¿½Ú·ï¿½ï¿½Ê¡ï¿½ï¿½ï¿½ï¿½ã¡¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½ï¿½ï¿½Ó°ï¿½ì£¬ï¿½ï¿½ï¿½é²»Òª100%ï¿½ï¿½ï¿½ï¿½
         if gvar.is_backtest:
             try:
                 base_avail = float(account.m_dAvailable)
             except (TypeError, ValueError):
                 base_avail = 0.0
-            log_info('»Ø²âÂÖ¶¯£ºÂòÈë°´Âô³öºó¿ÉÓÃ×Ê½ð m_dAvailable=%.2f£¨¡ÁÏµÊý %.4f£©' % (base_avail, BACKTEST_ROTATION_BUY_CASH_FACTOR))
+            log_info('ï¿½Ø²ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë°´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½ m_dAvailable=%.2fï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ %.4fï¿½ï¿½' % (base_avail, BACKTEST_ROTATION_BUY_CASH_FACTOR))
             cash = BACKTEST_ROTATION_BUY_CASH_FACTOR * base_avail
-            # Æ½¾ù·ÖÅä×Ê½ð
+            # Æ½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê½ï¿½
             cash_per_code = cash / len(buy_list) 
         else:
             if getattr(gvar, 'use_oss_for_state', False):
@@ -1408,8 +1408,8 @@ def _execute_rotation_trade_core(ContextInfo):
                 cash = 0.999 * max(0.0, live_budget)
                 cash_per_code = cash / max(len(buy_list), 1)
                 log_info(
-                    'OSSÕË±¾ÂÖ¶¯ÂòÈë£ºOSSÏÖ½ð=%.2f + Ô¤¹ÀÂô³ö=%.2f = ÕË±¾Ô¤Ëã%.2f£»'
-                    '¹ñÌ¨¿ÉÓÃ=%.2f ¡ú È¡ min ºó¡Á0.999=%.2f£¬%d Ö»Ã¿Ö» %.2f'
+                    'OSSï¿½Ë±ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½ë£ºOSSï¿½Ö½ï¿½=%.2f + Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½=%.2f = ï¿½Ë±ï¿½Ô¤ï¿½ï¿½%.2fï¿½ï¿½'
+                    'ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½ï¿½=%.2f ï¿½ï¿½ È¡ min ï¿½ï¿½ï¿½0.999=%.2fï¿½ï¿½%d Ö»Ã¿Ö» %.2f'
                     % (
                         oss_cash, proceeds, ledger_budget,
                         broker_avail, cash, len(buy_list), cash_per_code,
@@ -1435,7 +1435,7 @@ def _execute_rotation_trade_core(ContextInfo):
             if gvar.is_backtest:
                 price = _backtest_rotation_buy_price(price_dict, code)
                 if price is None:
-                    log_info(f'Ìø¹ýÂòÈë [{code}]£ºµ±Ç° bar ÎÞ½»Ò×Ê±µã¼Û¸ñ')
+                    log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ [{code}]ï¿½ï¿½ï¿½ï¿½Ç° bar ï¿½Þ½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Û¸ï¿½')
                     continue
             else:
                 price = price_dict[code]['lastPrice']
@@ -1460,14 +1460,14 @@ def _execute_rotation_trade_core(ContextInfo):
             if volume >= 100:
                 if gvar.is_backtest and px > 0:
                     pr_buy, px_buy = PRTYPE_FIXED, round(px, 3)
-                    way = f'»Ø²âÖ¸¶¨¼Û{px_buy:.3f}'
+                    way = f'ï¿½Ø²ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½{px_buy:.3f}'
                 else:
                     pr_buy, px_buy = PRTYPE_OPPOSITEBEST, -1
-                    way = '¶Ô·½×îÓÅ¼Û'
+                    way = 'ï¿½Ô·ï¿½ï¿½ï¿½ï¿½Å¼ï¿½'
                 buy_note = ''
                 if not gvar.is_backtest and getattr(gvar, 'use_oss_for_state', False):
-                    buy_note = ' position._available_cashÈ«²Ö'
-                msg = f'ÂòÈë [{code}] {volume} ·Ý£¬×îÐÂ¼Û¸ñ: {price:.3f} Î¯ÍÐ:{way}{buy_note}'
+                    buy_note = ' position._available_cashÈ«ï¿½ï¿½'
+                msg = f'ï¿½ï¿½ï¿½ï¿½ [{code}] {volume} ï¿½Ý£ï¿½ï¿½ï¿½ï¿½Â¼Û¸ï¿½: {price:.3f} Î¯ï¿½ï¿½:{way}{buy_note}'
                 log_info(msg)
                 uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
                 passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, 
@@ -1483,20 +1483,20 @@ def _execute_rotation_trade_core(ContextInfo):
 
 def get_previous_nth_trading_date(ContextInfo, date, n=1):
     '''
-    »ñÈ¡ÈÕÆÚdate(¿ÉÄÜÎª·Ç½»Ò×ÈÕ)ÍùÇ°µÄµÚn¸ö½»Ò×ÈÕ
-    n=1£ºÉÏÒ»¸ö½»Ò×ÈÕ£¬Èç¹ûdateÊÇÖÜÄ©£¬ÔòÉÏÒ»¸ö½»Ò×ÈÕÊÇÖÜÎå£»
-    n=2£ºÍùÇ°µÄµÚ2¸ö½»Ò×ÈÕ£¬Ò²¾ÍÊÇÉÏÒ»¸ö½»Ò×ÈÕµÄÉÏÒ»¸ö½»Ò×ÈÕ¡£
-    ÒÔ´ËÀàÍÆ...
+    ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½date(ï¿½ï¿½ï¿½ï¿½Îªï¿½Ç½ï¿½ï¿½ï¿½ï¿½ï¿½)ï¿½ï¿½Ç°ï¿½Äµï¿½nï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    n=1ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ£ï¿½ï¿½ï¿½ï¿½dateï¿½ï¿½ï¿½ï¿½Ä©ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½å£»
+    n=2ï¿½ï¿½ï¿½ï¿½Ç°ï¿½Äµï¿½2ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ£ï¿½Ò²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Õ¡ï¿½
+    ï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½...
     '''
     
     if n < 1:
         return date
     
-    # »ñÈ¡ÍêÕûµÄ½»Ò×ÈÕÐòÁÐ
+    # ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ä½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     date_list = ContextInfo.get_market_data_ex(fields=['close'], stock_code=['000300.SH'], period='1d', 
                 end_time=date, count=n+1, dividend_type='none')['000300.SH'].index.tolist()
     
-    # Èç¹ûdateÊÇ½»Ò×ÈÕ
+    # ï¿½ï¿½ï¿½dateï¿½Ç½ï¿½ï¿½ï¿½ï¿½ï¿½
     if date == date_list[-1]:
         previous_date = date_list[0]
     else:
@@ -1507,17 +1507,17 @@ def get_previous_nth_trading_date(ContextInfo, date, n=1):
 
 def is_trading_time():
     '''
-    ÅÐ¶Ïµ±Ç°Ê±¼äÊÇ·ñÊÇ½»Ò×Ê±¼ä
+    ï¿½Ð¶Ïµï¿½Ç°Ê±ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Ç½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
     '''
-    # »ñÈ¡µ±Ç°Ê±¼ä
+    # ï¿½ï¿½È¡ï¿½ï¿½Ç°Ê±ï¿½ï¿½
     now_time = datetime.now().time()
-    # ÔçÅÌ½»Ò×Ê±¼ä
+    # ï¿½ï¿½ï¿½Ì½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
     morning_start = time(9, 30)
     morning_end = time(11, 30)
-    # ÎçÅÌ½»Ò×Ê±¼ä
+    # ï¿½ï¿½ï¿½Ì½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
     afternoon_start = time(13, 00)
     afternoon_end = time(15, 00)
-    # ÅÐ¶Ïµ±Ç°Ê±¼äÊÇ·ñÊÇ½»Ò×Ê±¼ä
+    # ï¿½Ð¶Ïµï¿½Ç°Ê±ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Ç½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½
     if (morning_start <= now_time < morning_end) or (afternoon_start <= now_time < afternoon_end):
         return True
     else:
@@ -1535,7 +1535,7 @@ def _strategy_tradetime_hhmmss():
 
 
 def _in_a_share_trading_session(hhmmss):
-    '''»¦Éî ETF ½»Ò×Ê±¶Î£¨²»º¬ÎçÐÝ£©£¬»Ø²â°´Ö÷Í¼ K ¼ì²éÖ¹ËðÊ±ÓÃ'''
+    '''ï¿½ï¿½ï¿½ï¿½ ETF ï¿½ï¿½ï¿½ï¿½Ê±ï¿½Î£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý£ï¿½ï¿½ï¿½ï¿½Ø²â°´ï¿½ï¿½Í¼ K ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Ê±ï¿½ï¿½'''
     if hhmmss < 93000 or hhmmss > 150000:
         return False
     if 113000 < hhmmss < 130000:
@@ -1544,7 +1544,7 @@ def _in_a_share_trading_session(hhmmss):
 
 
 def _should_run_rotation_backtest(today, hhmmss, is_daily_period):
-    '''»Ø²âÂÖ¶¯ÓëÊµÅÌÃ¿ÈÕÒ»´Î¶ÔÆë£º·ÖÖÓÖÜÆÚÔÚ STRATEGY_TRADETIME ºóÊ×´Î´¥·¢£»ÈÕÏßÃ¿½»Ò×ÈÕÒ»´Î'''
+    '''ï¿½Ø²ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½Êµï¿½ï¿½Ã¿ï¿½ï¿½Ò»ï¿½Î¶ï¿½ï¿½ë£ºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ STRATEGY_TRADETIME ï¿½ï¿½ï¿½×´Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½'''
     if is_daily_period:
         if gvar.bt_rotation_date == today:
             return False
@@ -1560,7 +1560,7 @@ def _should_run_rotation_backtest(today, hhmmss, is_daily_period):
 
 
 def _trs_stop_backtest_end_time(ContextInfo):
-    '''»Ø²â£ºÈ¡ 5m K µÄ end_time£»ÈÕ K Ö÷Í¼ÓÃµ±ÈÕ 15:00 ¸½½ü×îºóÒ»¸ù 5m'''
+    '''ï¿½Ø²â£ºÈ¡ 5m K ï¿½ï¿½ end_timeï¿½ï¿½ï¿½ï¿½ K ï¿½ï¿½Í¼ï¿½Ãµï¿½ï¿½ï¿½ 15:00 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ 5m'''
     barpos = getattr(ContextInfo, 'barpos', 0)
     timetag = ContextInfo.get_bar_timetag(barpos)
     period = getattr(ContextInfo, 'period', '1d')
@@ -1577,9 +1577,9 @@ def _trs_stop_backtest_end_time(ContextInfo):
 
 def _rotation_backtest_price_end_time(ContextInfo):
     '''
-    »Ø²âÂÖ¶¯Î¯ÍÐ¼Û£ºget_market_data_ex(period=5m) ÐëÖ¸¶¨ end_time£¬ÈÕ K Ö÷Í¼ÈôÊ¡ÂÔÔò³£·µ»Ø¿Õ±í¡£
-    ÈÕ K£ºÃª¶¨µ½µ±ÈÕ STRATEGY_TRADETIME£¨Èç 9:40 Ç°×îºóÒ»¸ù 5m µÄ close£©£»
-    ·ÖÖÓ K£ºÓëÖ¹ËðÒ»ÖÂ£¬Ãª¶¨µ½µ±Ç° bar Ê±¿Ì¡£
+    ï¿½Ø²ï¿½ï¿½Ö¶ï¿½Î¯ï¿½Ð¼Û£ï¿½get_market_data_ex(period=5m) ï¿½ï¿½Ö¸ï¿½ï¿½ end_timeï¿½ï¿½ï¿½ï¿½ K ï¿½ï¿½Í¼ï¿½ï¿½Ê¡ï¿½ï¿½ï¿½ò³£·ï¿½ï¿½Ø¿Õ±ï¿½ï¿½ï¿½
+    ï¿½ï¿½ Kï¿½ï¿½Ãªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ STRATEGY_TRADETIMEï¿½ï¿½ï¿½ï¿½ 9:40 Ç°ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ 5m ï¿½ï¿½ closeï¿½ï¿½ï¿½ï¿½
+    ï¿½ï¿½ï¿½ï¿½ Kï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Ò»ï¿½Â£ï¿½Ãªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç° bar Ê±ï¿½Ì¡ï¿½
     '''
     barpos = getattr(ContextInfo, 'barpos', 0)
     timetag = ContextInfo.get_bar_timetag(barpos)
@@ -1599,7 +1599,7 @@ def _trs_stop_clear(code):
 
 
 def _tick_last_low_close(tick):
-	'''get_full_tick ·µ»Ø×Ö¶ÎÒòÖÕ¶Ë¶øÒì£¬¾¡Á¿È¡ low/last'''
+	'''get_full_tick ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½ï¿½Õ¶Ë¶ï¿½ï¿½ì£¬ï¿½ï¿½ï¿½ï¿½È¡ low/last'''
 	if not tick:
 		return None, None, None
 	last = tick.get('lastPrice')
@@ -1625,8 +1625,8 @@ def _tick_last_low_close(tick):
 
 def _refresh_trs_stop_after_load(ContextInfo):
 	'''
-	ÊµÅÌ restart£ºinit ¼ÓÔØ³Ö²Öºó£¬°´ÏÖ¼ÛÖØËã trs_stop = max(OSS ¶ÁÈëÖµ, ÏÖ¼Û¡Á(1-pct/100))¡£
-	±ÜÃâ OSS ÖÐ trs_stop ÖÍºóÓÚÍ£²ßÂÔÇ°ÄÚ´æÌ§Éý£¬µ¼ÖÂÖØÆôºó±£»¤ÈõÓÚÉè¶¨»Ø³·¡£
+	Êµï¿½ï¿½ restartï¿½ï¿½init ï¿½ï¿½ï¿½Ø³Ö²Öºó£¬°ï¿½ï¿½Ö¼ï¿½ï¿½ï¿½ï¿½ï¿½ trs_stop = max(OSS ï¿½ï¿½ï¿½ï¿½Öµ, ï¿½Ö¼Û¡ï¿½(1-pct/100))ï¿½ï¿½
+	ï¿½ï¿½ï¿½ï¿½ OSS ï¿½ï¿½ trs_stop ï¿½Íºï¿½ï¿½ï¿½Í£ï¿½ï¿½ï¿½ï¿½Ç°ï¿½Ú´ï¿½Ì§ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ó±£»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½è¶¨ï¿½Ø³ï¿½ï¿½ï¿½
 	'''
 	if gvar.is_backtest:
 		return
@@ -1644,14 +1644,14 @@ def _refresh_trs_stop_after_load(ContextInfo):
 			fields=['close'], stock_code=candidates, period=TRS_STOP_BAR_PERIOD,
 			end_time=end_time, count=1, dividend_type=div_tp, fill_data=True, subscribe=True)
 	except Exception as e:
-		log_info('[Ö¹Ëð] init È¡ %s K Ê§°Ü end=%s: %s' % (TRS_STOP_BAR_PERIOD, end_time, e))
+		log_info('[Ö¹ï¿½ï¿½] init È¡ %s K Ê§ï¿½ï¿½ end=%s: %s' % (TRS_STOP_BAR_PERIOD, end_time, e))
 		price_dict = None
 	if price_dict is None:
 		try:
 			use_tick = True
 			price_dict = ContextInfo.get_full_tick(candidates)
 		except Exception as e:
-			log_info('[Ö¹Ëð] init tick È¡¼ÛÊ§°Ü: %s' % e)
+			log_info('[Ö¹ï¿½ï¿½] init tick È¡ï¿½ï¿½Ê§ï¿½ï¿½: %s' % e)
 			return
 	for code in candidates:
 		pct = _trs_stop_pct_for_code(code)
@@ -1669,7 +1669,7 @@ def _refresh_trs_stop_after_load(ContextInfo):
 					continue
 				curr_close = last
 		except Exception as e:
-			log_info('[Ö¹Ëð] init È¡¼ÛÊ§°Ü %s: %s' % (code, e))
+			log_info('[Ö¹ï¿½ï¿½] init È¡ï¿½ï¿½Ê§ï¿½ï¿½ %s: %s' % (code, e))
 			continue
 		if curr_close <= 0:
 			continue
@@ -1683,12 +1683,12 @@ def _refresh_trs_stop_after_load(ContextInfo):
 			gvar.trs_stop_by_code[code] = new_stop
 			if prev is None:
 				log_info(
-					'[Ö¹Ëð] init ÖØËã %s: trs_stop=%.4f (ÏÖ¼Û=%.4f, pct=%.1f%%, OSS ÎÞ)'
+					'[Ö¹ï¿½ï¿½] init ï¿½ï¿½ï¿½ï¿½ %s: trs_stop=%.4f (ï¿½Ö¼ï¿½=%.4f, pct=%.1f%%, OSS ï¿½ï¿½)'
 					% (code, new_stop, curr_close, pct)
 				)
 			elif new_stop > float(prev) + 1e-6:
 				log_info(
-					'[Ö¹Ëð] init ÖØËã %s: trs_stop %.4f¡ú%.4f (ÏÖ¼Û=%.4f, pct=%.1f%%)'
+					'[Ö¹ï¿½ï¿½] init ï¿½ï¿½ï¿½ï¿½ %s: trs_stop %.4fï¿½ï¿½%.4f (ï¿½Ö¼ï¿½=%.4f, pct=%.1f%%)'
 					% (code, float(prev), new_stop, curr_close, pct)
 				)
 
@@ -1704,8 +1704,8 @@ def check_trailing_stop_and_sell(ContextInfo):
 
 def _check_trailing_stop_and_sell_core(ContextInfo):
 	'''
-	¸ú×ÙÖ¹Ëð£ºÂß¼­Í¬Ç÷ÊÆÏß²ßÂÔ£¨TRS_STOP£©£¬Ä¬ÈÏ´Ó½¨²Öºó×î¸ß¼ÛÒþº¬ÃªµãÏÂÒÆ 5%¡£
-	»Ø²â/ÊµÅÌ¾ùÓÃ TRS_STOP_BAR_PERIOD£¨Ä¬ÈÏ 5m£©×îºóÒ»¸ù K µÄ low/close£»ÊµÅÌÈ¡ÊýÊ§°ÜÊ±»ØÍË tick¡£
+	ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ß¼ï¿½Í¬ï¿½ï¿½ï¿½ï¿½ï¿½ß²ï¿½ï¿½Ô£ï¿½TRS_STOPï¿½ï¿½ï¿½ï¿½Ä¬ï¿½Ï´Ó½ï¿½ï¿½Öºï¿½ï¿½ï¿½ß¼ï¿½ï¿½ï¿½ï¿½ï¿½Ãªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 5%ï¿½ï¿½
+	ï¿½Ø²ï¿½/Êµï¿½Ì¾ï¿½ï¿½ï¿½ TRS_STOP_BAR_PERIODï¿½ï¿½Ä¬ï¿½ï¿½ 5mï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ K ï¿½ï¿½ low/closeï¿½ï¿½Êµï¿½ï¿½È¡ï¿½ï¿½Ê§ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ tickï¿½ï¿½
 	'''
 	if STRATEGY_TRS_STOP_PCT is None and not TRS_STOP_PCT_BY_CODE:
 		return
@@ -1738,7 +1738,7 @@ def _check_trailing_stop_and_sell_core(ContextInfo):
 			fields=['low', 'close'], stock_code=candidates, period=TRS_STOP_BAR_PERIOD,
 			end_time=end_time, count=1, dividend_type=div_tp, fill_data=True, subscribe=True)
 	except Exception as e:
-		log_info(f'[Ö¹Ëð] È¡{TRS_STOP_BAR_PERIOD}KÊ§°Ü end={end_time}: {e}')
+		log_info(f'[Ö¹ï¿½ï¿½] È¡{TRS_STOP_BAR_PERIOD}KÊ§ï¿½ï¿½ end={end_time}: {e}')
 		price_dict = None
 	if price_dict is None:
 		if gvar.is_backtest:
@@ -1767,7 +1767,7 @@ def _check_trailing_stop_and_sell_core(ContextInfo):
 				curr_close = last
 				curr_low = low
 		except Exception as e:
-			log_info(f'[Ö¹Ëð] È¡¼ÛÊ§°Ü {code}: {e}')
+			log_info(f'[Ö¹ï¿½ï¿½] È¡ï¿½ï¿½Ê§ï¿½ï¿½ {code}: {e}')
 			continue
 
 		new_anchor = curr_close * (1.0 - pct / 100.0)
@@ -1779,9 +1779,9 @@ def _check_trailing_stop_and_sell_core(ContextInfo):
 
 		stop_px = gvar.trs_stop_by_code[code]
 		if curr_low <= stop_px:
-			msg = f'[¸ú×ÙÖ¹Ëð {pct:.1f}%] Âô³ö [{code}] {vol} ·Ý (L={curr_low:.4f} stop={stop_px:.4f})'
+			msg = f'[ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ {pct:.1f}%] ï¿½ï¿½ï¿½ï¿½ [{code}] {vol} ï¿½ï¿½ (L={curr_low:.4f} stop={stop_px:.4f})'
 			log_info(msg)
-			uoi = STRATEGY_NAME + '_Ö¹Ëð_' + datetime.now().strftime('%Y%m%d%H%M%S')
+			uoi = STRATEGY_NAME + '_Ö¹ï¿½ï¿½_' + datetime.now().strftime('%Y%m%d%H%M%S')
 			passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, PRTYPE_OPPOSITEBEST, -1, vol, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
 			_mark_trs_stop_sold(ContextInfo, code)
 			_trs_stop_clear(code)
@@ -1789,9 +1789,9 @@ def _check_trailing_stop_and_sell_core(ContextInfo):
 
 def log_info(message):
     '''
-    ÈÕÖ¾ÐÅÏ¢Êä³öº¯Êý
-    »Ø²âÄ£Ê½: Ö»´òÓ¡ÐÅÏ¢£¬²»Ð´ÈëÈÕÖ¾ÎÄ¼þ
-    ÊµÅÌÄ£Ê½: ´òÓ¡ÐÅÏ¢£¬²¢Ð´ÈëÈÕÖ¾ÎÄ¼þ£¨OSS »ò±¾µØ tradelog.txt£©
+    ï¿½ï¿½Ö¾ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    ï¿½Ø²ï¿½Ä£Ê½: Ö»ï¿½ï¿½Ó¡ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½Ä¼ï¿½
+    Êµï¿½ï¿½Ä£Ê½: ï¿½ï¿½Ó¡ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½Ä¼ï¿½ï¿½ï¿½OSS ï¿½ò±¾µï¿½ tradelog.txtï¿½ï¿½
     '''
 
     print(message)
@@ -1818,12 +1818,12 @@ def log_info(message):
                     with open(p, 'a', encoding='utf-8') as f:
                         f.write(log_message)
         except Exception as e:
-            print('Ð´ÈëÈÕÖ¾Ê§°Ü: %s' % _format_write_exception(e))
+            print('Ð´ï¿½ï¿½ï¿½ï¿½Ö¾Ê§ï¿½ï¿½: %s' % _format_write_exception(e))
 
 
 def init_strategy_files():
     '''
-    ³õÊ¼»¯²ßÂÔÂ·¾¶£ºÓÅÏÈ OSS£»Ê§°Ü»òÎ´¿ªÆôÊ±ÔÙ×ß±¾µØ»òÈ¯ÉÌ½ûÖ¹ IO Âß¼­¡£
+    ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSSï¿½ï¿½Ê§ï¿½Ü»ï¿½Î´ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ß±ï¿½ï¿½Ø»ï¿½È¯ï¿½Ì½ï¿½Ö¹ IO ï¿½ß¼ï¿½ï¿½ï¿½
     '''
     if gvar.is_backtest:
         return
@@ -1831,12 +1831,12 @@ def init_strategy_files():
     if OSS_STRATEGY_STATE_ENABLED:
         try:
             _init_oss_for_strategy()
-            oss_mode = '±¾»ú´úÀí %s' % OSS_HTTP_PROXY_URL if OSS_HTTP_PROXY_ENABLED else 'Ö±Á¬ %s' % OSS_ENDPOINT
-            log_info('[OSS] ÊµÅÌ×´Ì¬¶ÁÐ´ÒÑÆôÓÃ£¨%s£© bucket=%s key_pos=%s key_log=%s' % (
+            oss_mode = 'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ %s' % OSS_HTTP_PROXY_URL if OSS_HTTP_PROXY_ENABLED else 'Ö±ï¿½ï¿½ %s' % OSS_ENDPOINT
+            log_info('[OSS] Êµï¿½ï¿½×´Ì¬ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½Ã£ï¿½%sï¿½ï¿½ bucket=%s key_pos=%s key_log=%s' % (
                 oss_mode, OSS_BUCKET_NAME, gvar.oss_key_position, gvar.oss_key_tradelog))
             return
         except Exception as e:
-            print('[OSS] ³õÊ¼»¯Ê§°Ü£¬»ØÍËÎª·Ç OSS Âß¼­:', e)
+            print('[OSS] ï¿½ï¿½Ê¼ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ OSS ï¿½ß¼ï¿½:', e)
             gvar.use_oss_for_state = False
             gvar.oss_key_position = None
             gvar.oss_key_tradelog = None
@@ -1847,7 +1847,7 @@ def init_strategy_files():
         gvar.strategy_folder = None
         gvar.position_file = None
         gvar.tradelog_file = None
-        log_info('È¯ÉÌ½ûÖ¹ÎÄ¼þIO£¬ÒÑ¹Ø±Õ±¾µØÈÕÖ¾Óë³Ö²ÖÎÄ¼þ¶ÁÐ´£»ÊµÅÌ³Ö²ÖÒÔ OSS position.json Îª×¼')
+        log_info('È¯ï¿½Ì½ï¿½Ö¹ï¿½Ä¼ï¿½IOï¿½ï¿½ï¿½Ñ¹Ø±Õ±ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½Ö²ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Ð´ï¿½ï¿½Êµï¿½Ì³Ö²ï¿½ï¿½ï¿½ OSS position.json Îª×¼')
         return
 
     gvar.strategy_folder = os.path.join(_LOCAL_STRATEGY_ROOT, STRATEGY_NAME)
@@ -1861,8 +1861,8 @@ def init_strategy_files():
 
 def load_strategy_position(quiet=False):
     '''
-    ´ÓÎÄ¼þ¼ÓÔØ²ßÂÔ³Ö²Ö£¨È¯ÉÌ½ûÖ¹ÎÄ¼þIOÊ±²»¶ÁÎÄ¼þ£¬³Ö²ÖÓÉÐ£Ñéº¯Êý´Ó¹ñÌ¨Í¬²½£©
-    quiet=True£º´Ó OSS Ë¢ÐÂÊ±µ÷ÓÃ£»ÔÆ¶Ë JSON ÓëÉÏ´ÎÏàÍ¬Ôò²»¸²¸ÇÄÚ´æ¡¢²»´òÓ¡¡£
+    ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ø²ï¿½ï¿½Ô³Ö²Ö£ï¿½È¯ï¿½Ì½ï¿½Ö¹ï¿½Ä¼ï¿½IOÊ±ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ö²ï¿½ï¿½ï¿½Ð£ï¿½éº¯ï¿½ï¿½ï¿½Ó¹ï¿½Ì¨Í¬ï¿½ï¿½ï¿½ï¿½
+    quiet=Trueï¿½ï¿½ï¿½ï¿½ OSS Ë¢ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ã£ï¿½ï¿½Æ¶ï¿½ JSON ï¿½ï¿½ï¿½Ï´ï¿½ï¿½ï¿½Í¬ï¿½ò²»¸ï¿½ï¿½ï¿½ï¿½Ú´æ¡¢ï¿½ï¿½ï¿½ï¿½Ó¡ï¿½ï¿½
     '''
     if gvar.is_backtest:
         gvar.strategy_position = {}
@@ -1875,21 +1875,21 @@ def load_strategy_position(quiet=False):
                 if gvar.strategy_position or getattr(gvar, '_oss_position_deferred', False):
                     if not getattr(gvar, '_oss_empty_reload_warned', False):
                         log_info(
-                            '[OSS] Ë¢ÐÂÊ± %s ÈÔÎª¿Õ£¬±£ÁôÄÚ´æÕË±¾£¨´ýÖ÷Ïß³ÌÐ´Èë»ò¼ì²é OSS PUT/ÍøÂçÊÇ·ñ³É¹¦£©'
+                            '[OSS] Ë¢ï¿½ï¿½Ê± %s ï¿½ï¿½Îªï¿½Õ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß³ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ OSS PUT/ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½É¹ï¿½ï¿½ï¿½'
                             % gvar.oss_key_position
                         )
                         gvar._oss_empty_reload_warned = True
                     return
                 log_info(
-                    '[OSS] ÔÆ¶ËÉÐÎÞ position.json£¬½«ÓÃ ACCOUNT_MONEY=%.2f ³õÊ¼»¯ÕË±¾²¢³¢ÊÔ´´½¨¶ÔÏó key=%s'
+                    '[OSS] ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ï¿½ position.jsonï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ACCOUNT_MONEY=%.2f ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ key=%s'
                     % (float(ACCOUNT_MONEY), gvar.oss_key_position)
                 )
                 _seed_ledger_cash_from_account_money()
                 try:
                     save_strategy_position()
-                    log_info('[OSS] ÒÑ´´½¨³õÊ¼ position.json£¨º¬ _available_cash£©£¬ÇëÔÚ OSS ¿ØÖÆÌ¨È·ÈÏ¸Ã¶ÔÏó´æÔÚ')
+                    log_info('[OSS] ï¿½Ñ´ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ position.jsonï¿½ï¿½ï¿½ï¿½ _available_cashï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSS ï¿½ï¿½ï¿½ï¿½Ì¨È·ï¿½Ï¸Ã¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
                 except Exception as e:
-                    log_info('[OSS] ´´½¨³õÊ¼ position.json Ê§°Ü: %s' % e)
+                    log_info('[OSS] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ position.json Ê§ï¿½ï¿½: %s' % e)
                 return
             raw = json.loads(raw_text)
             new_blob = _position_blob_from_oss_raw(raw)
@@ -1899,7 +1899,7 @@ def load_strategy_position(quiet=False):
             gvar.strategy_position = {}
             gvar.trs_stop_by_code = {}
             if not isinstance(raw, dict):
-                raise ValueError('position.json ¸ù½ÚµãÐëÎª×Öµä')
+                raise ValueError('position.json ï¿½ï¿½ï¿½Úµï¿½ï¿½ï¿½Îªï¿½Öµï¿½')
             cash_meta = raw.get('_available_cash')
             if cash_meta is not None:
                 try:
@@ -1908,7 +1908,7 @@ def load_strategy_position(quiet=False):
                     gvar.strategy_available_cash = float(ACCOUNT_MONEY)
             else:
                 gvar.strategy_available_cash = float(ACCOUNT_MONEY)
-                log_info('[OSS] position.json Î´º¬ _available_cash£¬ÒÑ°´ ACCOUNT_MONEY=%.2f ³õÊ¼»¯ÕË±¾' % float(ACCOUNT_MONEY))
+                log_info('[OSS] position.json Î´ï¿½ï¿½ _available_cashï¿½ï¿½ï¿½Ñ°ï¿½ ACCOUNT_MONEY=%.2f ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ë±ï¿½' % float(ACCOUNT_MONEY))
             for code, info in raw.items():
                 if _reserved_position_key(code):
                     continue
@@ -1925,11 +1925,11 @@ def load_strategy_position(quiet=False):
             gvar._oss_position_last_blob = new_blob
             if quiet:
                 if old_blob != new_blob:
-                    log_info('[OSS] ÕË±¾ÒÑ´Ó OSS ¸üÐÂ: pos=%s _available_cash=%.2f' % (gvar.strategy_position, gvar.strategy_available_cash))
+                    log_info('[OSS] ï¿½Ë±ï¿½ï¿½Ñ´ï¿½ OSS ï¿½ï¿½ï¿½ï¿½: pos=%s _available_cash=%.2f' % (gvar.strategy_position, gvar.strategy_available_cash))
             else:
-                log_info('[OSS] ¼ÓÔØ²ßÂÔ³Ö²Ö³É¹¦: %s _available_cash=%.2f' % (gvar.strategy_position, gvar.strategy_available_cash))
+                log_info('[OSS] ï¿½ï¿½ï¿½Ø²ï¿½ï¿½Ô³Ö²Ö³É¹ï¿½: %s _available_cash=%.2f' % (gvar.strategy_position, gvar.strategy_available_cash))
         except Exception as e:
-            log_info(f'[OSS] ¼ÓÔØ²ßÂÔ³Ö²ÖÊ§°Ü: {e}')
+            log_info(f'[OSS] ï¿½ï¿½ï¿½Ø²ï¿½ï¿½Ô³Ö²ï¿½Ê§ï¿½ï¿½: {e}')
             gvar.strategy_position = {}
             gvar.trs_stop_by_code = {}
             gvar.strategy_available_cash = float(ACCOUNT_MONEY)
@@ -1963,21 +1963,21 @@ def load_strategy_position(quiet=False):
                             gvar.trs_stop_by_code[code] = float(ts)
                         except (TypeError, ValueError):
                             pass
-            log_info(f'¼ÓÔØ²ßÂÔ³Ö²Ö³É¹¦: {gvar.strategy_position}')
+            log_info(f'ï¿½ï¿½ï¿½Ø²ï¿½ï¿½Ô³Ö²Ö³É¹ï¿½: {gvar.strategy_position}')
         except Exception as e:
-            log_info(f'¼ÓÔØ²ßÂÔ³Ö²ÖÊ§°Ü: {e}')
+            log_info(f'ï¿½ï¿½ï¿½Ø²ï¿½ï¿½Ô³Ö²ï¿½Ê§ï¿½ï¿½: {e}')
             gvar.strategy_position = {}
             gvar.trs_stop_by_code = {}
     else:
-        log_info('²ßÂÔ³Ö²ÖÎÄ¼þ²»´æÔÚ£¬³õÊ¼»¯³Ö²ÖÎª¿Õ')
+        log_info('ï¿½ï¿½ï¿½Ô³Ö²ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú£ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ö²ï¿½Îªï¿½ï¿½')
         gvar.strategy_position = {}
         gvar.trs_stop_by_code = {}
 
 
 def save_strategy_position(defer_oss=False):
     '''
-    ±£´æ²ßÂÔ³Ö²Öµ½ÎÄ¼þ£¨OSS Ä£Ê½Ð´¶ÔÏó£»·ñÔòÈ¯ÉÌ½ûÖ¹Ê±²»Ð´´ÅÅÌ£©
-    defer_oss=True£º½öÖÃÎ»ÑÓ³ÙÐ´Èë£¬¹© deal_callback Ïß³Ìµ÷ÓÃ£¬±ÜÃâ¸ÃÏß³ÌÄÚ requests Ð´ OSS¡£
+    ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô³Ö²Öµï¿½ï¿½Ä¼ï¿½ï¿½ï¿½OSS Ä£Ê½Ð´ï¿½ï¿½ï¿½ó£»·ï¿½ï¿½ï¿½È¯ï¿½Ì½ï¿½Ö¹Ê±ï¿½ï¿½Ð´ï¿½ï¿½ï¿½Ì£ï¿½
+    defer_oss=Trueï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½Ó³ï¿½Ð´ï¿½ë£¬ï¿½ï¿½ deal_callback ï¿½ß³Ìµï¿½ï¿½Ã£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ß³ï¿½ï¿½ï¿½ requests Ð´ OSSï¿½ï¿½
     '''
     if gvar.is_backtest:
         return
@@ -1997,28 +1997,28 @@ def save_strategy_position(defer_oss=False):
         with open(gvar.position_file, 'w', encoding='utf-8') as f:
             json.dump(to_save, f)
     except Exception as e:
-        log_info(f'±£´æ²ßÂÔ³Ö²ÖÊ§°Ü: {e}')
+        log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô³Ö²ï¿½Ê§ï¿½ï¿½: {e}')
 
 
 def verify_and_update_position():
     '''
-    OSS ÕË±¾Ä£Ê½£º²»Óë¹ñÌ¨¶ÔÕË£¬½öÒÔ load_strategy_position ¶Áµ½µÄ position.json Îª×¼¡£
-    ·Ç OSS ÇÒÔÊÐí±¾µØÎÄ¼þÊ±£¬ÈÔ¿ÉÓë¹ñÌ¨Ð£Ñé£¨±¾°æÊµÅÌÄ¬ÈÏ OSS£¬Ò»°ã²»½øÈë´Ë·ÖÖ§£©¡£
+    OSS ï¿½Ë±ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½ï¿½ load_strategy_position ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ position.json Îª×¼ï¿½ï¿½
+    ï¿½ï¿½ OSS ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Ê±ï¿½ï¿½ï¿½Ô¿ï¿½ï¿½ï¿½ï¿½Ì¨Ð£ï¿½é£¨ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½Ä¬ï¿½ï¿½ OSSï¿½ï¿½Ò»ï¿½ã²»ï¿½ï¿½ï¿½ï¿½Ë·ï¿½Ö§ï¿½ï¿½ï¿½ï¿½
     '''
     if gvar.is_backtest:
         return
     if getattr(gvar, 'use_oss_for_state', False):
-        log_info('[OSS] Ìø¹ý¹ñÌ¨³Ö²ÖÐ£Ñé£»³Ö²ÖÓë _available_cash ½öÒÔ OSS position.json Îª×¼')
+        log_info('[OSS] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ì¨ï¿½Ö²ï¿½Ð£ï¿½é£»ï¿½Ö²ï¿½ï¿½ï¿½ _available_cash ï¿½ï¿½ï¿½ï¿½ OSS position.json Îª×¼')
         return
     if _broker_file_io_blocked():
-        log_info('½ûÖ¹ÎÄ¼þIOÇÒÎ´ÆôÓÃ OSS£ºÎÞ·¨Î¬»¤ÕË±¾£¬ÇëÆôÓÃ OSS_STRATEGY_STATE_ENABLED')
+        log_info('ï¿½ï¿½Ö¹ï¿½Ä¼ï¿½IOï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ OSSï¿½ï¿½ï¿½Þ·ï¿½Î¬ï¿½ï¿½ï¿½Ë±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ OSS_STRATEGY_STATE_ENABLED')
         return
 
-    log_info('¿ªÊ¼Ð£Ñé²ßÂÔ³Ö²ÖÓëÊµ¼ÊÕË»§³Ö²Ö...')
+    log_info('ï¿½ï¿½Ê¼Ð£ï¿½ï¿½ï¿½ï¿½Ô³Ö²ï¿½ï¿½ï¿½Êµï¿½ï¿½ï¿½Ë»ï¿½ï¿½Ö²ï¿½...')
     position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
     position_dict = {p.m_strInstrumentID + '.' + p.m_strExchangeID: p.m_nVolume for p in (position_list or [])}
-    log_info(f'Êµ¼ÊÕË»§³Ö²Ö: {position_dict}')
-    log_info(f'²ßÂÔ³Ö²ÖÎÄ¼þ¼ÇÂ¼: {gvar.strategy_position}')
+    log_info(f'Êµï¿½ï¿½ï¿½Ë»ï¿½ï¿½Ö²ï¿½: {position_dict}')
+    log_info(f'ï¿½ï¿½ï¿½Ô³Ö²ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½Â¼: {gvar.strategy_position}')
 
     del_code_list = []
     for code, pos_info in list(gvar.strategy_position.items()):
@@ -2039,48 +2039,48 @@ def verify_and_update_position():
             gvar.strategy_position[code] = {'volume': int(vol)}
 
     save_strategy_position()
-    log_info(f'Ð£ÑéºóµÄ²ßÂÔ³Ö²Ö: {gvar.strategy_position}')
+    log_info(f'Ð£ï¿½ï¿½ï¿½Ä²ï¿½ï¿½Ô³Ö²ï¿½: {gvar.strategy_position}')
 
 
 def handle_history_orders(ContextInfo):
     '''
-    ¼ì²éÀúÊ·¶©µ¥£¬´¦Àí³ÌÐòÒâÍâÖÐ¶ÏºóÖØÆô²ßÂÔµÄÇé¿ö
+    ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶Ïºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôµï¿½ï¿½ï¿½ï¿½
     '''
     if gvar.is_backtest:
         return
         
-    log_info('¼ì²éÀúÊ·¶©µ¥...')
+    log_info('ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½...')
     
-    # »ñÈ¡µ±Ç°Î¯ÍÐÐÅÏ¢£¬Ö»»á³öÏÖµ±ÈÕµÄ²ßÂÔÎ¯ÍÐµ¥
+    # ï¿½ï¿½È¡ï¿½ï¿½Ç°Î¯ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ö»ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ÕµÄ²ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½
     order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
     if not order_list:
-        log_info('Ã»ÓÐ·¢ÏÖ±¾²ßÂÔÏà¹ØµÄÀúÊ·Î¯ÍÐµ¥')
+        log_info('Ã»ï¿½Ð·ï¿½ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½Ê·Î¯ï¿½Ðµï¿½')
         return
     
-    # µ±Ç°²ßÂÔÆô¶¯µÄÊ±¼ä×Ö·û´®
+    # ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
     stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
 
-    # »ñÈ¡ÔÚ±¾´Î³ÌÐòÆô¶¯Ç°µÄ¾Í´æÔÚ£¬²¢ÇÒÄ¿Ç°ÈÔÎ´½áÊøµÄÎ¯ÍÐµ¥£¬¶ÔÆäÈ«²¿½øÐÐ³·µ¥
+    # ï¿½ï¿½È¡ï¿½Ú±ï¿½ï¿½Î³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½Ä¾Í´ï¿½ï¿½Ú£ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿Ç°ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½
     for order in order_list:
-        # Èç¹ûÎ¯ÍÐµ¥µÄÏÂµ¥Ê±¼äÔÚµ±Ç°²ßÂÔÆô¶¯Ê±¼äÖ®ºó£¬ÔòÌø¹ý
+        # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½Âµï¿½Ê±ï¿½ï¿½ï¿½Úµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ö®ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         order_time_str = order.m_strInsertDate + order.m_strInsertTime
         if order_time_str >= stg_time_str:
             continue
-        # Èç¹ûÎ¯ÍÐµ¥ÈÔÎ´½áÊø£¬Ôò³·µ¥
+        # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ò³·µï¿½
         if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
             order_id = order.m_strOrderSysID
             code = order.m_strInstrumentID + '.' + order.m_strExchangeID
             cancel(order_id, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
-            log_info(f'³·ÏúÀúÊ·¶©µ¥: [Î¯ÍÐID]{order_id} [´úÂë]{code} [×´Ì¬]{order.m_nOrderStatus}')
+            log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½: [Î¯ï¿½ï¿½ID]{order_id} [ï¿½ï¿½ï¿½ï¿½]{code} [×´Ì¬]{order.m_nOrderStatus}')
     
-    log_info('ÀúÊ·¶©µ¥¼ì²éºÍ´¦ÀíÍê³É')
+    log_info('ï¿½ï¿½Ê·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½')
 
 
 def handle_pending_orders(ContextInfo):
     '''
-    ´¦ÀíÎ´È«²¿³É½»µÄÎ¯ÍÐ£¬Èç¹û·¢ÏÖ³¬Ê±Î¯ÍÐ£¬Ôò½øÐÐ³·µ¥
+    ï¿½ï¿½ï¿½ï¿½Î´È«ï¿½ï¿½ï¿½É½ï¿½ï¿½ï¿½Î¯ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö³ï¿½Ê±Î¯ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½
     '''
-    # Èç¹ûÊÇ»Ø²âÄ£Ê½£¬²»ÐèÒª¼ì²é¶©µ¥
+    # ï¿½ï¿½ï¿½ï¿½Ç»Ø²ï¿½Ä£Ê½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½é¶©ï¿½ï¿½
     if gvar.is_backtest:
         return
     _batch = _oss_live_tradelog_batch_begin()
@@ -2089,34 +2089,34 @@ def handle_pending_orders(ContextInfo):
         if not is_trading_time():
             return
 
-        # »ñÈ¡µ±Ç°²ßÂÔÎ¯ÍÐÐÅÏ¢£¬Ê¹ÓÃ²ßÂÔÃû³Æ¹ýÂË
+        # ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½Î¯ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ê¹ï¿½Ã²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ¹ï¿½ï¿½ï¿½
         order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
         if not order_list:
             return
 
-        # »ñÈ¡µ±Ç°²ßÂÔÆô¶¯µÄÊ±¼ä×Ö·û´®
+        # ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
         stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
         now_time_str = datetime.now().strftime('%H%M%S')
 
-        # É¸Ñ¡ÐèÒª½øÐÐ³·µ¥µÄÎ¯ÍÐµ¥
+        # É¸Ñ¡ï¿½ï¿½Òªï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½
         for order in order_list:
-            # Èç¹ûÎ¯ÍÐµ¥µÄÏÂµ¥Ê±¼äÔÚµ±Ç°²ßÂÔÆô¶¯Ê±¼äÖ®Ç°£¬ÔòÌø¹ý
+            # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½Âµï¿½Ê±ï¿½ï¿½ï¿½Úµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ö®Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             order_time_str = order.m_strInsertDate + order.m_strInsertTime
             if order_time_str < stg_time_str:
                 continue
-            # Èç¹ûÎ¯ÍÐµ¥ÒÑÔÚ³·µ¥ÖÐ£¬ÔòÌø¹ý
+            # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½Ú³ï¿½ï¿½ï¿½ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             if order.m_strOrderSysID in gvar.canceling_order_id_list:
                 continue
 
-            # Èç¹ûÎ¯ÍÐµ¥×´Ì¬ÎªÎ´È«²¿³É½»×´Ì¬²¢ÇÒ³¬Ê±£¬Ôò½øÐÐ³·µ¥
+            # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½×´Ì¬ÎªÎ´È«ï¿½ï¿½ï¿½É½ï¿½×´Ì¬ï¿½ï¿½ï¿½Ò³ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½
             if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
                 interval = datetime.strptime(now_time_str, '%H%M%S') - datetime.strptime(order.m_strInsertTime, '%H%M%S')
-                # Èç¹ûÎ¯ÍÐµ¥ÏÂµ¥Ê±¼ä³¬¹ýORDER_TIMEOUTÃë£¬Ôò½øÐÐ³·µ¥
+                # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½Âµï¿½Ê±ï¿½ä³¬ï¿½ï¿½ORDER_TIMEOUTï¿½ë£¬ï¿½ï¿½ï¿½ï¿½Ð³ï¿½ï¿½ï¿½
                 if interval.total_seconds() > ORDER_TIMEOUT:
                     code = order.m_strInstrumentID + '.' + order.m_strExchangeID
                     gvar.canceling_order_id_list.append(order.m_strOrderSysID)
                     cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
-                    log_info(f'·¢ÏÖ³¬Ê±Î¯ÍÐ: [Î¯ÍÐID]{order.m_strOrderSysID} [Ö¤È¯]{code} [×´Ì¬]{order.m_nOrderStatus} [ÒÑÏÂµ¥]{interval.total_seconds()}Ãë')
+                    log_info(f'ï¿½ï¿½ï¿½Ö³ï¿½Ê±Î¯ï¿½ï¿½: [Î¯ï¿½ï¿½ID]{order.m_strOrderSysID} [Ö¤È¯]{code} [×´Ì¬]{order.m_nOrderStatus} [ï¿½ï¿½ï¿½Âµï¿½]{interval.total_seconds()}ï¿½ï¿½')
     finally:
         _oss_live_tradelog_batch_end(_batch)
         flush_deferred_oss_position(ContextInfo)
@@ -2124,7 +2124,7 @@ def handle_pending_orders(ContextInfo):
 
 def handle_canceling_orders(ContextInfo):
     '''
-    ´¦ÀíµÈ´ý³·µ¥³É¹¦µÄÎ¯ÍÐ£¬ÖØÐÂÏÂµ¥Î´³É½»²¿·Ö
+    ï¿½ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½Î¯ï¿½Ð£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½Î´ï¿½É½ï¿½ï¿½ï¿½ï¿½ï¿½
     '''
     if gvar.is_backtest or (not gvar.canceling_order_id_list):
         return
@@ -2135,28 +2135,28 @@ def handle_canceling_orders(ContextInfo):
         if not is_trading_time():
             return
 
-        log_info(f'´ý´¦Àí {len(gvar.canceling_order_id_list)} ¸öµÈ´ý³·µ¥³É¹¦µÄÎ¯ÍÐ')
+        log_info(f'ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ {len(gvar.canceling_order_id_list)} ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½Î¯ï¿½ï¿½')
 
-        # »ñÈ¡µ±Ç°²ßÂÔÎ¯ÍÐÐÅÏ¢£¬Ê¹ÓÃ²ßÂÔÃû³Æ¹ýÂË
+        # ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½Î¯ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ê¹ï¿½Ã²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Æ¹ï¿½ï¿½ï¿½
         order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
         if not order_list:
             return
 
         canceling_order_id_list = gvar.canceling_order_id_list
 
-        # É¸Ñ¡ÒÑ¾­³·µ¥³É¹¦µÄÎ¯ÍÐµ¥£¬ÖØÐÂÏÂµ¥Î´³É½»²¿·Ö
+        # É¸Ñ¡ï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½Î´ï¿½É½ï¿½ï¿½ï¿½ï¿½ï¿½
         for order in order_list:
             order_id = order.m_strOrderSysID
             if order_id not in canceling_order_id_list:
                 continue
-            # Èç¹ûÎ¯ÍÐµ¥ÈÔÎ´³·µ¥³É¹¦£¬ÔòÌø¹ý
+            # ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½Î´ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             if order.m_nOrderStatus not in [ORDER_STATUS['PART_CANCELED'], ORDER_STATUS['CANCELED']]:
                 continue
 
-            # ³·µ¥³É¹¦£¬ÖØÐÂ½øÐÐÎ¯ÍÐ
+            # ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â½ï¿½ï¿½ï¿½Î¯ï¿½ï¿½
             gvar.canceling_order_id_list.remove(order_id)
             code = order.m_strInstrumentID + '.' + order.m_strExchangeID
-            # Ê£ÓàÎ¯ÍÐÁ¿ = Î¯ÍÐÔ­Ê¼Á¿ - ÒÑ³É½»Á¿
+            # Ê£ï¿½ï¿½Î¯ï¿½ï¿½ï¿½ï¿½ = Î¯ï¿½ï¿½Ô­Ê¼ï¿½ï¿½ - ï¿½Ñ³É½ï¿½ï¿½ï¿½
             remaining_volume = order.m_nVolumeTotalOriginal - order.m_nVolumeTraded
             uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
 
@@ -2166,15 +2166,15 @@ def handle_canceling_orders(ContextInfo):
                 remaining_volume = -1 * int(remaining_volume / 100) * 100
 
             if remaining_volume >= 100:
-                msg = f'Î¯ÍÐ {order_id} ³·µ¥³É¹¦£¬ÖØÐÂÏÂµ¥ÂòÈë [{code}] {remaining_volume} ·Ý'
+                msg = f'Î¯ï¿½ï¿½ {order_id} ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ [{code}] {remaining_volume} ï¿½ï¿½'
                 log_info(msg)
                 passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, PRTYPE_OPPOSITEBEST, -1, remaining_volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
             elif remaining_volume <= -100:
-                msg = f'Î¯ÍÐ {order_id} ³·µ¥³É¹¦£¬ÖØÐÂÏÂµ¥Âô³ö [{code}] {abs(remaining_volume)} ·Ý'
+                msg = f'Î¯ï¿½ï¿½ {order_id} ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ [{code}] {abs(remaining_volume)} ï¿½ï¿½'
                 log_info(msg)
                 passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, code, PRTYPE_OPPOSITEBEST, -1, abs(remaining_volume), STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
             else:
-                msg = f'Î¯ÍÐ {order_id} ³·µ¥³É¹¦£¬µ«Ê£ÓàÊýÁ¿Ð¡ÓÚ100·Ý£¬ÎÞÐè²Ù×÷'
+                msg = f'Î¯ï¿½ï¿½ {order_id} ï¿½ï¿½ï¿½ï¿½ï¿½É¹ï¿½ï¿½ï¿½ï¿½ï¿½Ê£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡ï¿½ï¿½100ï¿½Ý£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½'
                 log_info(msg)
     finally:
         _oss_live_tradelog_batch_end(_batch)
@@ -2183,20 +2183,20 @@ def handle_canceling_orders(ContextInfo):
 
 def deal_callback(ContextInfo, dealInfo):
     '''
-    ³É½»»Ø±¨»Øµ÷£º¸üÐÂ²ßÂÔ³Ö²Ö/Ö¹ËðÃªµã¡£
-    ²»Öð±Ê´òÓ¡£¨Óë»Ø²âÒ»ÖÂ£¬Ö»±£ÁôÂÖ¶¯ÀïÎ¯ÍÐµ¥¼¶ÈÕÖ¾£©¡£
-    ÊµÅÌ OSS£º²»ÔÚ±¾Ïß³ÌÍ¬²½ PUT position.json£¨Ò»´´Ò×ÅÐ·Ç·¨ IP£©£¬½öÄÚ´æ¸üÐÂ²¢ÑÓ³ÙÐ´Èë£¬¼û flush_deferred_oss_position¡£
+    ï¿½É½ï¿½ï¿½Ø±ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â²ï¿½ï¿½Ô³Ö²ï¿½/Ö¹ï¿½ï¿½Ãªï¿½ã¡£
+    ï¿½ï¿½ï¿½ï¿½Ê´ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½Ø²ï¿½Ò»ï¿½Â£ï¿½Ö»ï¿½ï¿½ï¿½ï¿½ï¿½Ö¶ï¿½ï¿½ï¿½Î¯ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½
+    Êµï¿½ï¿½ OSSï¿½ï¿½ï¿½ï¿½ï¿½Ú±ï¿½ï¿½ß³ï¿½Í¬ï¿½ï¿½ PUT position.jsonï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ð·Ç·ï¿½ IPï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½Â²ï¿½ï¿½Ó³ï¿½Ð´ï¿½ë£¬ï¿½ï¿½ flush_deferred_oss_positionï¿½ï¿½
     '''
     if gvar.is_backtest:
         return
     
-    # Èç¹ûÍ¶×Ê±¸×¢²»ÊÇ±¾²ßÂÔµÄ£¬ÔòÌø¹ý
+    # ï¿½ï¿½ï¿½Í¶ï¿½Ê±ï¿½×¢ï¿½ï¿½ï¿½Ç±ï¿½ï¿½ï¿½ï¿½ÔµÄ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     if dealInfo.m_strRemark.strip().split('_')[0] != STRATEGY_NAME:
         return
 
-    # »ñÈ¡µ±Ç°²ßÂÔÆô¶¯µÄÊ±¼ä×Ö·û´®
+    # ï¿½ï¿½È¡ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
     stg_time_str = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
-    # Èç¹û³É½»Ê±¼äÔÚµ±Ç°²ßÂÔÆô¶¯Ê±¼äÖ®Ç°£¬ÔòÌø¹ý
+    # ï¿½ï¿½ï¿½ï¿½É½ï¿½Ê±ï¿½ï¿½ï¿½Úµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½ï¿½Ö®Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     deal_time_str = dealInfo.m_strTradeDate + dealInfo.m_strTradeTime
     if deal_time_str < stg_time_str:
         return
@@ -2207,12 +2207,12 @@ def deal_callback(ContextInfo, dealInfo):
         update_strategy_position(code, direction, dealInfo.m_nVolume, dealInfo.m_dPrice)
 
     except Exception as e:
-        log_info(f'deal_callback´¦ÀíÒì³£: {e}')
+        log_info(f'deal_callbackï¿½ï¿½ï¿½ï¿½ï¿½ì³£: {e}')
 
 
 def update_strategy_position(code, direction, volume, deal_price=None):
     '''
-    ¸üÐÂ²ßÂÔ³Ö²Ö£»deal_price ÓÃÓÚ³É½»ºó³õÊ¼»¯/ÉÏÒÆ¸ú×ÙÖ¹ËðÃªµã
+    ï¿½ï¿½ï¿½Â²ï¿½ï¿½Ô³Ö²Ö£ï¿½deal_price ï¿½ï¿½ï¿½Ú³É½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½/ï¿½ï¿½ï¿½Æ¸ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½Ãªï¿½ï¿½
     '''
     if gvar.is_backtest:
         return
@@ -2251,12 +2251,12 @@ def update_strategy_position(code, direction, volume, deal_price=None):
         elif direction.upper() != 'BUY' and dp >= 0:
             gvar.strategy_available_cash = float(gvar.strategy_available_cash) + float(volume) * dp
 
-    # Èç¹û³Ö²ÖÎª0£¬´Ó×ÖµäÖÐÉ¾³ý
+    # ï¿½ï¿½ï¿½ï¿½Ö²ï¿½Îª0ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½É¾ï¿½ï¿½
     if new_volume <= 0:
         del gvar.strategy_position[code]
         _trs_stop_clear(code)
         
-    # ±£´æ²ßÂÔ³Ö²Öµ½ÎÄ¼þ£¨OSS£º²»ÔÚ³É½»»Ø±¨Ïß³ÌÄÚÍ¬²½ PUT£¬¼û flush_deferred_oss_position£©
+    # ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô³Ö²Öµï¿½ï¿½Ä¼ï¿½ï¿½ï¿½OSSï¿½ï¿½ï¿½ï¿½ï¿½Ú³É½ï¿½ï¿½Ø±ï¿½ï¿½ß³ï¿½ï¿½ï¿½Í¬ï¿½ï¿½ PUTï¿½ï¿½ï¿½ï¿½ flush_deferred_oss_positionï¿½ï¿½
     save_strategy_position(defer_oss=getattr(gvar, 'use_oss_for_state', False))
 
 

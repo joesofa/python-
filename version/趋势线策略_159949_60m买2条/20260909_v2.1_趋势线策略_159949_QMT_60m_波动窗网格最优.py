@@ -1,0 +1,1107 @@
+#encoding:gbk
+'''
+趋势线理论策略(60分钟高频版) — 159949.SZ（创业板50ETF）
+账号：162011872
+支持回测和实盘
+
+【60分钟高频版特点】
+- 相比日线版，交易频率提高 3-5 倍，捕捉更多短线趋势机会
+- 趋势线窗口更小，反应更灵敏
+- 止损更紧，控制单笔回撤
+- 适合日内及隔日短线交易
+
+【趋势线理论核心】
+1. 上升趋势线：连接两个或多个逐步抬高的显著低点（Swing Lows）；本策略买入不依赖回踩该线
+2. 下降趋势线：连接两个或多个逐步降低的显著高点（Swing Highs），价格跌破下降趋势线时清仓卖出
+3. 趋势线突破：价格有效突破下降趋势线，作为趋势转多的辅助信号
+4. 趋势线跌破：价格有效跌破上升趋势线，作为止损/清仓信号
+
+【本策略信号规则】
+- 买入：空仓且收盘在下降线上方。优先「放量上穿」；若已在线上也可开仓（放量）；
+  若刚上穿后若干根内仍在线上，即使本根未放量也可补买（突破根放量即可）。
+- 卖出：价格有效跌破上升趋势线（收盘价低于趋势线超过 TRENDLINE_TOUCH_PCT），或跟踪止损触发
+- 趋势线有效期：需要至少 2 个有效触点才认为趋势线成立
+- 周期：60分钟
+
+（由 v2 另存：写入 15994960m.csv 972 组综合分最高参数。v2 未覆盖。）
+
+【启动状态对齐（仅实盘 init）】
+- 启动时读取 JSON 中的 target_volume（股数，会自动向下取整到 100 的整数倍），与当前账户可用持仓对比。
+- 实盘少于目标则按差额下买委托（不超过资金与 ACCOUNT_MONEY 上限）；多于目标则卖出 min(差额, 可用持仓)。
+- 文件路径：优先 TARGET_POSITION_FILE；若为空且未禁止本地 IO，则使用 STRATEGY_PATH/STRATEGY_NAME/target_position.json。
+- 若 BROKER_FORBIDS_FILE_IO=True，必须将 TARGET_POSITION_FILE 设为可读绝对路径，否则跳过对齐。
+- 示例 JSON：{"target_volume": 5000}
+
+【v2 波动窗】回看根数不固定：用 ATR% 估一个起始窗口，触点不够再加长，直到 MIN_TOUCHES 或 LOOKBACK_MAX。
+摆动点窗口也随 ATR 在 SWING_WINDOW_MIN~MAX 之间变化。升破下降线 / 跌破上升线须连续 TRENDLINE_CONFIRM_BARS 根收盘都在线侧，才允许开平仓（跟踪止损仍当根触发）。
+v1.1 的固定 BREAKOUT_LOOKBACK / 触点按窗口内摆动点数放宽 已去掉。
+
+【60分钟参数说明】
+- MIN_TOUCHES: 趋势线最少触点数（固定，不够就加长回看，不放宽）
+- LOOKBACK_MIN/MAX: 回看根数上下限；起始值 = LOOKBACK_MIN * (ATR%/ATR_PCT_REF)
+- SWING_WINDOW_MIN/MAX: 摆动点左右窗口随波动伸缩
+- TRENDLINE_CONFIRM_BARS: 升破/跌破连续 N 根收盘确认
+- TRS_STOP_PCT: 跟踪止损（不走 N 根确认）
+- BREAKOUT_VOL_RATIO: 放量阈值
+'''
+import os
+import json
+import numpy as np
+from datetime import datetime, time, timedelta
+
+# =========== 参数配置 ===========
+ACCOUNT_ID = '162011872'
+ACCOUNT_TYPE = 'STOCK'
+ACCOUNT_MODE = 'MONEY'
+ACCOUNT_MONEY = 1000000
+ACCOUNT_RATIO = 1.0
+
+STRATEGY_PATH = r'D:\迅投QMT实盘交易端\python'
+# True=券商禁止本地文件 IO；状态对齐须配置 TARGET_POSITION_FILE 为可读绝对路径
+BROKER_FORBIDS_FILE_IO = True
+STRATEGY_NAME = '159949趋势线60m波动窗'
+ORDER_TIMEOUT = 10
+
+SYMBOL = '159949.SZ'
+CODE_LIST = [SYMBOL]
+BAR_PERIOD = '60m'
+
+# 趋势线：触点固定、回看随波动、升破/跌破 N 根确认
+TRENDLINE_TOUCH_PCT = 1     # 价格与趋势线距离阈值（%）；15994960m 网格最优
+MIN_TOUCHES = 2             # 最少触点数（固定，不够则加长回看）
+TRENDLINE_CONFIRM_BARS = 1  # 升破/跌破须连续 N 根收盘都在线侧
+
+ATR_PERIOD = 14             # 用 ATR 度量波动
+ATR_PCT_REF = 0.012         # 约 1.2% ATR 对应 LOOKBACK_MIN
+LOOKBACK_MIN = 24           # 最短回看（约 6 个交易日）
+LOOKBACK_MAX = 160          # 最长回看（约 40 个交易日）
+LOOKBACK_STEP = 8           # 触点不够时每次加长
+SWING_WINDOW_MIN = 3        # 摆动点窗口下限
+SWING_WINDOW_MAX = 12       # 摆动点窗口上限
+SWING_ATR_SCALE = 400       # swing ≈ clamp(round(ATR% * scale), MIN, MAX)
+
+# 止损参数（60分钟版 - 更紧）
+TRS_STOP_PCT = 5.0         # 跟踪止损比例（%）；15994960m 网格最优
+
+# 突破时成交量确认（60分钟版 - 稍低要求）
+BREAKOUT_VOL_RATIO = 1.2  # 突破时成交量需 >= 均量的倍数；15994960m 网格最优
+VOL_MA_PERIOD = 10        # 成交量均线周期（从20降到10）
+# 买入：不只抓上穿那一根。已在下降线上方且放量也可开仓；突破后 N 根内仍在线上可补买。
+ALLOW_BUY_ALREADY_ABOVE_DOWNTREND = True
+BREAKOUT_CATCHUP_BARS = 8  # 含本根，60m 约 2 个交易日
+
+# 日志：已不再逐根打印行情；仅开仓/平仓/成交回报等简短行（本开关保留兼容，当前未使用）
+LOG_SIGNAL = False
+POSITION_CASH_PCT = 1.0
+# 回测：开仓用 ORDER_TYPE_MONEY 按「元」满仓（ACCOUNT_MONEY×0.999×POSITION_CASH_PCT）；界面初始资金须≥该金额，否则仍会按实际资金截断。
+# QMT 回测若设「保证金比例」为非 0，会压缩可用购买力（易表现为只买到约三分之一）；普通股票/ETF 满仓回测可改为 0%。
+
+# ---------- 启动状态对齐（实盘 init 一次）----------
+ENABLE_STATE_ALIGN = True
+# 目标仓位 JSON。留空则：未禁止 IO 时使用 STRATEGY_PATH/STRATEGY_NAME/target_position.json；禁止 IO 时必须填绝对路径。
+TARGET_POSITION_FILE = r''
+ALIGN_LOG_TAG = '[状态对齐]'
+
+# =========== 全局变量 ===========
+class GlobalVariable(object):
+    pass
+
+gvar = GlobalVariable()
+gvar.stg_start_dt = None
+gvar.is_backtest = True
+gvar.strategy_folder = ''
+gvar.position_file = None
+gvar.tradelog_file = None
+gvar.quick_trade = 0
+gvar.strategy_position = {}
+gvar.canceling_order_id_list = []
+gvar.last_bar_time = None
+gvar.long_stop_trs = None
+gvar.data_warned = False
+gvar.last_order_reason = ''  # 供成交回报一行展示（开仓/平仓理由简写）
+
+# passorder 常量
+OPTYPE_BUY = 23
+OPTYPE_SELL = 24
+ORDER_TYPE_VOLUME = 1101
+ORDER_TYPE_MONEY = 1102  # 按金额（元）委托买入；回测用于避免股数单被柜台可用截断
+PRTYPE_OPPOSITEBEST = 14
+PRTYPE_FIXED = 11
+
+ORDER_STATUS = {
+    'WAIT_REPORTING': 49,
+    'REPORTED': 50,
+    'REPORTED_CANCEL': 51,
+    'PARTSUCC_CANCEL': 52,
+    'PART_CANCELED': 53,
+    'CANCELED': 54,
+    'PART_SUCC': 55,
+    'SUCCEEDED': 56,
+    'JUNK': 57,
+}
+
+
+def init(ContextInfo):
+    ContextInfo.set_account(ACCOUNT_ID)
+    gvar.stg_start_dt = datetime.now() - timedelta(seconds=10)
+    gvar.is_backtest = getattr(ContextInfo, 'do_back_test', False)
+    gvar.last_bar_time = None
+    gvar.long_stop_trs = None
+    gvar.data_warned = False
+
+    if gvar.is_backtest:
+        log_info('[趋势线60m波动窗] 回测 标的=%s 资金=%s 触点>=%d 确认=%d根 回看%d~%d ATR=%d 止损=%.1f%% 放量=%.1fx'
+                 % (SYMBOL, ACCOUNT_MONEY, MIN_TOUCHES, TRENDLINE_CONFIRM_BARS,
+                    LOOKBACK_MIN, LOOKBACK_MAX, ATR_PERIOD, TRS_STOP_PCT, BREAKOUT_VOL_RATIO))
+        gvar.quick_trade = 0
+        try:
+            download_history_data(SYMBOL, '1d', '20150101', '')
+            download_history_data(SYMBOL, '60m', '20150101', '')
+        except Exception as e:
+            log_info('download_history_data: %s' % e)
+    else:
+        log_info('[趋势线60m波动窗] 实盘模式 标的=%s' % SYMBOL)
+        gvar.quick_trade = 1
+        init_strategy_files()
+        load_strategy_position()
+        verify_and_update_position()
+        handle_history_orders(ContextInfo)
+        align_position_on_startup(ContextInfo)
+        rt = '1990-01-01 09:30:00'
+        ContextInfo.run_time('on_timer_trendline', '10nSecond', rt)
+        ContextInfo.run_time('handle_pending_orders', '10nSecond', rt)
+        ContextInfo.run_time('handle_canceling_orders', '2nSecond', rt)
+
+
+# ==================== 趋势线核心算法 ====================
+
+def find_swing_lows(lows, window):
+    '''寻找显著低点：该点低点比前后 window 根 K 的低点都低'''
+    n = len(lows)
+    indices = []
+    for i in range(window, n - window):
+        is_low = True
+        for j in range(i - window, i + window + 1):
+            if j == i:
+                continue
+            if lows[j] <= lows[i]:
+                is_low = False
+                break
+        if is_low:
+            indices.append(i)
+    return indices
+
+
+def find_swing_highs(highs, window):
+    '''寻找显著高点：该点高点比前后 window 根 K 的高点都高'''
+    n = len(highs)
+    indices = []
+    for i in range(window, n - window):
+        is_high = True
+        for j in range(i - window, i + window + 1):
+            if j == i:
+                continue
+            if highs[j] >= highs[i]:
+                is_high = False
+                break
+        if is_high:
+            indices.append(i)
+    return indices
+
+
+def _atr_last(highs, lows, closes, period):
+    '''简单 ATR：最近 period 根 True Range 均值。'''
+    n = len(closes)
+    if n < period + 1 or period <= 0:
+        return None
+    trs = []
+    for i in range(n - period, n):
+        prev_c = float(closes[i - 1])
+        hi = float(highs[i])
+        lo = float(lows[i])
+        tr = max(hi - lo, abs(hi - prev_c), abs(lo - prev_c))
+        trs.append(tr)
+    return float(np.mean(trs)) if trs else None
+
+
+def _adaptive_lookback(atr, close_px):
+    '''波动大则回看加长，限制在 LOOKBACK_MIN~MAX。'''
+    if atr is None or close_px is None or close_px <= 0:
+        return int(LOOKBACK_MIN)
+    atr_pct = float(atr) / float(close_px)
+    ref = max(1e-8, float(ATR_PCT_REF))
+    lb = int(round(float(LOOKBACK_MIN) * (atr_pct / ref)))
+    return max(int(LOOKBACK_MIN), min(int(LOOKBACK_MAX), lb))
+
+
+def _adaptive_swing_window(atr, close_px):
+    '''波动大则摆动点窗口加大，过滤碎噪声。'''
+    if atr is None or close_px is None or close_px <= 0:
+        return int(SWING_WINDOW_MIN)
+    atr_pct = float(atr) / float(close_px)
+    w = int(round(atr_pct * float(SWING_ATR_SCALE)))
+    return max(int(SWING_WINDOW_MIN), min(int(SWING_WINDOW_MAX), w))
+
+
+def fit_trendline_min_touches(indices, values, current_idx, start_lookback, min_touches, touch_pct, slope_sign):
+    '''
+    从 start_lookback 起，窗口内摆动点不够或触点 < min_touches 就加长回看。
+    用窗口内最早、最晚两个摆动点定线（经典趋势线），斜率须与 slope_sign 同向。
+    成功返回 (slope, intercept, eff_lookback, touches)，否则 None。
+    '''
+    if not indices:
+        return None
+    raw = sorted(set(indices))
+    try:
+        need = max(2, int(min_touches))
+    except (TypeError, ValueError):
+        need = 2
+    try:
+        cap = int(LOOKBACK_MAX)
+        step = max(1, int(LOOKBACK_STEP))
+    except (TypeError, ValueError):
+        cap, step = 160, 8
+    hard = min(cap, max(1, int(current_idx)))
+    eff = max(1, min(hard, int(start_lookback or 1)))
+    while True:
+        flt = [i for i in raw if current_idx - eff <= i <= current_idx]
+        if len(flt) >= need:
+            x0, x1 = flt[0], flt[-1]
+            if x1 != x0:
+                y0, y1 = float(values[x0]), float(values[x1])
+                slope = (y1 - y0) / float(x1 - x0)
+                intercept = y0 - slope * x0
+                ok_dir = (slope_sign > 0 and slope > 0) or (slope_sign < 0 and slope < 0)
+                if ok_dir:
+                    touches, _ = count_touches(
+                        raw, values, slope, intercept, touch_pct, current_idx, eff
+                    )
+                    if touches >= need:
+                        return (slope, intercept, eff, int(touches))
+        if eff >= hard:
+            break
+        nxt = min(hard, eff + step)
+        if nxt <= eff:
+            break
+        eff = nxt
+    return None
+
+
+def trendline_value_at(slope, intercept, idx):
+    '''计算趋势线在指定索引处的值'''
+    return slope * idx + intercept
+
+
+def count_touches(indices, values, slope, intercept, touch_pct, current_idx, lookback=None):
+    '''统计趋势线被触及的次数（价格在 touch_pct% 范围内）'''
+    if lookback is None:
+        lookback = len(values)
+
+    touch_count = 0
+    touched_indices = []
+    for i in indices:
+        if i < current_idx - lookback or i > current_idx:
+            continue
+        tv = trendline_value_at(slope, intercept, i)
+        if tv <= 0:
+            continue
+        dist_pct = abs(values[i] - tv) / tv * 100.0
+        if dist_pct <= touch_pct:
+            touch_count += 1
+            touched_indices.append(i)
+    return touch_count, touched_indices
+
+
+def price_above_trendline(slope, intercept, price, idx):
+    '''价格是否在趋势线之上'''
+    tv = trendline_value_at(slope, intercept, idx)
+    return price > tv
+
+
+def _vol_surge_at(volumes, bar_i, period, ratio):
+    '''第 bar_i 根是否放量（相对截至该根的成交量均线）。'''
+    n = len(volumes)
+    if bar_i < 0 or bar_i >= n:
+        return False
+    start = bar_i - period + 1
+    if start < 0:
+        start = 0
+    ma = float(np.mean(volumes[start:bar_i + 1]))
+    if ma <= 0:
+        return float(volumes[bar_i]) > 0
+    return float(volumes[bar_i]) >= ma * ratio
+
+
+def _n_bars_all_above(slope, intercept, closes, n_bars):
+    '''最近 n_bars 根收盘都在趋势线上方。'''
+    n = len(closes)
+    need = max(1, int(n_bars))
+    if n < need:
+        return False
+    for k in range(1, need + 1):
+        i = n - k
+        if not price_above_trendline(slope, intercept, closes[i], i):
+            return False
+    return True
+
+
+def _n_bars_all_below(slope, intercept, closes, n_bars):
+    '''最近 n_bars 根收盘都在趋势线下方。'''
+    n = len(closes)
+    need = max(1, int(n_bars))
+    if n < need:
+        return False
+    for k in range(1, need + 1):
+        i = n - k
+        if price_above_trendline(slope, intercept, closes[i], i):
+            return False
+    return True
+
+
+def _downtrend_cross_up_on_bar(slope, intercept, closes, bar_i):
+    '''本根收盘上穿下降线：上一根在线下，本根在线上。'''
+    if bar_i < 1:
+        return False
+    above = price_above_trendline(slope, intercept, closes[bar_i], bar_i)
+    prev_below = not price_above_trendline(slope, intercept, closes[bar_i - 1], bar_i - 1)
+    return bool(above and prev_below)
+
+
+def _recent_downtrend_breakout_bar(slope, intercept, closes, last_i, catchup_bars):
+    '''从 last_i 往回（含本根）找最近一次上穿下降线的 K 索引；没有则 -1。'''
+    if last_i < 1:
+        return -1
+    look = min(max(0, int(catchup_bars)), last_i)
+    for back in range(0, look + 1):
+        j = last_i - back
+        if _downtrend_cross_up_on_bar(slope, intercept, closes, j):
+            return j
+    return -1
+
+
+def price_distance_from_trendline_pct(slope, intercept, price, idx):
+    '''价格偏离趋势线的百分比（正值=在上方，负值=在下方）'''
+    tv = trendline_value_at(slope, intercept, idx)
+    if tv <= 0:
+        return 0.0
+    return (price - tv) / tv * 100.0
+
+
+def analyze_trendlines(df):
+    '''
+    波动自适应回看 + 固定最少触点。
+    返回 dict 另含 atr、swing_window、lookback_seed、up/down_lookback。
+    '''
+    n = len(df)
+    if n < SWING_WINDOW_MAX * 2 + ATR_PERIOD + 5:
+        return None
+
+    lows = df['low'].values.astype(float)
+    highs = df['high'].values.astype(float)
+    closes = df['close'].values.astype(float)
+    current_idx = n - 1
+    curr_close = float(closes[-1])
+    atr = _atr_last(highs, lows, closes, ATR_PERIOD)
+    swing_w = _adaptive_swing_window(atr, curr_close)
+    seed_lb = _adaptive_lookback(atr, curr_close)
+
+    swing_low_idx = find_swing_lows(lows, swing_w)
+    swing_high_idx = find_swing_highs(highs, swing_w)
+
+    up_line = None
+    up_touches = 0
+    up_dist = 0.0
+    up_lb = seed_lb
+    up_fit = fit_trendline_min_touches(
+        swing_low_idx, lows, current_idx, seed_lb, MIN_TOUCHES, TRENDLINE_TOUCH_PCT, 1
+    )
+    if up_fit is not None:
+        slope, intercept, up_lb, up_touches = up_fit
+        up_line = (slope, intercept)
+        up_dist = price_distance_from_trendline_pct(slope, intercept, curr_close, current_idx)
+
+    down_line = None
+    down_touches = 0
+    down_dist = 0.0
+    down_lb = seed_lb
+    down_fit = fit_trendline_min_touches(
+        swing_high_idx, highs, current_idx, seed_lb, MIN_TOUCHES, TRENDLINE_TOUCH_PCT, -1
+    )
+    if down_fit is not None:
+        slope, intercept, down_lb, down_touches = down_fit
+        down_line = (slope, intercept)
+        down_dist = price_distance_from_trendline_pct(slope, intercept, curr_close, current_idx)
+
+    return {
+        'uptrend': up_line,
+        'downtrend': down_line,
+        'up_touches': up_touches,
+        'down_touches': down_touches,
+        'up_dist_pct': up_dist,
+        'down_dist_pct': down_dist,
+        'swing_lows': swing_low_idx,
+        'swing_highs': swing_high_idx,
+        'atr': atr,
+        'swing_window': swing_w,
+        'lookback_seed': seed_lb,
+        'up_lookback': up_lb,
+        'down_lookback': down_lb,
+    }
+
+
+# ==================== 交易逻辑 ====================
+
+def _pick_stock_df(data, symbol=SYMBOL):
+    if not data:
+        return None
+    if symbol in data:
+        return data[symbol]
+    sym_norm = str(symbol).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    for k, v in data.items():
+        if k is None or v is None:
+            continue
+        ku = str(k).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        if ku == sym_norm:
+            return v
+    return None
+
+
+def _sort_df_time_asc(df):
+    if df is None or len(df) < 2:
+        return df
+    try:
+        if df.index[0] > df.index[-1]:
+            return df.iloc[::-1].copy()
+    except Exception:
+        pass
+    return df
+
+
+def _bar_index_to_dt_str(ix):
+    if ix is None:
+        return None
+    try:
+        return timetag_to_datetime(ix, '%Y%m%d%H%M%S')
+    except Exception:
+        try:
+            return str(ix)[:14]
+        except Exception:
+            return None
+
+
+def _bar_end_time_str(ContextInfo):
+    if not gvar.is_backtest:
+        try:
+            now_s = datetime.now().strftime('%Y%m%d%H%M%S')
+            data = ContextInfo.get_market_data_ex(
+                fields=['close'], stock_code=CODE_LIST, period=BAR_PERIOD,
+                end_time=now_s, count=3, dividend_type='none',
+                fill_data=True, subscribe=True,
+            )
+            df = _pick_stock_df(data)
+            if df is not None and len(df) >= 1:
+                return _bar_index_to_dt_str(df.index[-1])
+        except Exception as e:
+            if not gvar.data_warned:
+                gvar.data_warned = True
+                log_info('实盘取最后一根K时间失败，回退 barpos: %s' % e)
+    try:
+        timetag = ContextInfo.get_bar_timetag(ContextInfo.barpos)
+        return timetag_to_datetime(timetag, '%Y%m%d%H%M%S')
+    except Exception:
+        return None
+
+
+def _fetch_ohlcv(ContextInfo, end_time_str, count):
+    div_type = 'none' if not gvar.is_backtest else 'back'
+    try:
+        data = ContextInfo.get_market_data_ex(
+            fields=['open', 'high', 'low', 'close', 'volume'],
+            stock_code=CODE_LIST,
+            period=BAR_PERIOD,
+            end_time=end_time_str,
+            count=count,
+            dividend_type=div_type,
+            fill_data=True,
+            subscribe=not gvar.is_backtest,
+        )
+    except Exception as e:
+        log_info('get_market_data_ex: %s' % e)
+        return None
+    df = _pick_stock_df(data)
+    if df is None:
+        return None
+    return _sort_df_time_asc(df)
+
+
+def _passorder_price_type_px(ref_close_px):
+    if gvar.is_backtest and ref_close_px is not None:
+        try:
+            p = round(float(ref_close_px), 3)
+            if p > 0:
+                return PRTYPE_FIXED, p
+        except (TypeError, ValueError):
+            pass
+    return PRTYPE_OPPOSITEBEST, -1
+
+
+def _position_volume():
+    try:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        sym_u = SYMBOL.upper()
+        for p in position_list or []:
+            c = getattr(p, 'm_strInstrumentID', '') or ''
+            ex = getattr(p, 'm_strExchangeID', '') or ''
+            code_u = ('%s.%s' % (c, ex)).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            if code_u == sym_u:
+                return int(getattr(p, 'm_nCanUseVolume', 0) or getattr(p, 'm_nVolume', 0) or 0)
+    except Exception:
+        pass
+    return 0
+
+
+def _try_buy(ContextInfo, px):
+    try:
+        px_f = float(px)
+    except (TypeError, ValueError):
+        return
+    if px_f <= 0:
+        return
+
+    if gvar.is_backtest:
+        # 回测：名义满仓用「金额单」；股数单在部分终端仍按 m_dAvailable 截断，表现为只买到约三分之一
+        cash = 0.999 * float(ACCOUNT_MONEY) * float(POSITION_CASH_PCT)
+        money_amt = max(100, int(round(cash)))
+        prt, prx = _passorder_price_type_px(px_f)
+        uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+        log_info('回测买入 金额委托=%d元（名义×0.999×POSITION_CASH_PCT）参考收=%.4f' % (money_amt, px_f))
+        passorder(OPTYPE_BUY, ORDER_TYPE_MONEY, ACCOUNT_ID, SYMBOL,
+                  prt, prx, money_amt, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+        reason = (getattr(gvar, 'last_order_reason', '') or '开仓').strip()
+        est_vol = int(cash / px_f / 100) * 100
+        log_info('成交回报 买入 金额单(约%d股@%.3f) | %s' % (est_vol, px_f, reason))
+        return
+
+    account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+    available = float(getattr(account, 'm_dAvailable', 0) or 0)
+    if ACCOUNT_MODE.upper() == 'MONEY':
+        cash = 0.999 * min(available, float(ACCOUNT_MONEY) * float(POSITION_CASH_PCT))
+    else:
+        bal = float(getattr(account, 'm_dBalance', 0) or 0)
+        cash = 0.999 * bal * min(abs(ACCOUNT_RATIO), 1.0) * float(POSITION_CASH_PCT)
+
+    if cash <= 0:
+        return
+    volume = int(cash / px_f / 100) * 100
+    if volume < 100:
+        log_info('买入跳过：资金不足一手')
+        return
+
+    prt, prx = _passorder_price_type_px(px_f)
+    uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+    passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, SYMBOL,
+              prt, prx, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+
+
+def _sell_all(ContextInfo, volume, reason, ref_close_px=None):
+    if volume < 100:
+        return
+    gvar.last_order_reason = str(reason or '平仓')
+    prt, prx = _passorder_price_type_px(ref_close_px)
+    uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
+    passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, SYMBOL,
+              prt, prx, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+    if gvar.is_backtest:
+        px_log = float(ref_close_px) if ref_close_px is not None else 0.0
+        log_info('成交回报 卖出 %d股 @%.3f | %s' % (volume, px_log, gvar.last_order_reason))
+
+
+def _resolve_target_position_path():
+    p = (TARGET_POSITION_FILE or '').strip()
+    if p:
+        return p
+    if BROKER_FORBIDS_FILE_IO:
+        return ''
+    folder = gvar.strategy_folder
+    if not folder:
+        folder = os.path.join(STRATEGY_PATH, STRATEGY_NAME)
+    return os.path.join(folder, 'target_position.json')
+
+
+def _parse_target_volume(data):
+    if not isinstance(data, dict):
+        return None
+    if 'target_volume' in data:
+        return int(data['target_volume'])
+    for k in (SYMBOL, '159949.SZ', '159949'):
+        if k not in data:
+            continue
+        sub = data[k]
+        if isinstance(sub, dict):
+            if 'target_volume' in sub:
+                return int(sub['target_volume'])
+            if 'volume' in sub:
+                return int(sub['volume'])
+        else:
+            return int(sub)
+    return None
+
+
+def _get_last_close_for_align(ContextInfo):
+    try:
+        now_s = datetime.now().strftime('%Y%m%d%H%M%S')
+        data = ContextInfo.get_market_data_ex(
+            fields=['close'], stock_code=CODE_LIST, period=BAR_PERIOD,
+            end_time=now_s, count=2, dividend_type='none',
+            fill_data=True, subscribe=True,
+        )
+        df = _pick_stock_df(data)
+        if df is None or len(df) < 1:
+            return None
+        df = _sort_df_time_asc(df)
+        return float(df['close'].iloc[-1])
+    except Exception as e:
+        log_info('%s 取价失败: %s' % (ALIGN_LOG_TAG, e))
+        return None
+
+
+def _align_cash_available():
+    if gvar.is_backtest:
+        return 0.0
+    try:
+        account = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ACCOUNT')[0]
+        available = float(getattr(account, 'm_dAvailable', 0) or 0)
+        if ACCOUNT_MODE.upper() == 'MONEY':
+            return 0.999 * min(available, float(ACCOUNT_MONEY) * float(POSITION_CASH_PCT))
+        bal = float(getattr(account, 'm_dBalance', 0) or 0)
+        return 0.999 * bal * min(abs(ACCOUNT_RATIO), 1.0) * float(POSITION_CASH_PCT)
+    except Exception:
+        return 0.0
+
+
+def _try_buy_up_to(ContextInfo, px, want_shares):
+    try:
+        px_f = float(px)
+    except (TypeError, ValueError):
+        return
+    if px_f <= 0 or want_shares < 100:
+        return
+    want_shares = int(want_shares // 100) * 100
+    if want_shares < 100:
+        return
+    cash = _align_cash_available()
+    if cash <= 0:
+        log_info('%s 买入跳过：可用资金为0' % ALIGN_LOG_TAG)
+        return
+    max_vol = int(cash / px_f / 100) * 100
+    volume = min(want_shares, max_vol)
+    if volume < 100:
+        log_info('%s 买入跳过：资金不足一手' % ALIGN_LOG_TAG)
+        return
+    gvar.last_order_reason = '启动仓位对齐买'
+    prt, prx = _passorder_price_type_px(px_f)
+    uoi = STRATEGY_NAME + '_align_' + datetime.now().strftime('%Y%m%d%H%M%S')
+    passorder(OPTYPE_BUY, ORDER_TYPE_VOLUME, ACCOUNT_ID, SYMBOL,
+              prt, prx, volume, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+    if gvar.is_backtest:
+        log_info('成交回报 买入 %d股 @%.3f | %s' % (volume, px_f, gvar.last_order_reason))
+
+
+def _try_sell_shares(ContextInfo, want_shares, ref_close_px=None):
+    can = _position_volume()
+    vol = min(int(want_shares), int(can))
+    if vol < 1:
+        return
+    try:
+        px_f = float(ref_close_px) if ref_close_px is not None else None
+    except (TypeError, ValueError):
+        px_f = None
+    prt, prx = _passorder_price_type_px(px_f)
+    uoi = STRATEGY_NAME + '_align_' + datetime.now().strftime('%Y%m%d%H%M%S')
+    gvar.last_order_reason = '启动仓位对齐卖'
+    passorder(OPTYPE_SELL, ORDER_TYPE_VOLUME, ACCOUNT_ID, SYMBOL,
+              prt, prx, vol, STRATEGY_NAME, gvar.quick_trade, uoi, ContextInfo)
+    if gvar.is_backtest:
+        px_log = float(ref_close_px) if ref_close_px is not None else 0.0
+        log_info('成交回报 卖出 %d股 @%.3f | %s' % (vol, px_log, gvar.last_order_reason))
+
+
+def align_position_on_startup(ContextInfo):
+    if gvar.is_backtest or not ENABLE_STATE_ALIGN:
+        return
+    path = _resolve_target_position_path()
+    if not path:
+        log_info('%s 未配置 TARGET_POSITION_FILE（禁止 IO 时无默认路径），跳过' % ALIGN_LOG_TAG)
+        return
+    if not os.path.isfile(path):
+        log_info('%s 无文件 %s，跳过' % (ALIGN_LOG_TAG, path))
+        return
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception as e:
+        log_info('%s 读取失败: %s' % (ALIGN_LOG_TAG, e))
+        return
+    try:
+        target_raw = _parse_target_volume(data)
+    except Exception as e:
+        log_info('%s 解析 target_volume 失败: %s' % (ALIGN_LOG_TAG, e))
+        return
+    if target_raw is None:
+        log_info('%s JSON 中无有效 target_volume' % ALIGN_LOG_TAG)
+        return
+    target = max(0, int(target_raw))
+    target = (target // 100) * 100
+    actual = _position_volume()
+    diff = target - actual
+    if diff == 0:
+        log_info('%s 已与目标股数一致' % ALIGN_LOG_TAG)
+        return
+    px = _get_last_close_for_align(ContextInfo)
+    if px is None or px <= 0:
+        log_info('%s 无法取价，跳过对齐' % ALIGN_LOG_TAG)
+        return
+    log_info('%s 对齐下单 目标与实盘差额=%d股' % (ALIGN_LOG_TAG, diff))
+    if diff > 0:
+        _try_buy_up_to(ContextInfo, px, diff)
+    else:
+        sell_need = min(actual, -diff)
+        _try_sell_shares(ContextInfo, sell_need, px)
+
+
+def _run_trendline_strategy(ContextInfo):
+    dt_str = _bar_end_time_str(ContextInfo)
+    if not dt_str:
+        return
+    if gvar.last_bar_time == dt_str:
+        return
+
+    # 需要足够 K 线：最长回看 + 最大摆动窗 + ATR
+    need = LOOKBACK_MAX + SWING_WINDOW_MAX * 2 + TRENDLINE_CONFIRM_BARS + ATR_PERIOD + 10
+    df = _fetch_ohlcv(ContextInfo, dt_str, max(need, 200))
+    if df is None or len(df) < need:
+        if not gvar.data_warned:
+            gvar.data_warned = True
+            got = len(df) if df is not None else 0
+            log_info('数据不足: need=%d got=%d' % (need, got))
+        return
+
+    gvar.last_bar_time = dt_str
+
+    # 分析趋势线
+    ta = analyze_trendlines(df)
+    if ta is None:
+        return
+
+    closes = df['close'].values.astype(float)
+    lows = df['low'].values.astype(float)
+    volumes = df['vol'].values if 'vol' in df.columns else df['volume'].values.astype(float)
+
+    curr_close = closes[-1]
+    curr_low = lows[-1]
+    prev_close = closes[-2]
+    curr_vol = float(volumes[-1])
+
+    # 成交量均线（使用10根而非20根）
+    vol_ma = float(np.mean(volumes[-VOL_MA_PERIOD:])) if len(volumes) >= VOL_MA_PERIOD else curr_vol
+    vol_surge = curr_vol >= vol_ma * BREAKOUT_VOL_RATIO
+
+    pos_vol = _position_volume()
+
+    up_line = ta['uptrend']
+    down_line = ta['downtrend']
+    up_dist = ta['up_dist_pct']
+
+    # 不再逐根打印收盘价/距线百分比等；仅在出现开仓/平仓/成交回报时输出
+
+    # ---- 买入逻辑 ----
+    if pos_vol <= 0:
+        buy_signal = False
+        buy_reason = ''
+
+        # 下降线上方即可考虑开仓：上穿当根 / 已在线上 / 突破后若干根内补买
+        if down_line is not None:
+            idx = len(df) - 1
+            ds, di_ln = down_line[0], down_line[1]
+            above_now = price_above_trendline(ds, di_ln, curr_close, idx)
+            confirmed_up = _n_bars_all_above(ds, di_ln, closes, TRENDLINE_CONFIRM_BARS)
+            if above_now and confirmed_up:
+                prev_below = not price_above_trendline(ds, di_ln, prev_close, idx - 1)
+                brk_j = _recent_downtrend_breakout_bar(
+                    ds, di_ln, closes, idx, BREAKOUT_CATCHUP_BARS
+                )
+                brk_vol = False
+                if brk_j >= 0:
+                    brk_vol = _vol_surge_at(
+                        volumes, brk_j, VOL_MA_PERIOD, BREAKOUT_VOL_RATIO
+                    )
+                if prev_below and vol_surge:
+                    buy_signal = True
+                    buy_reason = '放量突破下降线'
+                elif ALLOW_BUY_ALREADY_ABOVE_DOWNTREND and vol_surge:
+                    buy_signal = True
+                    buy_reason = '已在下降线上方'
+                elif brk_j >= 0 and (vol_surge or brk_vol):
+                    buy_signal = True
+                    buy_reason = '突破后补买'
+
+        if buy_signal:
+            log_info('%s 开仓 %s | ATR回看种子=%s 降线回看=%s 摆动窗=%s 触点=%s 确认=%d'
+                     % (dt_str, buy_reason, ta.get('lookback_seed'), ta.get('down_lookback'),
+                        ta.get('swing_window'), ta.get('down_touches'), TRENDLINE_CONFIRM_BARS))
+            gvar.last_order_reason = buy_reason
+            _try_buy(ContextInfo, curr_close)
+            # 初始化跟踪止损
+            if _position_volume() > 0:
+                gvar.long_stop_trs = curr_close * (1.0 - TRS_STOP_PCT / 100.0)
+
+    # ---- 持仓管理 ----
+    if pos_vol > 0:
+        # 跟踪止损
+        new_anchor = curr_close * (1.0 - TRS_STOP_PCT / 100.0)
+        if gvar.long_stop_trs is None:
+            gvar.long_stop_trs = new_anchor
+        else:
+            gvar.long_stop_trs = max(gvar.long_stop_trs, new_anchor)
+
+        sell_signal = False
+        sell_reason = ''
+
+        # 条件 1：连续 N 根收盘在上升线下方，且本根偏离超过触及阈值
+        if up_line is not None and up_dist < -TRENDLINE_TOUCH_PCT:
+            us, ui_ln = up_line[0], up_line[1]
+            if _n_bars_all_below(us, ui_ln, closes, TRENDLINE_CONFIRM_BARS):
+                sell_signal = True
+                sell_reason = '跌破上升线确认'
+
+        # 条件 2：跟踪止损触发
+        if curr_low <= gvar.long_stop_trs:
+            sell_signal = True
+            sell_reason = '跟踪止损'
+
+        if sell_signal:
+            log_info('%s 平仓 %s' % (dt_str, sell_reason))
+            _sell_all(ContextInfo, pos_vol, sell_reason, curr_close)
+            gvar.long_stop_trs = None
+
+    # 清仓后重置止损
+    if _position_volume() <= 0:
+        gvar.long_stop_trs = None
+
+
+# ==================== 入口 ====================
+
+def handlebar(ContextInfo):
+    if not gvar.is_backtest:
+        return
+    _run_trendline_strategy(ContextInfo)
+
+
+def on_timer_trendline(ContextInfo):
+    if gvar.is_backtest:
+        return
+    _run_trendline_strategy(ContextInfo)
+
+
+# ==================== 辅助功能 ====================
+
+def log_info(message):
+    print(message)
+    if (not gvar.is_backtest) and (not BROKER_FORBIDS_FILE_IO) and (gvar.tradelog_file is not None):
+        try:
+            ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            with open(gvar.tradelog_file, 'a', encoding='utf-8') as f:
+                f.write('[%s] %s\n' % (ts, message))
+        except Exception as e:
+            print('写日志失败: %s' % e)
+
+
+def init_strategy_files():
+    if gvar.is_backtest:
+        return
+    if BROKER_FORBIDS_FILE_IO:
+        gvar.strategy_folder = None
+        gvar.position_file = None
+        gvar.tradelog_file = None
+        log_info('禁止文件IO，不写本地持仓/日志')
+        return
+    gvar.strategy_folder = os.path.join(STRATEGY_PATH, STRATEGY_NAME)
+    if not os.path.exists(gvar.strategy_folder):
+        os.makedirs(gvar.strategy_folder)
+    gvar.position_file = os.path.join(gvar.strategy_folder, 'position.json')
+    gvar.tradelog_file = os.path.join(gvar.strategy_folder, 'tradelog.txt')
+
+
+def load_strategy_position():
+    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        gvar.strategy_position = {}
+        return
+    if os.path.exists(gvar.position_file):
+        try:
+            with open(gvar.position_file, 'r', encoding='utf-8') as f:
+                gvar.strategy_position = json.load(f)
+        except Exception:
+            gvar.strategy_position = {}
+    else:
+        gvar.strategy_position = {}
+
+
+def save_strategy_position():
+    if gvar.is_backtest or BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
+        return
+    try:
+        with open(gvar.position_file, 'w', encoding='utf-8') as f:
+            json.dump(gvar.strategy_position, f)
+    except Exception:
+        pass
+
+
+def verify_and_update_position():
+    if gvar.is_backtest:
+        return
+    if BROKER_FORBIDS_FILE_IO:
+        position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+        gvar.strategy_position = {}
+        for p in position_list or []:
+            ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+            code = '%s.%s' % (p.m_strInstrumentID, ex)
+            if code.upper() == SYMBOL.upper() and p.m_nVolume > 0:
+                gvar.strategy_position[SYMBOL] = {'volume': int(p.m_nVolume)}
+        return
+    position_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'POSITION')
+    position_dict = {}
+    for p in position_list or []:
+        ex = str(p.m_strExchangeID).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        code = '%s.%s' % (p.m_strInstrumentID, ex)
+        position_dict[code] = p.m_nVolume
+    sym_vol = 0
+    for c, v in position_dict.items():
+        if c.upper() == SYMBOL.upper():
+            sym_vol = int(v)
+            break
+    for ck in list((gvar.strategy_position or {}).keys()):
+        ku = str(ck).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+        if ku != SYMBOL.upper():
+            continue
+        v_old = int(gvar.strategy_position.get(ck, {}).get('volume', 0) or 0)
+        if sym_vol <= 0:
+            del gvar.strategy_position[ck]
+        elif sym_vol != v_old:
+            gvar.strategy_position[ck]['volume'] = sym_vol
+    save_strategy_position()
+
+
+def handle_history_orders(ContextInfo):
+    if gvar.is_backtest:
+        return
+    try:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    except Exception:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER')
+    if not order_list:
+        return
+    stg = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    for order in order_list:
+        try:
+            ot = order.m_strInsertDate + order.m_strInsertTime
+            if ot >= stg:
+                continue
+            if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+                cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+                log_info('撤销历史委托: %s' % order.m_strOrderSysID)
+        except Exception:
+            pass
+
+
+def is_trading_time():
+    now_time = datetime.now().time()
+    return (time(9, 30) <= now_time < time(11, 30)) or (time(13, 0) <= now_time < time(15, 0))
+
+
+def handle_pending_orders(ContextInfo):
+    if gvar.is_backtest or not is_trading_time():
+        return
+    try:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    except Exception:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER')
+    if not order_list:
+        return
+    stg = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+    now_ts = datetime.now().strftime('%H%M%S')
+    for order in order_list:
+        try:
+            ot = order.m_strInsertDate + order.m_strInsertTime
+            if ot < stg or order.m_strOrderSysID in gvar.canceling_order_id_list:
+                continue
+            if order.m_nOrderStatus in [ORDER_STATUS['WAIT_REPORTING'], ORDER_STATUS['REPORTED'], ORDER_STATUS['PART_SUCC']]:
+                interval = datetime.strptime(now_ts, '%H%M%S') - datetime.strptime(order.m_strInsertTime, '%H%M%S')
+                if interval.total_seconds() > ORDER_TIMEOUT:
+                    gvar.canceling_order_id_list.append(order.m_strOrderSysID)
+                    cancel(order.m_strOrderSysID, ACCOUNT_ID, ACCOUNT_TYPE, ContextInfo)
+        except Exception:
+            pass
+
+
+def handle_canceling_orders(ContextInfo):
+    if gvar.is_backtest or not gvar.canceling_order_id_list:
+        return
+    if not is_trading_time():
+        return
+    try:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER', STRATEGY_NAME)
+    except Exception:
+        order_list = get_trade_detail_data(ACCOUNT_ID, ACCOUNT_TYPE, 'ORDER')
+    if not order_list:
+        return
+    for order in order_list:
+        try:
+            oid = order.m_strOrderSysID
+            if oid not in gvar.canceling_order_id_list:
+                continue
+            if order.m_nOrderStatus in [ORDER_STATUS['PART_CANCELED'], ORDER_STATUS['CANCELED']]:
+                gvar.canceling_order_id_list.remove(oid)
+        except Exception:
+            pass
+
+
+def deal_callback(ContextInfo, dealInfo):
+    if gvar.is_backtest:
+        return
+    try:
+        if dealInfo.m_strRemark.strip().split('_')[0] != STRATEGY_NAME:
+            return
+        stg = gvar.stg_start_dt.strftime('%Y%m%d%H%M%S')
+        if dealInfo.m_strTradeDate + dealInfo.m_strTradeTime < stg:
+            return
+        code = dealInfo.m_strInstrumentID + '.' + dealInfo.m_strExchangeID
+        d = 'BUY' if dealInfo.m_nOffsetFlag == 48 else 'SELL'
+        vol = int(dealInfo.m_nVolume)
+        px = float(getattr(dealInfo, 'm_dPrice', 0) or 0)
+        update_strategy_position(code, d, vol)
+        rs = (getattr(gvar, 'last_order_reason', '') or '').strip() or ('买' if d == 'BUY' else '卖')
+        side = '买入' if d == 'BUY' else '卖出'
+        log_info('成交回报 %s %d股 @%.3f | %s' % (side, vol, px, rs))
+    except Exception:
+        pass
+
+
+def update_strategy_position(code, direction, volume):
+    norm = str(code).upper().replace('XSHE', 'SZ').replace('XSHG', 'SH')
+    if norm != SYMBOL.upper():
+        return
+    key = SYMBOL
+    if key not in gvar.strategy_position:
+        gvar.strategy_position[key] = {'volume': 0}
+    st = gvar.strategy_position[key]
+    v = int(st.get('volume', 0) or 0)
+    vol = int(volume)
+    if direction.upper() == 'BUY':
+        st['volume'] = v + vol
+    else:
+        st['volume'] = max(0, v - vol)
+    if st['volume'] <= 0:
+        del gvar.strategy_position[key]
+    else:
+        gvar.strategy_position[key] = st
+    save_strategy_position()

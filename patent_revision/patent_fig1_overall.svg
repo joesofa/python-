@@ -1,0 +1,60 @@
+<svg viewBox="0 0 680 520" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+    </marker>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <title>图1 — 微流控前处理芯片总体结构</title>
+
+  <text style="font: 400 15px sans-serif; fill: #1a1a1a;" x="340" y="26" text-anchor="middle">图 1</text>
+
+  <!-- Chip outline -->
+  <rect x="30" y="44" width="620" height="458" rx="16" fill="none" stroke="#333" stroke-width="1.8"/>
+  <text style="font: 400 13px sans-serif; fill: #666;" x="340" y="68" text-anchor="middle">芯片基体 (COC / PMMA, 75×25×3 mm)</text>
+
+  <!-- Zone 1 -->
+  <rect x="50" y="82" width="580" height="52" rx="8" fill="#f0f4ff" stroke="#4A7DCC" stroke-width="1.2"/>
+  <text style="font: 500 13px sans-serif; fill: #2C5A99;" x="340" y="102" text-anchor="middle">Zone 1 — 前过滤与病原体富集</text>
+  <text style="font: 400 11px sans-serif; fill: #5A8ACC;" x="340" y="120" text-anchor="middle">50 μm 微柱阵列 → 0.22 μm 多孔膜截留 → 废液出口</text>
+
+  <!-- Arrow 1→2 -->
+  <line x1="340" y1="134" x2="340" y2="154" stroke="#4A7DCC" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Zone 2 -->
+  <rect x="50" y="158" width="580" height="65" rx="8" fill="#fff8f0" stroke="#D47C3A" stroke-width="1.2"/>
+  <text style="font: 500 13px sans-serif; fill: #A85520;" x="340" y="178" text-anchor="middle">Zone 2 — 双模式裂解腔</text>
+  <text style="font: 400 11px sans-serif; fill: #C47C3A;" x="340" y="196" text-anchor="middle">化学裂解 (GuSCN + 蛋白酶K) + 机械裂解 (PZT驱动磁珠振荡) + 热裂解 (65°C)</text>
+  <text style="font: 400 10px sans-serif; fill: #AAA;" x="340" y="212" text-anchor="middle">容积 ~150 μL | 磁珠 (ZrO₂+SiO₂, 100–600 μm) | PZT 频率 20–50 kHz</text>
+
+  <!-- Arrow 2→3 -->
+  <line x1="340" y1="223" x2="340" y2="243" stroke="#D47C3A" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Zone 3 -->
+  <rect x="50" y="248" width="580" height="78" rx="8" fill="#f5f0ff" stroke="#7B4FCC" stroke-width="1.2"/>
+  <text style="font: 500 13px sans-serif; fill: #5A30A0;" x="340" y="268" text-anchor="middle">Zone 3 — 多级抑制剂去除</text>
+  <text style="font: 400 11px sans-serif; fill: #8A5ACC;" x="340" y="286" text-anchor="middle">壳聚糖修饰蛇形通道 → 硅胶膜固相萃取 (SiO₂) → 70% EtOH 洗涤 → 空气干燥</text>
+  <text style="font: 400 10px sans-serif; fill: #AAA;" x="340" y="302" text-anchor="middle">去除靶标：胆盐 / 多酚 / 多糖 / 血红素 / 腐殖酸 | 废液独立排出</text>
+
+  <!-- Arrow 3→4 -->
+  <line x1="340" y1="326" x2="340" y2="346" stroke="#7B4FCC" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Zone 4 -->
+  <rect x="50" y="350" width="580" height="55" rx="8" fill="#f0fff0" stroke="#4CAA4C" stroke-width="1.2"/>
+  <text style="font: 500 13px sans-serif; fill: #2A7A2A;" x="340" y="370" text-anchor="middle">Zone 4 — 核酸洗脱与 dPCR 反应液混合</text>
+  <text style="font: 400 11px sans-serif; fill: #5AAA5A;" x="340" y="390" text-anchor="middle">TE Buffer 洗脱 → 蛇形微混合器 (Dean 涡流) 混入 dPCR Master Mix | 总体积 ~40 μL</text>
+
+  <!-- Arrow 4→5 -->
+  <line x1="340" y1="405" x2="340" y2="425" stroke="#4CAA4C" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+  <!-- Zone 5 -->
+  <rect x="50" y="430" width="580" height="56" rx="8" fill="#fffdf0" stroke="#CCAA22" stroke-width="1.2"/>
+  <text style="font: 500 13px sans-serif; fill: #A08820;" x="340" y="450" text-anchor="middle">Zone 5 — dPCR 芯片对接端口</text>
+  <text style="font: 400 11px sans-serif; fill: #CCA822;" x="340" y="468" text-anchor="middle">标准化 Luer 接口 (Bio-Rad QX200) / 平口密封 (Naica/QIAcuity) / 可选芯片内建微滴发生器</text>
+
+  <!-- Legend -->
+  <text style="font: 400 10px sans-serif; fill: #999;" x="340" y="506" text-anchor="middle">图 1 — 芯片总体结构及五区串联关系示意图</text>
+</svg>

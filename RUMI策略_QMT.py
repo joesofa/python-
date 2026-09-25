@@ -48,19 +48,19 @@ STRATEGY_PATH = r'D:\迅投QMT实盘交易端_一创证券版\python'
 BROKER_FORBIDS_FILE_IO = True
 STRATEGY_NAME = 'RUMIAdv159949'
 STOCK_CODE = '159949.SZ'
-SCRIPT_VERSION = 'RUMIAdv159949-v2.4'
+SCRIPT_VERSION = 'RUMIAdv159949-v2.5'
 
-# RUMI 进阶参数（rumi_adv_60m_param_search.py 全网格 14400 组 @ 15994960m.csv）
-LENGTH_S = 10          # 快线 SMA
+# RUMI 进阶参数（15994960m.csv 13248组综合分最高：5/20/15 + HI/LO 10/35 + ATR 2.0/3.0）
+LENGTH_S = 5           # 快线 SMA
 LENGTH_L = 20          # 慢线 WMA
 LENGTH_OS = 15         # AOS 平滑
-HI_AOS_PERIOD = 15     # AOS 突破高点窗口
-LO_AOS_PERIOD = 25     # AOS 跌破低点窗口
+HI_AOS_PERIOD = 10     # AOS 突破高点窗口
+LO_AOS_PERIOD = 35     # AOS 跌破低点窗口
 
 # KRange / ATR / ER / RSI（止损偏宽：减少震荡洗出）
 ATR_PERIOD = 14
-ATR_INIT_MULT = 2.5       # 初始止损 = 进场K低 - ATR×此值（越大越宽）
-ATR_TRAIL_MULT = 3.5       # 跟踪止损距离基数（越大越宽）
+ATR_INIT_MULT = 2.0       # 初始止损 = 进场K低 - ATR×此值（越大越宽）
+ATR_TRAIL_MULT = 3.0       # 跟踪止损距离基数（越大越宽）
 TRAIL_ER_SCALE = 2.8       # 跟踪距离 = ATR_TRAIL×ATR×max(TRAIL_DIST_FLOOR, TRAIL_ER_SCALE-ER_adj)
 TRAIL_DIST_FLOOR = 1.3     # 跟踪距离下限系数，避免强趋势时止损贴太近
 ER_PERIOD = 10
@@ -76,7 +76,7 @@ DOWNLOAD_START = '20230101'
 OSS_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = os.environ.get('OSS_ACCESS_KEY_ID') or os.environ.get('ALIYUN_ACCESS_KEY_ID') or ''
 OSS_ACCESS_KEY_SECRET = os.environ.get('OSS_ACCESS_KEY_SECRET') or os.environ.get('ALIYUN_ACCESS_KEY_SECRET') or ''
-OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantstategy-fwh')
+OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantlily')
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 OSS_OBJECT_PREFIX = 'RUMIAdv159949/'
 PROXY_ENABLED = False

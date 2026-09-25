@@ -1,40 +1,40 @@
 #encoding:gbk
 '''
-159949 ╢╢р╣╟Е50ETF ║╙ нд╩╙ K012 ╥Г╦Яё╗QMT дз╫Жй╧сц 60 ╥жжс K оъю╜йЩсК╪фкЦё╘
+159949 О©╫О©╫р╣О©╫О©╫50ETF О©╫О©╫ О©╫д╩О©╫ K012 О©╫О©╫О©╫QMT О©╫з╫О©╫й╧О©╫О©╫ 60 О©╫О©╫О©╫О©╫ K О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫Цё╘
 
-цЭцШк╣цВё╨╬иЁф║╦120m ╟Ф / 120mfile║╧╫Ж╠Мй╬сКм╛о╣╡нйЩё╗хГ 159949_K012_60m_м╗╢Опе.txtё╘м╛т╢ё╩
-тз QMT жп **╡╩** ю╜х║║╒**╡╩** ╨оЁи╫╩рвкЫт╜иЗ 120 ╥жжс K║ёх╚╡ъбтж╩сп BAR_PERIOD='60m'ё╨
-get_market_data_ex║╒╩ь╡Б handlebar║╒й╣ел╤╗й╠фВ╬Ырт **р╩╦Ы K = 1 п║й╠** мф╫Ьё╛ж╦╠ЙюО╣д║╦N╦Ы║╧
-╬Ыж╦ **N ╦Ы 60m**ё╛╡╩йг N ╦Ы 120m║ё
+О©╫О©╫О©╫О©╫к╣О©╫О©╫О©╫О©╫О©╫иЁф║О©╫120m О©╫О©╫ / 120mfileО©╫О©╫О©╫О©╫О©╫О©╫й╬О©╫О©╫м╛о╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ 159949_K012_60m_м╗О©╫О©╫О©╫О©╫.txtО©╫О©╫м╛т╢О©╫О©╫
+О©╫О©╫ QMT О©╫О©╫ **О©╫О©╫** О©╫О©╫х║О©╫О©╫**О©╫О©╫** О©╫оЁи╫О©╫О©╫О©╫О©╫О©╫т╜О©╫О©╫ 120 О©╫О©╫О©╫О©╫ KО©╫О©╫х╚О©╫О©╫О©╫О©╫ж╩О©╫О©╫ BAR_PERIOD='60m'О©╫О©╫
+get_market_data_exО©╫О©╫О©╫ь╡О©╫ handlebarО©╫О©╫й╣О©╫л╤О©╫й╠О©╫О©╫О©╫О©╫О©╫О©╫ **р╩О©╫О©╫ K = 1 п║й╠** О©╫ф╫О©╫О©╫О©╫ж╦О©╫О©╫О©╫О©╫д║О©╫NО©╫О©╫О©╫О©╫
+О©╫О©╫ж╦ **N О©╫О©╫ 60m**О©╫О©╫О©╫О©╫О©╫О©╫ N О©╫О©╫ 120mО©╫О©╫
 
-╤т╠Й K012╡ъбт.pyё╗╠Йв╪╟Фё╘ё╨
-- ╤л/Ё╓ VWAPё╨signal_length=5║╒Ё╓фз=5║аN=15
-- ©╙╡ж/╪с╡жё╨д╛хо║╦╤лVWAP>Ё╓VWAP║╧+ йуелм╩ффг╟ RANGE ╦Ы HHVё╗╨╛оЮ╤тхщ╡Нё╘ё╩©ия║ ENTRY_SIGNAL_MODE='cross' ╩ж╦╢нд╩╙яо╦Я╫П╡Ф║ё
-  ╡ъбтвэ╡жн╩иооч = ACCOUNT_MONEY║аPOSITION_CASH_PCTё╗хГ 5 мРё╘ё╩сКЁУй╪т╓кЦ╤тфКй╠╟╢║╦Ёж╡жйпж╣║╧= ╣╠г╟╧ийЩ║а╠╬╦Ыпе╨е╪шё╗_try_buy ╢╚хКйуел╪шё╘ё╛╡╩сц╧Ял╗Ёи╠╬╪шё╩н╢бЗтР©и╪с╡жё╛╠╬╢нож╫П=min(©исц, йёсЮ╤Н╤х)ё╩бРбЗ╨Спе╨е╡╩ты╪с╡ж║ёё╗buy_cost хт©исиЁи╫╩╩ь╠╗н╛╩╓ё╛╫ЖвВ╪гб╪ё╛╡╩тысцсзбРхКиооч║ёё╘
-- ф╫╡жё╨TRS ╦Звыж╧кПё╗нд╩╙дёй╫2ё╨ж╧кПц╙╪ш = йуел╪ш║а(1-TRS/1000)ё╛TRS=50 ╪╢т╪ 5%ё╘
-- ETF ╫ЖвЖ╤Юё╨╡╩вЖ©у║╒╡╩хзх╞ё╩©у╣╔сК short_stop бъ╪╜ряй║бт
+О©╫т╠О©╫ K012О©╫О©╫О©╫О©╫.pyО©╫О©╫О©╫О©╫в╪О©╫Фё╘О©╫О©╫
+- О©╫О©╫/О©╫О©╫ VWAPО©╫О©╫signal_length=5О©╫О©╫О©╫О©╫О©╫О©╫=5О©╫О©╫N=15
+- О©╫О©╫О©╫О©╫/О©╫с╡жёО©╫д╛О©╫о║О©╫О©╫О©╫VWAP>О©╫О©╫VWAPО©╫О©╫+ О©╫О©╫О©╫О©╫м╩О©╫О©╫г╟ RANGE О©╫О©╫ HHVО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫щ╡Нё╘О©╫О©╫О©╫О©╫я║ ENTRY_SIGNAL_MODE='cross' О©╫ж╦О©╫О©╫д╩О©╫О©╫о╦О©╫О©╫Ф║ё
+  О©╫О©╫О©╫О©╫О©╫э╡О©╫н╩О©╫О©╫О©╫О©╫ = ACCOUNT_MONEYО©╫О©╫POSITION_CASH_PCTО©╫О©╫О©╫О©╫ 5 О©╫Рё╘ёО©╫О©╫О©╫О©╫й╪т╓О©╫О©╫О©╫О©╫О©╫й╠О©╫О©╫О©╫О©╫О©╫ж╡О©╫О©╫О©╫ж╣О©╫О©╫= О©╫О©╫г╟О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫е╨е╪шёО©╫_try_buy О©╫О©╫О©╫О©╫О©╫О©╫О©╫л╪шёО©╫О©╫О©╫О©╫О©╫О©╫ц╧О©╫л╗О©╫и╠О©╫О©╫шёО©╫н╢О©╫О©╫О©╫О©╫и╪с╡жёО©╫О©╫О©╫О©╫О©╫О©╫ж╫О©╫=min(О©╫О©╫О©╫О©╫, йёО©╫О©╫О©╫О©╫)О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫е╨е╡О©╫О©╫ы╪с╡ж║О©╫О©╫О©╫buy_cost О©╫т©О©╫О©╫иЁи╫О©╫О©╫ь╠О©╫н╛О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫б╪О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ч║О©╫О©╫О©╫
+- ф╫О©╫жёО©╫TRS О©╫О©╫О©╫О©╫ж╧О©╫О©╫О©╫д╩О©╫дёй╫2О©╫О©╫ж╧О©╫О©╫ц╙О©╫О©╫ = О©╫О©╫О©╫л╪ш║О©╫(1-TRS/1000)О©╫О©╫TRS=50 О©╫О©╫т╪ 5%О©╫О©╫
+- ETF О©╫О©╫О©╫О©╫О©╫Юё╨О©╫О©╫О©╫О©╫О©╫у║О©╫О©╫О©╫О©╫О©╫х╞О©╫О©╫О©╫у╣О©╫О©╫О©╫ short_stop О©╫ъ╪О©╫О©╫О©╫й║О©╫О©╫
 
-жьр╙ё╨н╙сК╢ЗбКдз BAR_PERIOD мЙх╚р╩жбё╛QMT жп║╦╩ь╡Б║╧сК║╦й╣ел║╧гК╤╪й╧сцм╛р╩жэфз║╙║╙║╦60 ╥жжс║╧жВм╪ё╗╡╩р╙я║ 120 ╥жжсё╘║ё
-      - ╩ь╡Бё╨тз╩ь╡Б╫ГцФ╫╚ K оъжэфзиХн╙ 60 ╥жжсё╛сКоб╥╫ BAR_PERIOD='60m' р╩жбё╛╥ЯтР handlebar мф╫Ь╫звЮсКж╦╠Й╨╛рЕ╡╩╤тфК║ё
-      - й╣елё╨тз╧рть╠╬╡ъбт╣дм╛р╩ф╥жжм╪╠Миоё╛╫╚жэфзиХн╙ 60 ╥жжсё╩хТсц 120 ╥жжсё╛barpos т╪ц© 2 п║й╠╡е╠Др╩╢нё╛пе╨е/об╣╔ф╣бй╩АсК╩ь╡Б╡╩р╩жб║ё
-      ж╦╠Йтз 60m ╦Ыио╪фкЦё╗ц©╦Ы=1 п║й╠ё╘ё╛сК╫╩рвкЫт╜иЗ 120m ╨оЁи K тзй╠╪Дио╡╩мЙх╚╣хм╛║ё
+О©╫О©╫р╙О©╫О©╫н╙О©╫О©╫О©╫О©╫О©╫О©╫О©╫ BAR_PERIOD О©╫О©╫х╚р╩О©╫бёО©╫QMT О©╫п║О©╫О©╫ь╡Б║╧О©╫К║╦й╣О©╫л║О©╫О©╫К╤╪й╧О©╫О©╫м╛р╩О©╫О©╫О©╫з║О©╫О©╫О©╫О©╫О©╫60 О©╫О©╫О©╫с║О©╫О©╫О©╫м╪О©╫О©╫О©╫О©╫р╙я║ 120 О©╫О©╫О©╫сёО©╫О©╫О©╫
+      - О©╫ь╡Бё╨О©╫з╩ь╡О©╫О©╫О©╫Ф╫╚ K О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╙ 60 О©╫О©╫О©╫сёО©╫О©╫О©╫О©╫б╥О©╫ BAR_PERIOD='60m' р╩О©╫бёО©╫О©╫О©╫О©╫О©╫ handlebar О©╫ф╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╦О©╫Й╨╛О©╫Е╡╩О©╫О©╫О©╫К║ё
+      - й╣О©╫лёО©╫О©╫з╧О©╫О©╫ь╠О©╫О©╫О©╫О©╫т╣О©╫м╛р╩ф╥О©╫О©╫м╪О©╫О©╫О©╫оёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╙ 60 О©╫О©╫О©╫сёО©╫О©╫О©╫О©╫О©╫ 120 О©╫О©╫О©╫сёО©╫barpos т╪ц© 2 п║й╠О©╫е╠О©╫р╩О©╫нёО©╫О©╫е╨О©╫/О©╫б╣О©╫ф╣О©╫й╩О©╫О©╫О©╫ь╡Б╡╩р╩О©╫б║О©╫
+      ж╦О©╫О©╫О©╫О©╫ 60m О©╫О©╫О©╫о╪О©╫О©╫Цё╗ц©О©╫О©╫=1 п║й╠О©╫О©╫О©╫О©╫О©╫К╫╩О©╫О©╫О©╫О©╫т╜О©╫О©╫ 120m О©╫оЁО©╫ K О©╫О©╫й╠О©╫О©╫О©╫о╡О©╫О©╫О©╫х╚О©╫О©╫м╛О©╫О©╫
 
-╩ь╡Боб╣╔й╧сц║╦оч╪ш=╣╠╦Ы K йуел╪ш║╧ё╛╠эцБ╤тйж╪шЁи╫╩й╠╪Дотй╬рЛЁё║ё
-хуж╬ё╨©╙╡ж/ф╫╡ж/Ёи╫╩хтсп╪Р╤лппё╩й╣елхТ LOG_SIGNAL=Trueё╛ц©╦Ы 60m йуелтз QMT ╡ъбтжу╤к╤Юр╩пп║╦©╙╤Ю/╤л║щЁ╓/м╩фф║╧у╙р╙ё╗╥гп╢нд╪Чё╛╪╢ printё╘║ё
-╩ь╡Бвй╫Пё╨бРхКсц╣╠г╟©исцх╚╤Нё╗х╚╡жё╘ё╛╡╩йэ ACCOUNT_MONEY/Ёи╠╬иоочт╪йЬё╩бТЁЖхтр╩╢нптф╫╣Тх╚╡©Ёж╡ж║ё
-й╣елё╨бРхК╟╢║╦Ёж╡жйпж╣║эACCOUNT_MONEY║аPOSITION_CASH_PCT║╧©ь╡жё╗йпж╣=Ёж╡ж╧ийЩ║а╣╠╦Ыйуел╪шё╘ё╩╦Звыж╧кПбТЁЖ╧ийЩ╡╩Ё╛╧ЩЁУй╪вй╫Пт╓кЦтз╣╠г╟╪шоб╣двН╢СуШйжё╗╠эцБбТ╧Б╨╛йж╧╓╪с╡жтздз╣дх╚╡©Ёж╡жё╘║ё╩ь╡БбТЁЖ╡╩йэ╦циооч║ё
-й╣елё╨handlebar ╡╩╫╩рвё╛си on_timer ц© 10 цК╪Л╡Иё╛пб 60m K йуел╨Сж╢ппр╩╢н║ё
-ЁУй╪вй╫ПгКм╛й╠тз QMT ╩ь╡БиХжцюОиХн╙ 100000ё╗сК ACCOUNT_MONEY р╩жбё╘║ё
+О©╫ь╡О©╫О©╫б╣О©╫й╧О©╫ц║О©╫О©╫ч╪О©╫=О©╫О©╫О©╫О©╫ K О©╫О©╫О©╫л╪ш║О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╪шЁи╫О©╫й╠О©╫О©╫О©╫О©╫й╬О©╫ЛЁёО©╫О©╫
+О©╫О©╫ж╬О©╫О©╫О©╫О©╫О©╫О©╫/ф╫О©╫О©╫/О©╫и╫О©╫О©╫О©╫О©╫п╪О©╫О©╫О©╫пёО©╫й╣О©╫О©╫О©╫О©╫ LOG_SIGNAL=TrueО©╫О©╫ц©О©╫О©╫ 60m О©╫О©╫О©╫О©╫О©╫О©╫ QMT О©╫О©╫О©╫О©╫О©╫у╤к╤О©╫р╩О©╫п║О©╫О©╫О©╫О©╫О©╫/О©╫л║щЁО©╫/м╩О©╫ф║О©╫у╙р╙О©╫О©╫О©╫О©╫п╢О©╫д╪О©╫О©╫О©╫О©╫О©╫ printО©╫О©╫О©╫О©╫
+О©╫ь╡О©╫О©╫й╫О©╫О©╫О©╫О©╫О©╫О©╫ц╣О©╫г╟О©╫О©╫О©╫О©╫х╚О©╫Нё╗х╚О©╫жёО©╫О©╫О©╫О©╫О©╫О©╫О©╫ ACCOUNT_MONEY/О©╫и╠О©╫О©╫О©╫О©╫О©╫т╪О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫О©╫О©╫О©╫ф╫О©╫О©╫х╚О©╫О©╫О©╫ж╡ж║О©╫
+й╣О©╫лёО©╫О©╫О©╫О©╫К╟╢О©╫О©╫О©╫ж╡О©╫О©╫О©╫ж╣О©╫О©╫ACCOUNT_MONEYО©╫О©╫POSITION_CASH_PCTО©╫О©╫О©╫ь╡жёО©╫О©╫О©╫ж╣=О©╫ж╡ж╧О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫л╪шёО©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╧О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╪О©╫й╫О©╫т╓О©╫О©╫О©╫з╣О©╫г╟О©╫О©╫О©╫б╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫жёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫Б╨╛О©╫ж╧О©╫О©╫с╡О©╫О©╫О©╫О©╫з╣О©╫х╚О©╫О©╫О©╫ж╡жёО©╫О©╫О©╫О©╫ь╡О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫э╦О©╫О©╫О©╫О©╫ч║О©╫
+й╣О©╫лёО©╫handlebar О©╫О©╫О©╫О©╫О©╫вёО©╫О©╫О©╫ on_timer ц© 10 О©╫О©╫О©╫Иё╛О©╫О©╫ 60m K О©╫О©╫О©╫л╨О©╫ж╢О©╫О©╫р╩О©╫н║О©╫
+О©╫О©╫й╪О©╫й╫О©╫О©╫О©╫м╛й╠О©╫О©╫ QMT О©╫ь╡О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╙ 100000О©╫О©╫О©╫О©╫ ACCOUNT_MONEY р╩О©╫бёО©╫О©╫О©╫
 
-й╣елрв╢М╣Цё╗ря╟╢обцФ╢ЗбКпчуЩё╘ё╨
-╒ы MONEY дёй╫╠ьпКсц╧Ял╗║╦©исцвй╫П║╧бРхКё╛╡╩дэж╩сц ACCOUNT_MONEY ЁёйЩё╗╥ЯтР©исцн╙ 0 й╠хткЦдэбРр╩йж║╒н╞мпй╖╟э╩Рнч╣╔ё╘║ё
-╒з ╤╗й╠фВюО ContextInfo.barpos ©идэ╡╩кФппгИмф╫Ьё╛╣╪жб K оъ╫АйЬй╠╪Д╡╩╠Д║╒╠╩ last_bar_time х╔жь╨СуШ╤н╡╩еэбъ╪╜ё╩й╣елсеохсц get_market_data_ex вН╨Ср╩╦Ы 60m ╣дкВрЩвЖй╠╪Д╢а║ё
-╒ш хТ╩ь╡БюОц©60 ╥жжсеэр╩╦Ыё╛й╣елх╢т╪ц© 120 ╥жжс╡еЁЖпе╨е/об╣╔ё╨╤Ю╟Кйг _bar_end_time_str въак barpos ╩ьмкё╛╤Ь╣╠г╟╡ъбткЫтзжВм╪ё╗╩Рткппжэфзё╘я║Ёиак 120 ╥жжс║╙║╙barpos ╟╢жВм╪жэфзмф╫Ьё╛сК BAR_PERIOD=60m ╡╩р╩жб║ёгК╟я╦ц╡ъбт╟С╤╗╣джВм╪жэфз╦дн╙║╦60 ╥жжс║╧ё╛╡╒╠ёж╓ 159949 ╣д 60m ппгИдэю╜╣╫ё╩хуж╬╩АЁЖожр╩╢нпт║╦barpos ╩ьмк║╧╬╞╦Ф║ё
-╒э Ёж╡жйпж╣рюю╣╤а╣╫сК SYMBOL м╛р╩ф╥жж╣дЁж╡жё╨хТ╧Ял╗ m_strExchangeID н╙ SSE/SZSE ╣х╤Ьн╢╧Ф╥╤Ёи SH/SZё╛╩Аф╔еДй╖╟э║╒йпж╣╟╢ 0 кЦё╛╢с╤Ьхт╟╢бЗт╓кЦё╗хГ 10 мРё╘об╣╔ё╩рямЁр╩╫╩рвкЫ╨Св╨╡╒сеохсц m_dInstrumentValue║ё
+й╣О©╫О©╫О©╫в╢О©╫О©╫Цё╗О©╫я╟О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫
+О©╫О©╫ MONEY дёй╫О©╫О©╫О©╫О©╫О©╫ц╧О©╫л╗О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╫О©╫О©╫О©╫О©╫Кё╛О©╫О©╫О©╫О©╫ж╩О©╫О©╫ ACCOUNT_MONEY О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╙ 0 й╠О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫ж║О©╫н╞О©╫О©╫й╖О©╫э╩О©╫О©╫ч╣О©╫О©╫О©╫О©╫О©╫
+О©╫О©╫ О©╫О©╫й╠О©╫О©╫О©╫О©╫ ContextInfo.barpos О©╫О©╫О©╫э╡О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ф╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ K О©╫ъ╫О©╫О©╫О©╫й╠О©╫Д╡╩О©╫Д║╒О©╫О©╫ last_bar_time х╔О©╫ь╨О©╫О©╫О©╫О©╫н╡О©╫О©╫О©╫О©╫ъ╪О©╫О©╫О©╫й╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ get_market_data_ex О©╫О©╫О©╫р╩О©╫О©╫ 60m О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╠О©╫О©╫О©╫О©╫О©╫
+О©╫О©╫ О©╫О©╫О©╫ь╡О©╫О©╫О©╫ц©60 О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫О©╫О©╫О©╫й╣О©╫О©╫х╢т╪ц© 120 О©╫О©╫О©╫с╡еЁО©╫О©╫е╨О©╫/О©╫б╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ _bar_end_time_str О©╫О©╫О©╫О©╫ barpos О©╫О©╫О©╫кёО©╫О©╫О©╫О©╫О©╫г╟О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫м╪О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫зёО©╫я║О©╫О©╫О©╫О©╫ 120 О©╫О©╫О©╫с║О©╫О©╫О©╫barpos О©╫О©╫О©╫О©╫м╪О©╫О©╫О©╫О©╫О©╫ф╫О©╫О©╫О©╫О©╫О©╫ BAR_PERIOD=60m О©╫О©╫р╩О©╫б║О©╫О©╫О©╫я╦ц╡О©╫О©╫т╟С╤╗╣О©╫О©╫О©╫м╪О©╫О©╫О©╫з╦О©╫н╙О©╫О©╫60 О©╫О©╫О©╫с║О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╓ 159949 О©╫О©╫ 60m О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╬О©╫О©╫О©╫О©╫О©╫р╩О©╫О©╫О©╫т║О©╫barpos О©╫О©╫О©╫к║О©╫О©╫О©╫О©╫Ф║ё
+О©╫О©╫ О©╫ж╡О©╫О©╫О©╫ж╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ SYMBOL м╛р╩ф╥О©╫ж╣дЁж╡жёО©╫О©╫О©╫О©╫О©╫л╗ m_strExchangeID н╙ SSE/SZSE О©╫х╤О©╫н╢О©╫Ф╥╤О©╫О©╫ SH/SZО©╫О©╫О©╫О©╫ф╔О©╫О©╫й╖О©╫э║О©╫О©╫О©╫ж╣О©╫О©╫ 0 О©╫Цё╛О©╫с╤О©╫О©╫т╟О©╫О©╫О©╫т╓О©╫Цё╗О©╫О©╫ 10 О©╫О©╫О©╫б╣О©╫О©╫О©╫О©╫О©╫мЁр╩О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫в╨О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ m_dInstrumentValueО©╫О©╫
 
-OSSё╨©ия║б╥╬╤╢ЗюМё╗OSS_HTTP_PROXY_ENABLEDё╘въ╠╬╣ь oss_proxyё╛хф╧Щ QMT ╤тмБмЬ OSS очжфё╩ж╠а╛иХ False║ё
+OSSО©╫О©╫О©╫О©╫я║б╥О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫OSS_HTTP_PROXY_ENABLEDО©╫О©╫О©╫ъ╠О©╫О©╫О©╫ oss_proxyО©╫О©╫О©╫ф╧О©╫ QMT О©╫О©╫О©╫О©╫О©╫О©╫ OSS О©╫О©╫О©╫фёО©╫ж╠О©╫О©╫О©╫О©╫ FalseО©╫О©╫
 
-м╗╢Опем╛т╢╫╩рво╣мЁ╪Шё╨159949_K012_60m_м╗╢Опе.txtё╗╡нйЩх╠й║сКюЮ K012Params р╩жбё╘║ё
+м╗О©╫О©╫О©╫О©╫м╛т╢О©╫О©╫О©╫О©╫о╣мЁО©╫О©╫О©╫О©╫159949_K012_60m_м╗О©╫О©╫О©╫О©╫.txtО©╫О©╫О©╫О©╫О©╫О©╫х╠й║О©╫О©╫О©╫О©╫ K012Params р╩О©╫бёО©╫О©╫О©╫
 '''
 import os
 import json
@@ -49,23 +49,23 @@ import numpy as np
 import pandas as pd
 from datetime import datetime, time, timedelta
 
-# ===========╡нйЩ==================
+# ===========О©╫О©╫О©╫О©╫==================
 ACCOUNT_ID = '162011872'
 ACCOUNT_TYPE = 'STOCK'
 ACCOUNT_MODE = 'MONEY'
 ACCOUNT_MONEY = 150000
 ACCOUNT_RATIO = 1.0
 
-STRATEGY_PATH = r'D:\я╦м╤QMTй╣ел╫╩рв╤к\python'
+STRATEGY_PATH = r'D:\я╦м╤QMTй╣О©╫л╫О©╫О©╫в╤О©╫\python'
 BROKER_FORBIDS_FILE_IO = True
 
-# ======== OSS в╢л╛Ёж╬ц╩╞ё╗HTTP API + V1 г╘цШё╛╪Фхщ QMT иЁоДё╘========
+# ======== OSS в╢л╛О©╫ж╬ц╩О©╫О©╫О©╫HTTP API + V1 г╘О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ QMT иЁО©╫Дё╘========
 OSS_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
-# б╥╬╤╢ЗюМё╨True й╠ HTTP ╥╒мЫ╠╬╣ь oss_proxyё╗хф╧Щ QMT ╤тмБмЬ OSS очжфё╘ё╩V1 г╘цШхтсцуФй╣ bucket/keyё╛нП╦д Host ╡нсКг╘цШ╣д resource
+# б╥О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫True й╠ HTTP О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ oss_proxyО©╫О©╫О©╫ф╧О©╫ QMT О©╫О©╫О©╫О©╫О©╫О©╫ OSS О©╫О©╫О©╫фёО©╫О©╫О©╫V1 г╘О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╣ bucket/keyО©╫О©╫О©╫О©╫О©╫ Host О©╫О©╫О©╫О©╫г╘О©╫О©╫О©╫О©╫ resource
 OSS_HTTP_PROXY_ENABLED = True
 OSS_HTTP_PROXY_URL = 'http://127.0.0.1:8899'
 OSS_OBJECT_PREFIX = 'vwap58820060m/'
@@ -76,48 +76,48 @@ ORDER_TIMEOUT = 10
 SYMBOL = '588200.SH'
 CODE_LIST = [SYMBOL]
 
-# K012 ©и╣В╡нйЩё╗д╛хо 5,3,10,50ё╩сК 159949_K012_60m_м╗╢Опе.txt жп╡нйЩр╩жбё╛╦дюЮдзйЩж╣╪╢©иё╘
+# K012 О©╫и╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫д╛О©╫О©╫ 5,3,10,50О©╫О©╫О©╫О©╫ 159949_K012_60m_м╗О©╫О©╫О©╫О©╫.txt О©╫п╡О©╫О©╫О©╫р╩О©╫бёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╣О©╫О©╫О©╫иёО©╫
 class K012Params(object):
-    SIGNAL_LENGTH = 9      # ╤л VWAP ╦ЫйЩ
-    N_LONG = 2             # Ё╓ VWAP ╦ЫйЩ = SIGNAL_LENGTH * N_LONG
-    RANGE_LENGTH = 8      # HHV м╩ффгЬ╪Д╦ЫйЩ
-    TRS_BASE_POINTS = 50   # г╖╥ж╠хё╛50 ╪╢т╪ 5% ╦Звыж╧кПц╙
+    SIGNAL_LENGTH = 9      # О©╫О©╫ VWAP О©╫О©╫О©╫О©╫
+    N_LONG = 2             # О©╫О©╫ VWAP О©╫О©╫О©╫О©╫ = SIGNAL_LENGTH * N_LONG
+    RANGE_LENGTH = 8      # HHV м╩О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫
+    TRS_BASE_POINTS = 50   # г╖О©╫ж╠хёО©╫50 О©╫О©╫т╪ 5% О©╫О©╫О©╫О©╫ж╧О©╫О©╫ц╙
 
-# QMT ╩ь╡БсКй╣елжВм╪гК╬Ыя║║╦60 ╥жжс║╧ё╛сК╠╬Ёёа©р╩жбё╗нПсц 120 ╥жжсжВм╪еэ╠╬╡ъбтё╛╥ЯтРй╣елрвсК╩ь╡Б╡╩м╛╡╫ё╘
+# QMT О©╫ь╡О©╫О©╫О©╫й╣О©╫О©╫О©╫О©╫м╪О©╫О©╫О©╫я║О©╫О©╫60 О©╫О©╫О©╫с║О©╫О©╫О©╫О©╫К╠╬О©╫О©╫О©╫О©╫р╩О©╫бёО©╫О©╫О©╫О©╫О©╫ 120 О©╫О©╫О©╫О©╫О©╫О©╫м╪О©╫э╠О©╫О©╫О©╫О©╫тёО©╫О©╫О©╫О©╫О©╫й╣О©╫О©╫О©╫О©╫О©╫О©╫ь╡Б╡╩м╛О©╫О©╫О©╫О©╫
 BAR_PERIOD = '60m'
 
-# Ёи╫╩а©ё╨хуоъ/╥жжсоъ ETF ╤Юн╙║╦йж║╧
+# О©╫и╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫/О©╫О©╫О©╫О©╫О©╫О©╫ ETF О©╫О©╫н╙О©╫О©╫О©╫ж║О©╫
 DAILY_VOL_UNIT = 'lot'
 DAILY_VOL_SHARES_PER_LOT = 100
 
 POSITION_CASH_PCT = 1.0
-# й╣елбРхКн╞мп╪шё╗пе╨е╪ш = ╣╠╦ЫрявъмЙ╣д 60m K йуел╪шё╛сцсз VWAP/м╩ффеп╤осКвй╫ПйткЦё╘ё╨
-# 'OPP_BEST'ё╨╤тйжвНсеё╗passorder ╪шлН -1ё╘ё╛╡╩йгйуел╪шоч╪ш║ё
-# 'LIMIT_REF'ё╨оч╪ш = пе╨ейуел╪ш ║а (1 + LIVE_BUY_LIMIT_PREMIUM)ё╛бтл╖╦ъ╠ЦсзЁт╫ЬбТелё╩╧ийЩ╟╢╦цоч╪шушкЦё╛╠эцБЁ╛ЁЖ©исц/room║ё
+# й╣О©╫О©╫О©╫О©╫О©╫О©╫н╞О©╫п╪шёО©╫О©╫е╨е╪О©╫ = О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ 60m K О©╫О©╫О©╫л╪шёО©╫О©╫О©╫О©╫О©╫ VWAP/м╩О©╫О©╫О©╫п╤О©╫О©╫О©╫О©╫й╫О©╫О©╫О©╫О©╫Цё╘О©╫О©╫
+# 'OPP_BEST'О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫еёО©╫passorder О©╫О©╫О©╫О©╫ -1О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫л╪О©╫О©╫ч╪ш║О©╫
+# 'LIMIT_REF'О©╫О©╫О©╫ч╪О©╫ = О©╫е╨О©╫О©╫О©╫О©╫л╪О©╫ О©╫О©╫ (1 + LIVE_BUY_LIMIT_PREMIUM)О©╫О©╫О©╫О©╫л╖О©╫ъ╠О©╫О©╫зЁт╫О©╫О©╫О©╫О©╫лёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ч╪О©╫О©╫О©╫О©╫Цё╛О©╫О©╫О©╫БЁ╛О©╫О©╫О©╫О©╫О©╫О©╫/roomО©╫О©╫
 LIVE_BUY_PRICE_MODE = 'OPP_BEST'
 LIVE_BUY_LIMIT_PREMIUM = 0.003
-# Trueё╨ц©╦Ы 60m K йуел╨Стз QMT ╡ъбтжу╤к print р╩пппе╨еу╙р╙ё╗╫Жй╣елё╛╩ь╡Б╡╩иХ True ртцБк╒фаё╘
+# TrueО©╫О©╫ц©О©╫О©╫ 60m K О©╫О©╫О©╫л╨О©╫О©╫О©╫ QMT О©╫О©╫О©╫О©╫О©╫у╤О©╫ print р╩О©╫О©╫О©╫е╨О©╫у╙р╙О©╫О©╫О©╫О©╫й╣О©╫лёО©╫О©╫ь╡Б╡╩О©╫О©╫ True О©╫О©╫О©╫О©╫к╒О©╫О©╫О©╫О©╫
 LOG_SIGNAL = True
 
-# ---------- ©╙╡жпе╨её╗╫Б╬Ж║╦сю╡╩╫П╡Ф║╒сю╡╩м╩фф HHV║╧ё╘----------
-# нд╩╙яо╦Я╫П╡Фё╨иор╩╦Ы ╤лVWAP<=Ё╓VWAPё╛╠╬╦Ы ╤л>Ё╓║ё╨Аел╩Ра©╪ш╫с╫Эй╠ ╤л║жЁ╓ё╛╫П╡Ф╪╚дяЁЖож║ё
-# 'cross'     ё╨яо╦Я╫П╡Фё╗т╜бъ╪╜ё╘
-# 'short_above_long'ё╨╠╬╦Ы ╤лVWAP >= Ё╓VWAPё╗╨╛╫ЭкфоЮ╣хё╩╨Аел sv║жlv хт©ибЗвЦё╘
+# ---------- О©╫О©╫О©╫О©╫О©╫е╨еёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫Ф║╒О©╫О©╫О©╫О©╫м╩О©╫О©╫ HHVО©╫О©╫О©╫О©╫----------
+# О©╫д╩О©╫О©╫о╦О©╫О©╫Фё╨О©╫О©╫р╩О©╫О©╫ О©╫О©╫VWAP<=О©╫О©╫VWAPО©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫>О©╫О©╫О©╫О©╫О©╫О©╫О©╫л╩О©╫О©╫О©╫О©╫ш╫с╫О©╫й╠ О©╫л║жЁО©╫О©╫О©╫О©╫О©╫Ф╪╚О©╫яЁО©╫О©╫ж║О©╫
+# 'cross'     О©╫О©╫О©╫о╦О©╫О©╫Фё╗т╜О©╫ъ╪О©╫О©╫О©╫
+# 'short_above_long'О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫VWAP >= О©╫О©╫VWAPО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫хёО©╫О©╫О©╫О©╫О©╫ svО©╫О©╫lv О©╫т©О©╫О©╫О©╫О©╫Цё╘
 ENTRY_SIGNAL_MODE = 'short_above_long'
 
-# HHV оЮ╤тхщ╡Нё╨йуел > HHV_prev * (1-eps)║ёюЩ eps=0.002 й╠ 0.980 ©и╦ъсз 0.981*0.998
+# HHV О©╫О©╫О©╫О©╫щ╡Нё╨О©╫О©╫О©╫О©╫ > HHV_prev * (1-eps)О©╫О©╫О©╫О©╫ eps=0.002 й╠ 0.980 О©╫и╦О©╫О©╫О©╫ 0.981*0.998
 HHV_BREAKOUT_REL_EPS = 0.002
 
-# ╠х╫о╤л/Ё╓ VWAP й╠╣двНп║╪ш╡Нё╗╠эцБ float оЮ╣хнСепё╘
+# О©╫х╫о╤О©╫/О©╫О©╫ VWAP й╠О©╫О©╫О©╫О©╫п║О©╫ш╡Нё╗О©╫О©╫О©╫О©╫ float О©╫О©╫О©╫О©╫О©╫О©╫пёО©╫
 VWAP_CMP_EPS = 1e-6
 
-# Trueё╨р╙гСйуелм╩фф HHV_prevё╗╨╛хщ╡Нё╘ё╩Falseё╨╡╩©╢гЬ╪Дм╩ффё╗╫ЖгВйфлУ╪Чё╛сцсзяИж╓об╣╔а╢б╥ё╘
+# TrueО©╫О©╫р╙О©╫О©╫О©╫О©╫О©╫О©╫м╩О©╫О©╫ HHV_prevО©╫О©╫О©╫О©╫О©╫щ╡Нё╘О©╫О©╫FalseО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫м╩О©╫фёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╓О©╫б╣О©╫О©╫О©╫б╥О©╫О©╫
 USE_HHV_BREAKOUT = True
 
-# хуж╬╟Ф╠╬╨её╗юЗй╥нд╪ЧцШ╨╛ 120mё╛й╣╪й╫Ж 60m йЩ╬щсК╪фкЦё╘
+# О©╫О©╫ж╬О©╫Ф╠╬О©╫еёО©╫О©╫О©╫й╥О©╫д╪О©╫О©╫О©╫О©╫О©╫ 120mО©╫О©╫й╣О©╫й╫О©╫ 60m О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫Цё╘
 SCRIPT_VERSION = 'K012-120mfile-60data-v2'
 
-# ===========х╚╬ж==========
+# ===========х╚О©╫О©╫==========
 class GlobalVariable(object):
     pass
 
@@ -137,7 +137,7 @@ gvar.ohlcv_fetch_diag = False
 gvar.bar_time_warned = False
 gvar._k012_warned_barpos_ts = False
 gvar.long_stop_trs = None
-gvar.last_order_reason = ''  # й╣елЁи╫╩╩ь╠╗сц
+gvar.last_order_reason = ''  # й╣О©╫лЁи╫О©╫О©╫ь╠О©╫О©╫О©╫
 gvar.oss_key_position = None
 gvar.oss_key_tradelog = None
 
@@ -145,7 +145,7 @@ OPTYPE_BUY = 23
 OPTYPE_SELL = 24
 ORDER_TYPE_VOLUME = 1101
 PRTYPE_OPPOSITEBEST = 14
-# ж╦╤╗╪шё╗оч╪шё╘║ё╩ь╡Бсцйуел╪шоч╪шё╛©и╠эцБ║╦╤тйж╪ш -1║╧тз╠╗╠МюОЁи╫╩й╠╪Дх╚йг 15:00 / бТЁЖ 0:00
+# ж╦О©╫О©╫О©╫шёО©╫О©╫ч╪шёО©╫О©╫О©╫О©╫ь╡О©╫О©╫О©╫О©╫О©╫О©╫л╪О©╫О©╫ч╪шёО©╫О©╫и╠О©╫О©╫Б║╦О©╫О©╫О©╫ж╪О©╫ -1О©╫О©╫О©╫з╠О©╫О©╫О©╫О©╫О©╫и╫О©╫й╠О©╫О©╫х╚О©╫О©╫ 15:00 / О©╫О©╫О©╫О©╫ 0:00
 PRTYPE_FIXED = 11
 
 ORDER_DIRECTION = {'BUY': 48, 'SELL': 49}
@@ -162,7 +162,7 @@ ORDER_STATUS = {
 }
 
 
-# ======== OSS HTTP API ╧╓╬ъ╨╞йЩ ========
+# ======== OSS HTTP API О©╫О©╫О©╫ъ╨О©╫О©╫О©╫ ========
 
 def _oss_sign_v1(method, object_key='', content_type='', content_md5=''):
     date_gmt = _dt.datetime.utcnow().strftime('%a, %d %b %Y %H:%M:%S GMT')
@@ -222,7 +222,7 @@ def _oss_append_tradelog_line(fragment):
 def _init_oss_for_strategy():
     gvar.oss_key_position = OSS_OBJECT_PREFIX + 'position.json'
     gvar.oss_key_tradelog = OSS_OBJECT_PREFIX + 'tradelog.txt'
-    print('[OSS] в╢л╛╤ап╢ряфТсц prefix=%s' % OSS_OBJECT_PREFIX)
+    print('[OSS] в╢л╛О©╫О©╫п╢О©╫О©╫О©╫О©╫О©╫О©╫ prefix=%s' % OSS_OBJECT_PREFIX)
 
 
 def init(ContextInfo):
@@ -237,7 +237,7 @@ def init(ContextInfo):
 
     if gvar.is_backtest:
         log_info(
-            '[%s] ╩ь╡Б 159949 K012(╫е╠╬120m╟Ф/йЩ╬щ60m) вй╫П=%s дёй╫=%s HHV©╙╧ь=%s хщ╡Н=%.4f TRSг╖╥ж=%d BAR_PERIOD=%s ╩ь╡Боч╪ш=йуел╪ш'
+            '[%s] О©╫ь╡О©╫ 159949 K012(О©╫е╠О©╫120mО©╫О©╫/О©╫О©╫О©╫О©╫60m) О©╫й╫О©╫=%s дёй╫=%s HHVО©╫О©╫О©╫О©╫=%s О©╫щ╡О©╫=%.4f TRSг╖О©╫О©╫=%d BAR_PERIOD=%s О©╫ь╡О©╫О©╫ч╪О©╫=О©╫О©╫О©╫л╪О©╫'
             % (
                 SCRIPT_VERSION,
                 ACCOUNT_MONEY,
@@ -249,7 +249,7 @@ def init(ContextInfo):
             )
         )
         log_info(
-            '[%s]гКх╥хоё╨QMT ╩ь╡БжВм╪жэфзряиХн╙║╦60 ╥жжс║╧ё╛сК BAR_PERIOD=%s р╩жбё╛╥ЯтРсКй╣ел/ж╦╠Йф╣бй╡╩╤тфК║ё'
+            '[%s]О©╫О©╫х╥О©╫оёО©╫QMT О©╫ь╡О©╫О©╫О©╫м╪О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╙О©╫О©╫60 О©╫О©╫О©╫с║О©╫О©╫О©╫О©╫О©╫ BAR_PERIOD=%s р╩О©╫бёО©╫О©╫О©╫О©╫О©╫О©╫О©╫й╣О©╫О©╫/ж╦О©╫О©╫ф╣О©╫й╡О©╫О©╫О©╫О©╫К║ё'
             % (SCRIPT_VERSION, BAR_PERIOD)
         )
         gvar.quick_trade = 0
@@ -259,10 +259,10 @@ def init(ContextInfo):
         except Exception as e:
             log_info('download_history_data: %s' % e)
     else:
-        log_info('й╣ел K012(120m╫е╠╬/60mйЩ╬щ) ╫ЖвЖ╤Ю')
+        log_info('й╣О©╫О©╫ K012(120mО©╫е╠О©╫/60mО©╫О©╫О©╫О©╫) О©╫О©╫О©╫О©╫О©╫О©╫')
         log_info(
-            '[%s] гКх╥хоё╨ткпп╠╬╡ъбт╣дм╪╠Мжэфзн╙║╦60 ╥жжс║╧ё╛сК BAR_PERIOD=%s р╩жбё╩'
-            'хТсц 120 ╥жжсжВм╪ё╛пе╨ет╪ц© 2 п║й╠╡емф╫Ьё╛сК╩ь╡Б60m ╡╩р╩жб║ё'
+            '[%s] О©╫О©╫х╥О©╫оёО©╫О©╫О©╫О©╫п╠О©╫О©╫О©╫О©╫т╣О©╫м╪О©╫О©╫О©╫О©╫О©╫О©╫н╙О©╫О©╫60 О©╫О©╫О©╫с║О©╫О©╫О©╫О©╫О©╫ BAR_PERIOD=%s р╩О©╫бёО©╫'
+            'О©╫О©╫О©╫О©╫ 120 О©╫О©╫О©╫О©╫О©╫О©╫м╪О©╫О©╫О©╫е╨О©╫т╪ц© 2 п║й╠О©╫О©╫О©╫ф╫О©╫О©╫О©╫О©╫О©╫ь╡О©╫60m О©╫О©╫р╩О©╫б║О©╫'
             % (SCRIPT_VERSION, BAR_PERIOD)
         )
         gvar.quick_trade = 1
@@ -314,7 +314,7 @@ def _sort_df_time_asc(df):
 
 def _df_add_vol_shares(df):
     out = df.copy()
-    mult = float(DAILY_VOL_SHARES_PER_LOT) if str(DAILY_VOL_UNIT).lower() in ('lot', 'hand', 'йж') else 1.0
+    mult = float(DAILY_VOL_SHARES_PER_LOT) if str(DAILY_VOL_UNIT).lower() in ('lot', 'hand', 'О©╫О©╫') else 1.0
     out['vol_shares'] = out['volume'].fillna(0).astype(float) * mult
     return out
 
@@ -338,7 +338,7 @@ def _golden_cross(short_s, long_s):
 
 
 def _short_vwap_above_long(short_s, long_s):
-    """╠╬╦Ы ╤лVWAP >= Ё╓VWAPё╗тйпМ╫ЭкфоЮ╣хё╛╠эцБ sv==lv й╠сют╤╡╩бЗвЦё╘"""
+    """О©╫О©╫О©╫О©╫ О©╫О©╫VWAP >= О©╫О©╫VWAPО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫хёО©╫О©╫О©╫О©╫О©╫ sv==lv й╠О©╫О©╫т╤О©╫О©╫О©╫О©╫О©╫Цё╘"""
     if len(short_s) < 1 or len(long_s) < 1:
         return False
     a, b = float(short_s.iloc[-1]), float(long_s.iloc[-1])
@@ -354,19 +354,19 @@ def _entry_trend_ok(short_v, long_v):
 
 
 def _k012_open_reason_short(gc, trend_ok, breakout_ok):
-    '''©╙╡жюМсир╩╬Д╩╟ё╗╡╩╨╛╬ълЕ╪шн╩/а©ё╘║ё'''
+    '''О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫Д╩╟О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╩/О©╫О©╫О©╫О©╫О©╫О©╫'''
     bits = []
     if str(ENTRY_SIGNAL_MODE).lower() in ('short_above_long', 'above', 'trend'):
         if trend_ok:
-            bits.append('╤лVWAP║щЁ╓VWAP')
+            bits.append('О©╫О©╫VWAPО©╫щЁО©╫VWAP')
     else:
         if gc:
-            bits.append('╫П╡Ф')
+            bits.append('О©╫О©╫О©╫')
         elif trend_ok:
-            bits.append('гВйф')
+            bits.append('О©╫О©╫О©╫О©╫')
     if breakout_ok:
-        bits.append('м╩ффг╟╦ъ')
-    return '+'.join(bits) if bits else '©╙╤Ю'
+        bits.append('м╩О©╫О©╫г╟О©╫О©╫')
+    return '+'.join(bits) if bits else 'О©╫О©╫О©╫О©╫'
 
 
 def _death_cross(short_s, long_s):
@@ -380,7 +380,7 @@ def _death_cross(short_s, long_s):
 
 
 def trs_stop_long_anchor(close_px):
-    """нд╩╙дёй╫2ё╨TRS/1000 н╙╣Ь╥Ы╠хюЩё╛TRS=50 ║З 5%"""
+    """О©╫д╩О©╫дёй╫2О©╫О©╫TRS/1000 н╙О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫TRS=50 О©╫О©╫ 5%"""
     return float(close_px) * (1.0 - K012Params.TRS_BASE_POINTS / 1000.0)
 
 
@@ -399,9 +399,9 @@ def _bar_index_to_dt_str(ix):
 
 def _bar_end_time_str(ContextInfo):
     '''
-    ╩ь╡Бё╨╣╠г╟ barpos ╤тс╕ K оъ╫АйЬй╠©л║ё
-    й╣елё╨сеохсц get_market_data_ex(period=BAR_PERIOD) вН╨Ср╩╦Ы K ╣дкВрЩвВй╠╪Д╢а║ё
-    ╫Ж╣╠ппгИ╫с©знчйЩ╬щй╠╡е╩ьмк barposё╨╢кй╠ barpos кФ║╦╡ъбтжВм╪жэфз║╧мф╫Ьё╛жВм╪хТя║ 120m╩А╠Можн╙т╪ц© 2 п║й╠╡е╠Др╩╢н║ё
+    О©╫ь╡Бё╨О©╫О©╫г╟ barpos О©╫О©╫с╕ K О©╫ъ╫О©╫О©╫О©╫й╠О©╫л║О©╫
+    й╣О©╫лёО©╫О©╫О©╫О©╫О©╫О©╫О©╫ get_market_data_ex(period=BAR_PERIOD) О©╫О©╫О©╫р╩О©╫О©╫ K О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╠О©╫О©╫О©╫О©╫О©╫
+    О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫с©О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╠О©╫е╩О©╫О©╫О©╫ barposО©╫О©╫О©╫О©╫й╠ barpos О©╫Ф║╦О©╫О©╫О©╫О©╫О©╫О©╫м╪О©╫О©╫О©╫з║О©╫О©╫ф╫О©╫О©╫О©╫О©╫О©╫м╪О©╫О©╫я║ 120mО©╫О©╫О©╫О©╫О©╫н╙т╪ц© 2 п║й╠О©╫е╠О©╫р╩О©╫н║О©╫
     '''
     div_type = getattr(ContextInfo, 'dividend_type', 'none') or 'none'
     if not gvar.is_backtest:
@@ -413,16 +413,16 @@ def _bar_end_time_str(ContextInfo):
         except Exception as e:
             if not gvar.bar_time_warned:
                 gvar.bar_time_warned = True
-                log_info('й╣ел _bar_end_time_str х║ппгИд╘╦ЫрЛЁёё╛╫╚Ё╒йт barpos: %s' % e)
+                log_info('й╣О©╫О©╫ _bar_end_time_str х║О©╫О©╫О©╫О©╫д╘О©╫О©╫О©╫ЛЁёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ barpos: %s' % e)
     try:
         timetag = ContextInfo.get_bar_timetag(ContextInfo.barpos)
         out = timetag_to_datetime(timetag, '%Y%m%d%H%M%S')
         if (not gvar.is_backtest) and (not getattr(gvar, '_k012_warned_barpos_ts', False)):
             gvar._k012_warned_barpos_ts = True
             log_info(
-                '[%s] й╣елё╨K оъй╠╪Д╢аю╢вт barposё╗ппгИ get_market_data_ex н╢╥╣╩ьд╘╦Ыё╘║ё'
-                'хТ╢к╢╕жВм╪жэфзйг 120 ╥жжсё╛пе╨е╩Ат╪ц© 2 п║й╠╡емф╫Ьр╩╢нё╛сК╩ь╡Б 60m ╡╩р╩жбё╩'
-                'гК╟я╡ъбтжВм╪╦дн╙ 60 ╥жжс╡╒х╥╠ё %s ╣д %s йЩ╬щ©и╤╘тд║ё'
+                '[%s] й╣О©╫лёО©╫K О©╫О©╫й╠О©╫О©╫О©╫О©╫О©╫О©╫О©╫ barposО©╫О©╫О©╫О©╫О©╫О©╫ get_market_data_ex н╢О©╫О©╫О©╫О©╫д╘О©╫О©╫О©╫О©╫О©╫О©╫'
+                'О©╫О©╫О©╫к╢О©╫О©╫О©╫м╪О©╫О©╫О©╫О©╫О©╫О©╫ 120 О©╫О©╫О©╫сёО©╫О©╫е╨е╩О©╫т╪ц© 2 п║й╠О©╫О©╫О©╫ф╫О©╫р╩О©╫нёО©╫О©╫О©╫ь╡О©╫ 60m О©╫О©╫р╩О©╫бёО©╫'
+                'О©╫О©╫я╡О©╫О©╫О©╫О©╫О©╫м╪О©╫О©╫н╙ 60 О©╫О©╫О©╫с╡О©╫х╥О©╫О©╫ %s О©╫О©╫ %s О©╫О©╫О©╫щ©и╤О©╫О©╫д║О©╫'
                 % (SCRIPT_VERSION, SYMBOL, BAR_PERIOD)
             )
         return out
@@ -432,8 +432,8 @@ def _bar_end_time_str(ContextInfo):
 
 def _passorder_price_type_px(ref_close_px):
     """
-    ╩ь╡Бё╨оч╪ш = ╣╠г╟ K оъйуел╪шё╗3 н╩п║йЩё╘ё╛сК BAR_PERIODё╗╠╬еДжц 60mё╘╟Т╫АйЬй╠©л╢И╨ор╩жб║ё
-    й╣елбТЁЖё╨хтсц╤тйж╪ш -1║ёй╣елбРхК╪Ш _live_buy_passorder_px║ё
+    О©╫ь╡Бё╨О©╫ч╪О©╫ = О©╫О©╫г╟ K О©╫О©╫О©╫О©╫О©╫л╪шёО©╫3 н╩п║О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ BAR_PERIODО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ 60mО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╠О©╫л╢О©╫О©╫р╩О©╫б║О©╫
+    й╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ц╤О©╫О©╫ж╪О©╫ -1О©╫О©╫й╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫ _live_buy_passorder_pxО©╫О©╫
     """
     if gvar.is_backtest and ref_close_px is not None:
         try:
@@ -447,8 +447,8 @@ def _passorder_price_type_px(ref_close_px):
 
 def _live_buy_passorder_px(signal_close):
     '''
-    й╣елбРхКё╨(prt, prx, px_for_volume)║ё
-    px_for_volume сцсз╟я cash ╩╩Ёи╧ийЩё╩LIMIT_REF й╠сК prx р╩жбё╛╠эцБоч╪ш╦ъсзпе╨е╪шх╢╟╢╣м╪шкЦйЩа©╣╪жбЁ╛оч║ё
+    й╣О©╫О©╫О©╫О©╫О©╫Кё╨(prt, prx, px_for_volume)О©╫О©╫
+    px_for_volume О©╫О©╫О©╫з╟О©╫ cash О©╫О©╫О©╫и╧О©╫О©╫О©╫О©╫О©╫LIMIT_REF й╠О©╫О©╫ prx р╩О©╫бёО©╫О©╫О©╫О©╫О©╫О©╫ч╪ш╦О©╫О©╫О©╫О©╫е╨е╪О©╫х╢О©╫О©╫О©╫м╪О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫бЁО©╫О©╫ч║О©╫
     '''
     try:
         sc = float(signal_close)
@@ -490,7 +490,7 @@ def _fetch_ohlcv(ContextInfo, end_time_str, div_type, count):
     if df is None:
         if data and isinstance(data, dict) and not gvar.ohlcv_fetch_diag:
             gvar.ohlcv_fetch_diag = True
-            log_info('get_market_data_ex сп╥╣╩ь╣╚нчф╔еДф╥жжё╨keys=%s фзмШ=%s' % (list(data.keys())[:8], SYMBOL))
+            log_info('get_market_data_ex О©╫п╥О©╫О©╫ь╣О©╫О©╫О©╫ф╔О©╫О©╫ф╥О©╫жёО©╫keys=%s О©╫О©╫О©╫О©╫=%s' % (list(data.keys())[:8], SYMBOL))
         return None
     return _sort_df_time_asc(df)
 
@@ -508,7 +508,7 @@ def on_timer_k012_120m(ContextInfo):
 
 
 def _norm_exchange(ex):
-    '''╧Ял╗ m_strExchangeID ©идэйг XSHG/XSHE║╒SSE/SZSE║╒SH/SZ ╣хё╛мЁр╩Ёи SH/SZ║ё'''
+    '''О©╫О©╫л╗ m_strExchangeID О©╫О©╫О©╫О©╫О©╫О©╫ XSHG/XSHEО©╫О©╫SSE/SZSEО©╫О©╫SH/SZ О©╫хёО©╫мЁр╩О©╫О©╫ SH/SZО©╫О©╫'''
     exu = str(ex).upper().strip()
     if exu in ('XSHE', 'SZ', 'SZSE', 'SZE'):
         return 'SZ'
@@ -518,7 +518,7 @@ def _norm_exchange(ex):
 
 
 def _norm_symbol_for_position(code, ex):
-    '''сК SYMBOL ╠х╫осцё╛мЁр╩╫╩рвкЫ╨Св╨║ё'''
+    '''О©╫О©╫ SYMBOL О©╫х╫О©╫О©╫цёО©╫мЁр╩О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫в╨О©╫О©╫'''
     code = str(code).strip()
     exu = _norm_exchange(ex)
     return ('%s.%s' % (code, exu)).upper()
@@ -549,8 +549,8 @@ def _strategy_store_key():
 
 def _position_cost_from_api(p):
     '''
-    ╫Шж╧нд╪Ч IO й╠сцсзЁУй╪╩╞ strategy buy_cost║ёрю╢н╟╢вж╤нх║╣зр╩╦Жспп╖уЩж╣║ё
-    ╨╛ m_dInstrumentValueё╗Ёж╡жйпж╣ё╘ё╨сК╧Ял╗©з╬╤р╩жбй╠ё╛йпж╣йсн╙╡ъбт╡жн╩вй╫Пу╪сц╡н©╪║ё
+    О©╫О©╫ж╧О©╫д╪О©╫ IO й╠О©╫О©╫О©╫зЁО©╫й╪О©╫О©╫ strategy buy_costО©╫О©╫О©╫О©╫О©╫н╟О©╫О©╫ж╤О©╫х║О©╫О©╫р╩О©╫О©╫О©╫О©╫п╖О©╫О©╫ж╣О©╫О©╫
+    О©╫О©╫ m_dInstrumentValueО©╫О©╫О©╫ж╡О©╫О©╫О©╫ж╣О©╫О©╫О©╫О©╫О©╫О©╫О©╫л╗О©╫з╬О©╫р╩О©╫О©╫й╠О©╫О©╫О©╫О©╫ж╣О©╫О©╫н╙О©╫О©╫О©╫т╡О©╫н╩О©╫й╫О©╫у╪О©╫ц╡н©О©╫О©╫О©╫
     '''
     for attr in ('m_dPositionCost', 'm_dOpenCost', 'm_dInstrumentValue', 'm_dCost'):
         v = getattr(p, attr, None)
@@ -567,8 +567,8 @@ def _position_cost_from_api(p):
 
 def _live_max_sell_shares_for_initial_cap(px):
     '''
-    й╣елё╨сК _try_buy м╛р╩вй╫П©з╬╤об╣д║╦цШрЕт╓кЦ║╧тз╣╠г╟╪швН╤Ю╤тс╕╤ЮиыуШйж╧иё╛
-    сцсз╫ь╤обТЁЖа©ё╗╩ь╡БнП╣Всцё╛╩Р╣Всцг╟рясцх╚╡ж pos_volё╘║ё
+    й╣О©╫лёО©╫О©╫О©╫ _try_buy м╛р╩О©╫й╫О©╫з╬О©╫О©╫б╣д║О©╫О©╫О©╫О©╫О©╫т╓О©╫Ц║╧О©╫з╣О©╫г╟О©╫О©╫О©╫О©╫О©╫О©╫с╕О©╫О©╫О©╫О©╫О©╫О©╫О©╫ж╧иёО©╫
+    О©╫О©╫О©╫з╫ь╤О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ь╡О©╫О©╫О©╫О©╫О©╫цёО©╫О©╫О©╫О©╫О©╫О©╫г╟О©╫О©╫О©╫О©╫х╚О©╫О©╫ pos_volО©╫О©╫О©╫О©╫
     '''
     try:
         px_f = float(px)
@@ -603,10 +603,10 @@ def _run_once_k012(ContextInfo):
         if not gvar.data_warned:
             gvar.data_warned = True
             got = len(df0) if df0 is not None else 0
-            log_info('K012 йЩ╬щ╡╩вЦ need=%d got=%s BAR_PERIOD=%s code=%s' % (need, got, BAR_PERIOD, CODE_LIST))
+            log_info('K012 О©╫О©╫О©╫щ╡О©╫О©╫О©╫ need=%d got=%s BAR_PERIOD=%s code=%s' % (need, got, BAR_PERIOD, CODE_LIST))
             log_info(
-                'ееуоё╨╒ы╩ь╡Б/жВм╪пКя║║╦60╥жжс║╧сК BAR_PERIOD=60m р╩жб║ё'
-                '╒зтзйЩ╬щ╧эюМфВжп╡╧ЁД 159949 ╣д 60m юЗй╥║ё╒шиойпхуг╟нчйЩ╬щ║ё╒эф╥жж╢ЗбКсК CODE_LIST р╩жб║ё'
+                'О©╫О©╫О©╫оёО©╫О©╫ы╩ь╡О©╫/О©╫О©╫м╪О©╫О©╫я║О©╫О©╫60О©╫О©╫О©╫с║О©╫О©╫О©╫ BAR_PERIOD=60m р╩О©╫б║О©╫'
+                'О©╫О©╫О©╫О©╫О©╫О©╫О©╫щ╧О©╫О©╫О©╫О©╫О©╫О©╫п╡О©╫О©╫О©╫ 159949 О©╫О©╫ 60m О©╫О©╫й╥О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫г╟О©╫О©╫О©╫О©╫О©╫щ║О©╫О©╫О©╫ф╥О©╫ж╢О©╫О©╫О©╫О©╫О©╫ CODE_LIST р╩О©╫б║О©╫'
             )
         return
     gvar.last_bar_time = dt_str
@@ -632,7 +632,7 @@ def _run_once_k012(ContextInfo):
 
     if LOG_SIGNAL and (not gvar.is_backtest):
         log_info(
-            '[%s] %s 60mйуел ©╙╤Ю=%s | ╤л║щЁ╓=%s м╩фф=%s йу=%.3f'
+            '[%s] %s 60mО©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫=%s | О©╫л║щЁО©╫=%s м╩О©╫О©╫=%s О©╫О©╫=%.3f'
             % (SCRIPT_VERSION, dt_str, long_cond, trend_ok, breakout_ok, close_px)
         )
 
@@ -645,23 +645,23 @@ def _run_once_k012(ContextInfo):
         else:
             gvar.long_stop_trs = max(gvar.long_stop_trs, anchor)
         if low_px <= gvar.long_stop_trs:
-            gvar.last_order_reason = '╦Звыж╧кП'
+            gvar.last_order_reason = 'О©╫О©╫О©╫О©╫ж╧О©╫О©╫'
             if gvar.is_backtest:
                 sell_vol = pos_vol
             else:
                 cap = _live_max_sell_shares_for_initial_cap(close_px)
                 if cap < 100:
-                    log_info('[%s] ╦Звыж╧кПё╨ЁУй╪вй╫П╤тс╕©ибТ╡╩вЦр╩йжё╛лЬ╧ЩбТЁЖ' % SCRIPT_VERSION)
+                    log_info('[%s] О©╫О©╫О©╫О©╫ж╧О©╫Пё╨ЁО©╫й╪О©╫й╫О©╫О©╫с╕О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫жёО©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫' % SCRIPT_VERSION)
                     sell_vol = 0
                 else:
                     sell_vol = min(pos_vol, cap)
                     sell_vol = int(sell_vol / 100) * 100
                     if sell_vol < 100:
-                        log_info('[%s] ╦Звыж╧кПё╨©ибТх║уШ╡╩вЦр╩йжё╛лЬ╧Щ' % SCRIPT_VERSION)
+                        log_info('[%s] О©╫О©╫О©╫О©╫ж╧О©╫Пё╨©О©╫О©╫О©╫х║О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫жёО©╫О©╫О©╫О©╫О©╫' % SCRIPT_VERSION)
                         sell_vol = 0
                     elif sell_vol < pos_vol:
                         log_info(
-                            '[%s] ╦Звыж╧кПё╨й╣ел╟╢ЁУй╪вй╫ПиоочбТЁЖ %d ╧иё╗╣╠г╟Ёж╡ж %dё╘'
+                            '[%s] О©╫О©╫О©╫О©╫ж╧О©╫О©╫й╣О©╫л╟О©╫О©╫О©╫й╪О©╫й╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ %d О©╫иёО©╫О©╫О©╫г╟О©╫ж╡О©╫ %dО©╫О©╫'
                             % (SCRIPT_VERSION, sell_vol, pos_vol)
                         )
             if sell_vol >= 100:
@@ -676,9 +676,9 @@ def _run_once_k012(ContextInfo):
     if long_cond:
         open_reason = _k012_open_reason_short(gc, trend_ok, breakout_ok)
         if pos_vol > 0:
-            log_info('%s ©╙╡ж(╪с╡ж) %s' % (dt_str, open_reason))
+            log_info('%s О©╫О©╫О©╫О©╫(О©╫с╡О©╫) %s' % (dt_str, open_reason))
         else:
-            log_info('%s ©╙╡ж %s' % (dt_str, open_reason))
+            log_info('%s О©╫О©╫О©╫О©╫ %s' % (dt_str, open_reason))
         gvar.last_order_reason = open_reason
         _try_buy(ContextInfo, close_px)
         if _position_volume() > 0:
@@ -688,7 +688,7 @@ def _run_once_k012(ContextInfo):
             else:
                 gvar.long_stop_trs = max(gvar.long_stop_trs, na)
         else:
-            log_info('[%s] бРхКн╢Ёи╫╩╩РЁж╡жхтн╙0' % SCRIPT_VERSION)
+            log_info('[%s] О©╫О©╫О©╫О©╫н╢О©╫и╫О©╫О©╫О©╫ж╡О©╫О©╫О©╫н╙0' % SCRIPT_VERSION)
 
 
 def _position_volume():
@@ -699,7 +699,7 @@ def _position_volume():
 
 
 def _position_market_value(px):
-    '''рясп╡жн╩йпж╣ё╗т╙ё╘ё╨сеох╧Ял╗ m_dInstrumentValueё╛╥ЯтРЁж╡жа©║а╪шё╩сКт╓кЦ╤тфК║ё'''
+    '''О©╫О©╫О©╫п╡О©╫н╩О©╫О©╫ж╣О©╫О©╫т╙О©╫О©╫О©╫О©╫О©╫О©╫О©╫х╧О©╫л╗ m_dInstrumentValueО©╫О©╫О©╫О©╫О©╫О©╫ж╡О©╫О©╫О©╫О©╫О©╫О©╫шёО©╫О©╫О©╫т╓О©╫О©╫О©╫О©╫К║ё'''
     try:
         px_f = float(px)
     except (TypeError, ValueError):
@@ -741,21 +741,21 @@ def _try_buy(ContextInfo, px):
     try:
         px_f = float(px)
     except (TypeError, ValueError):
-        log_info('[%s] бРхКлЬ╧Щё╨╪ш╦Янчп╖' % SCRIPT_VERSION)
+        log_info('[%s] О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ш╦О©╫О©╫О©╫п╖' % SCRIPT_VERSION)
         return
     if px_f <= 0:
-        log_info('[%s] бРхКлЬ╧Щё╨╪ш╦Янчп╖' % SCRIPT_VERSION)
+        log_info('[%s] О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ш╦О©╫О©╫О©╫п╖' % SCRIPT_VERSION)
         return
 
     if gvar.is_backtest:
-        # ╩ь╡Бё╨х╚╡жбРё╛╡╩╟╢ЁУй╪вй╫П/юш╪фЁи╠╬иооч╫ь╤о
+        # О©╫ь╡Бё╨х╚О©╫О©╫О©╫Рё╛╡О©╫О©╫О©╫О©╫О©╫й╪О©╫й╫О©╫/О©╫ш╪фЁи╠О©╫О©╫О©╫О©╫ч╫ь╤О©╫
         cash = 0.999 * float(available) * float(POSITION_CASH_PCT)
     else:
         cap_total = float(ACCOUNT_MONEY) * float(POSITION_CASH_PCT)
         pos_mv = _position_market_value(px_f)
         if cap_total > 0 and pos_mv >= cap_total - 0.01:
             log_info(
-                '[%s] бРхКлЬ╧Щё╨ря╢О╡жн╩иоочё╗Ёж╡жйпж╣║ж%.0f т╓кЦ=%.0fё╘'
+                '[%s] О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫я╢О©╫О©╫н╩О©╫О©╫О©╫чёО©╫О©╫ж╡О©╫О©╫О©╫ж╣О©╫О©╫%.0f т╓О©╫О©╫=%.0fО©╫О©╫'
                 % (SCRIPT_VERSION, pos_mv, cap_total)
             )
             return
@@ -773,7 +773,7 @@ def _try_buy(ContextInfo, px):
             else:
                 cash = base
     if cash <= 0:
-        log_info('[%s] бРхКлЬ╧Щё╨©исцвй╫П╡╩вЦ' % SCRIPT_VERSION)
+        log_info('[%s] О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫й╫О©╫О©╫О©╫' % SCRIPT_VERSION)
         return
     if gvar.is_backtest:
         px_for_vol = px_f
@@ -781,20 +781,20 @@ def _try_buy(ContextInfo, px):
     else:
         prt, prx, px_for_vol = _live_buy_passorder_px(px_f)
     if px_for_vol <= 0:
-        log_info('[%s] бРхКлЬ╧Щё╨н╞мп╪ф╪шнчп╖' % SCRIPT_VERSION)
+        log_info('[%s] О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫н╞О©╫п╪ф╪О©╫О©╫О©╫п╖' % SCRIPT_VERSION)
         return
     volume = int(cash / px_for_vol / 100) * 100
     if volume < 100:
-        log_info('[%s] бРхКлЬ╧Щё╨╡╩вЦр╩йж╩Рря╢О╡жн╩иооч' % SCRIPT_VERSION)
+        log_info('[%s] О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫р╩О©╫ж╩О©╫О©╫я╢О©╫О©╫н╩О©╫О©╫О©╫О©╫' % SCRIPT_VERSION)
         return
     uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
     if not gvar.is_backtest:
         if prx and float(prx) > 0:
-            px_note = ' пе╨е╪ш║ж%.3f оч╪ш=%.3f' % (px_f, float(prx))
+            px_note = ' О©╫е╨е╪ш║О©╫%.3f О©╫ч╪О©╫=%.3f' % (px_f, float(prx))
         else:
-            px_note = ' пе╨е╪ш║ж%.3f ╤тйж╪шн╞мп' % px_f
+            px_note = ' О©╫е╨е╪ш║О©╫%.3f О©╫О©╫О©╫ж╪О©╫н╞О©╫О©╫' % px_f
         log_info(
-            '[%s] бРхКн╞мп Ёж╡жйпж╣║ж%.0f цШрЕ╫П╤Н║ж%.0f %d╧и%s'
+            '[%s] О©╫О©╫О©╫О©╫н╞О©╫О©╫ О©╫ж╡О©╫О©╫О©╫ж╣О©╫О©╫%.0f О©╫О©╫О©╫О©╫О©╫О©╫О©╫%.0f %dО©╫О©╫%s'
             % (SCRIPT_VERSION, _position_market_value(px_f), volume * px_for_vol, volume, px_note)
         )
     passorder(
@@ -810,17 +810,17 @@ def _try_buy(ContextInfo, px):
         uoi,
         ContextInfo,
     )
-    rs = (getattr(gvar, 'last_order_reason', '') or '©╙╤Ю').strip()
+    rs = (getattr(gvar, 'last_order_reason', '') or 'О©╫О©╫О©╫О©╫').strip()
     if gvar.is_backtest:
-        log_info('Ёи╫╩╩ь╠╗ бРхК %d╧и @%.3f | %s' % (volume, px_f, rs))
+        log_info('О©╫и╫О©╫О©╫ь╠О©╫ О©╫О©╫О©╫О©╫ %dО©╫О©╫ @%.3f | %s' % (volume, px_f, rs))
 
 
 def _sell_all(ContextInfo, volume, reason, ref_close_px=None):
     if volume < 100:
         return
-    gvar.last_order_reason = str(reason or 'ф╫╡ж').strip()
+    gvar.last_order_reason = str(reason or 'ф╫О©╫О©╫').strip()
     ts = getattr(gvar, 'last_bar_time', None) or '-'
-    log_info('%s ф╫╡ж %s' % (ts, gvar.last_order_reason))
+    log_info('%s ф╫О©╫О©╫ %s' % (ts, gvar.last_order_reason))
     prt, prx = _passorder_price_type_px(ref_close_px)
     uoi = STRATEGY_NAME + '_' + datetime.now().strftime('%Y%m%d%H%M%S')
     passorder(
@@ -838,7 +838,7 @@ def _sell_all(ContextInfo, volume, reason, ref_close_px=None):
     )
     if gvar.is_backtest:
         px_log = float(ref_close_px) if ref_close_px is not None else 0.0
-        log_info('Ёи╫╩╩ь╠╗ бТЁЖ %d╧и @%.3f | %s' % (volume, px_log, gvar.last_order_reason))
+        log_info('О©╫и╫О©╫О©╫ь╠О©╫ О©╫О©╫О©╫О©╫ %dО©╫О©╫ @%.3f | %s' % (volume, px_log, gvar.last_order_reason))
 
 
 def log_info(message):
@@ -852,14 +852,14 @@ def log_info(message):
         except Exception:
             pass
         return
-    # ╩ьмк╠╬╣ь
+    # О©╫О©╫О©╫к╠О©╫О©╫О©╫
     if (not BROKER_FORBIDS_FILE_IO) and (gvar.tradelog_file is not None):
         try:
             ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             with open(gvar.tradelog_file, 'a', encoding='utf-8') as f:
                 f.write('[%s] %s\n' % (ts, message))
         except Exception as e:
-            print('п╢хуж╬й╖╟э: %s' % e)
+            print('п╢О©╫О©╫ж╬й╖О©╫О©╫: %s' % e)
 
 
 def init_strategy_files():
@@ -872,12 +872,12 @@ def init_strategy_files():
         gvar.tradelog_file = None
         _init_oss_for_strategy()
         return
-    # ╠╬╣ьнд╪Чдёй╫
+    # О©╫О©╫О©╫О©╫О©╫д╪О©╫дёй╫
     if BROKER_FORBIDS_FILE_IO:
         gvar.strategy_folder = None
         gvar.position_file = None
         gvar.tradelog_file = None
-        print('╫Шж╧нд╪ЧIOё╛╡╩п╢╠╬╣ьЁж╡ж/хуж╬')
+        print('О©╫О©╫ж╧О©╫д╪О©╫IOО©╫О©╫О©╫О©╫п╢О©╫О©╫О©╫ьЁж╡О©╫/О©╫О©╫ж╬')
         return
     gvar.strategy_folder = os.path.join(STRATEGY_PATH, STRATEGY_NAME)
     if not os.path.exists(gvar.strategy_folder):
@@ -890,7 +890,7 @@ def load_strategy_position():
     if gvar.is_backtest:
         gvar.strategy_position = {}
         return
-    # OSS сеох╤а
+    # OSS О©╫О©╫О©╫х╤О©╫
     if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_position') and gvar.oss_key_position:
         try:
             text = _oss_read_utf8_body(gvar.oss_key_position)
@@ -904,8 +904,8 @@ def load_strategy_position():
                 gvar.strategy_position = {}
                 return
         except Exception as e:
-            print('[OSS] load_strategy_position ╤ах║й╖╟э: %sё╛╩ьмк╠╬╣ь' % e)
-    # ╩ьмк╠╬╣ь
+            print('[OSS] load_strategy_position О©╫О©╫х║й╖О©╫О©╫: %sО©╫О©╫О©╫О©╫О©╫к╠О©╫О©╫О©╫' % e)
+    # О©╫О©╫О©╫к╠О©╫О©╫О©╫
     if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
         gvar.strategy_position = {}
         return
@@ -925,14 +925,14 @@ def load_strategy_position():
 def save_strategy_position():
     if gvar.is_backtest:
         return
-    # OSS сеохп╢
+    # OSS О©╫О©╫О©╫О©╫п╢
     if OSS_STATE_ENABLED and hasattr(gvar, 'oss_key_position') and gvar.oss_key_position:
         try:
             _oss_put_utf8_body(gvar.oss_key_position, json.dumps(gvar.strategy_position, ensure_ascii=False), 'application/json')
             return
         except Exception as e:
-            print('[OSS] save_strategy_position PUT й╖╟э: %s' % e)
-    # ╩ьмк╠╬╣ь
+            print('[OSS] save_strategy_position PUT й╖О©╫О©╫: %s' % e)
+    # О©╫О©╫О©╫к╠О©╫О©╫О©╫
     if BROKER_FORBIDS_FILE_IO or gvar.position_file is None:
         return
     try:
@@ -1093,11 +1093,11 @@ def deal_callback(ContextInfo, dealInfo):
         px = float(getattr(dealInfo, 'm_dPrice', 0) or 0)
         vol = int(dealInfo.m_nVolume)
         if d == 'BUY' and px <= 0:
-            log_info('[%s] Ёи╫╩╩ь╠╗ бРхК╪шнчп╖ё╛хт╟╢╧ийЩ╪гук' % SCRIPT_VERSION)
+            log_info('[%s] О©╫и╫О©╫О©╫ь╠О©╫ О©╫О©╫О©╫О©╫О©╫О©╫О©╫п╖О©╫О©╫О©╫т╟О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫' % SCRIPT_VERSION)
         update_strategy_position(code, d, vol, px)
-        rs = (getattr(gvar, 'last_order_reason', '') or '').strip() or ('бР' if d == 'BUY' else 'бТ')
-        side = 'бРхК' if d == 'BUY' else 'бТЁЖ'
-        log_info('Ёи╫╩╩ь╠╗ %s %d╧и @%.3f | %s' % (side, vol, px, rs))
+        rs = (getattr(gvar, 'last_order_reason', '') or '').strip() or ('О©╫О©╫' if d == 'BUY' else 'О©╫О©╫')
+        side = 'О©╫О©╫О©╫О©╫' if d == 'BUY' else 'О©╫О©╫О©╫О©╫'
+        log_info('О©╫и╫О©╫О©╫ь╠О©╫ %s %dО©╫О©╫ @%.3f | %s' % (side, vol, px, rs))
     except Exception:
         pass
 

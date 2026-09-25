@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="170mm" height="135mm" viewBox="0 0 170 135">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#000" stroke-width="1"/>
+    </marker>
+    <style>
+      .box { fill: none; stroke: #000; stroke-width: 0.5; }
+      .line { fill: none; stroke: #000; stroke-width: 0.45; }
+      .dash { fill: none; stroke: #000; stroke-width: 0.4; stroke-dasharray: 2 1.5; }
+      .txt { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 3.2px; fill: #000; }
+      .small { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 2.7px; fill: #000; }
+      .num { font-family: "Times New Roman", SimSun, serif; font-size: 3.2px; font-weight: bold; fill: #000; }
+      .title { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 4.2px; font-weight: bold; fill: #000; }
+    </style>
+  </defs>
+
+  <text x="85" y="8" text-anchor="middle" class="title">图4 传统方法与本发明方法流程对比图</text>
+  <rect x="12" y="18" width="66" height="94" class="box"/><text x="26" y="25" class="txt">传统手工法</text><text x="47" y="25" class="small">60-120 min</text>
+  <rect x="24" y="33" width="42" height="8" class="box"/><text x="32" y="38" class="small">称重/稀释</text>
+  <rect x="24" y="45" width="42" height="8" class="box"/><text x="33" y="50" class="small">离心去渣</text>
+  <rect x="24" y="57" width="42" height="8" class="box"/><text x="31" y="62" class="small">转移/裂解</text>
+  <rect x="24" y="69" width="42" height="8" class="box"/><text x="32" y="74" class="small">柱纯化洗涤</text>
+  <rect x="24" y="81" width="42" height="8" class="box"/><text x="31" y="86" class="small">洗脱/配液</text>
+  <rect x="24" y="93" width="42" height="8" class="box"/><text x="32" y="98" class="small">手动上机</text>
+  <line x1="45" y1="41" x2="45" y2="45" class="line" marker-end="url(#arrow)"/>
+  <line x1="45" y1="53" x2="45" y2="57" class="line" marker-end="url(#arrow)"/>
+  <line x1="45" y1="65" x2="45" y2="69" class="line" marker-end="url(#arrow)"/>
+  <line x1="45" y1="77" x2="45" y2="81" class="line" marker-end="url(#arrow)"/>
+  <line x1="45" y1="89" x2="45" y2="93" class="line" marker-end="url(#arrow)"/>
+  <rect x="92" y="18" width="66" height="94" class="box"/><text x="109" y="25" class="txt">本发明方法</text><text x="130" y="25" class="small">≤30 min</text>
+  <rect x="104" y="33" width="42" height="8" class="box"/><text x="117" y="38" class="small">上样</text>
+  <rect x="104" y="45" width="42" height="8" class="box"/><text x="111" y="50" class="small">1 过滤富集</text>
+  <rect x="104" y="57" width="42" height="8" class="box"/><text x="111" y="62" class="small">2 裂解释放</text>
+  <rect x="104" y="69" width="42" height="8" class="box"/><text x="109" y="74" class="small">3 去抑制/纯化</text>
+  <rect x="104" y="81" width="42" height="8" class="box"/><text x="111" y="86" class="small">4 混合反应液</text>
+  <rect x="104" y="93" width="42" height="8" class="box"/><text x="113" y="98" class="small">5 封闭对接</text>
+  <line x1="125" y1="41" x2="125" y2="45" class="line" marker-end="url(#arrow)"/>
+  <line x1="125" y1="53" x2="125" y2="57" class="line" marker-end="url(#arrow)"/>
+  <line x1="125" y1="65" x2="125" y2="69" class="line" marker-end="url(#arrow)"/>
+  <line x1="125" y1="77" x2="125" y2="81" class="line" marker-end="url(#arrow)"/>
+  <line x1="125" y1="89" x2="125" y2="93" class="line" marker-end="url(#arrow)"/>
+  <rect x="22" y="118" width="126" height="10" class="box"/>
+  <text x="25" y="124" class="small">对比结果：本发明减少开盖转移步骤，降低交叉污染风险，并通过多级抑制剂去除提升粪便样本dPCR适配性。</text>
+
+</svg>

@@ -6,11 +6,11 @@
   - 每个交易日 14:50-14:55：用10日动量轮动；卖出与买入均在该窗口内执行一次
   - 至少持有一个自然日：仅当「上次成功买入日」早于「当前交易日」时才允许卖出池内仓
   - 换仓阈值：仅当新第一名相对当前持仓最强标的动量差 >= 0.1% 时才换仓
-【轮动排序】10日收益率：(最新收盘价 / 10日前收盘价) - 1，只取第 1 名直接买入（无均线趋势过滤）
+【轮动排序】10日收益率：(截至当前分钟价格 / 10日前收盘价) - 1；当日未走完的日线收盘不参与，避免 14:30 用到 15:00 收盘。只取第 1 名直接买入（无均线趋势过滤）
 【移动止损/止盈】自买入以来最高价回撤 3% 触发卖出（无固定成本止损）
 【仓位管理】仅持有轮动第 1 名，资金约 98% 用于该标的
 【T+1】A股 ETF当日买入份额当日不可卖；卖出数量仅用柜台「可卖」m_nCanUseVolume；移动止损/止盈亦遵守买入日≠当日
-【回测说明】日线/分钟回测均可；买入比价用日线收盘价；回测下单走 QMT 原生 passorder（固定价=当日收盘参考价），资金曲线/收益率/回撤等由 QMT 回测界面统计，脚本内不再自算绩效。
+【回测说明】日线/分钟回测均可；动量分子与买卖参考价均为截至当前 K 的价格（分钟图=当根收盘，日线图=当日收盘，实盘=最新价）；回测下单走 QMT 原生 passorder（固定价=该截至价），资金曲线/收益率/回撤等由 QMT 回测界面统计，脚本内不再自算绩效。
 【行情下载】默认增量：同目录下 动量轮动V2_download_state.json 记录各周期上次成功日
 '''
 # QMT runtime built-ins (use QMT's if present, else stub for IDE)
@@ -513,7 +513,7 @@ def do_buy_top_n(ContextInfo, yymmdd, endtime_str=None):
     list_etfs = CODE_LIST
     es = _resolve_endtime_str(endtime_str)
     needed_count = MOMENTUM_DAYS + 2
-    hist = get_history_closes(ContextInfo, list_etfs, needed_count, yymmdd.replace('-', ''))
+    hist = get_history_closes(ContextInfo, list_etfs, needed_count, yymmdd.replace('-', ''), es)
     if not hist:
         log_info('获取历史数据失败，跳过买入')
         return False, []
@@ -547,7 +547,7 @@ def do_buy_top_n(ContextInfo, yymmdd, endtime_str=None):
             log_info('[开仓过滤] %s 资金不足1手' % code)
             continue
 
-        log_info('[买进] %s %d股 约%.0f元 | 收盘价%.3f | 动量%.2f%%' % (
+        log_info('[买进] %s %d股 约%.0f元 | 截至价%.3f | 动量%.2f%%' % (
             code, vol, vol * current_close, current_close, score * 100))
         if gvar.is_backtest:
             prt, prx = _passorder_price_type_px(current_close)
@@ -600,7 +600,7 @@ def _get_current_codes(ContextInfo):
                 codes.append(code)
     return codes
 
-def _need_momentum_rebalance(ContextInfo, yymmdd, held_codes):
+def _need_momentum_rebalance(ContextInfo, yymmdd, held_codes, endtime_str=None):
     '''
     换仓：全市场动量第一名与当前持仓中「动量最强标的」代码不同，
     且 (新第一名动量 - 持仓最强动量) >= SWITCH_THRESHOLD 时才认为需要换仓。
@@ -609,7 +609,7 @@ def _need_momentum_rebalance(ContextInfo, yymmdd, held_codes):
     if not held_codes:
         return True
     needed_count = MOMENTUM_DAYS + 2
-    hist = get_history_closes(ContextInfo, CODE_LIST, needed_count, yymmdd.replace('-', ''))
+    hist = get_history_closes(ContextInfo, CODE_LIST, needed_count, yymmdd.replace('-', ''), endtime_str)
     if not hist:
         return True
     scores = calc_momentum_rank(hist, CODE_LIST)
@@ -637,7 +637,7 @@ def _run_trade_cycle(ContextInfo, yymmdd, endtime_str, sell_label='14:50卖出')
     just_sold = False
     held_codes = set(_get_current_codes(ContextInfo))
     if can_sell and _has_pool_position(ContextInfo):
-        skip_rebalance = bool(held_codes) and (not stop_sold_codes) and (not _need_momentum_rebalance(ContextInfo, yymmdd, held_codes))
+        skip_rebalance = bool(held_codes) and (not stop_sold_codes) and (not _need_momentum_rebalance(ContextInfo, yymmdd, held_codes, es))
         if skip_rebalance:
             log_info('[换仓过滤] 动量第一名相对持仓最强未切换或优势不足%.2f%%，保持持仓' % (SWITCH_THRESHOLD * 100))
         else:
@@ -662,8 +662,89 @@ def _last_buy_date():
         dates = [info['buy_date'] for info in gvar.live_position_info.values() if 'buy_date' in info]
     return max(dates) if dates else None
 
-def get_history_closes(ContextInfo, stock_list, count, end_date=None):
-    '''获取日线收盘价 {code: [close_oldest,..., close_newest]}'''
+def _to_ymd_dash(val):
+    '''任意时间戳/索引转 YYYY-MM-DD'''
+    if val is None:
+        return None
+    digits = ''.join(ch for ch in str(val) if ch.isdigit())
+    if len(digits) >= 8:
+        d = digits[:8]
+        return '%s-%s-%s' % (d[:4], d[4:6], d[6:8])
+    return None
+
+
+def _last_bar_ymd(df):
+    if df is None or not hasattr(df, 'columns') or len(df) < 1:
+        return None
+    for col in ('time', 'stime', 'date'):
+        if col in df.columns:
+            y = _to_ymd_dash(df[col].iloc[-1])
+            if y:
+                return y
+    try:
+        return _to_ymd_dash(df.index[-1])
+    except Exception:
+        return None
+
+
+def _pick_code_df(data, code):
+    if not data:
+        return None
+    df = data.get(code)
+    if df is not None:
+        return df
+    alt = code.replace('.SH', '.XSHG').replace('.SZ', '.XSHE')
+    return data.get(alt)
+
+
+def _get_asof_prices(ContextInfo, stock_list, endtime_str):
+    '''截至当前时刻的价格：实盘最新价；分钟回测用当根K；日线回测用当日收盘。'''
+    es = _resolve_endtime_str(endtime_str)
+    out = {}
+    if not gvar.is_backtest:
+        try:
+            tick_df = ContextInfo.get_full_tick(list(stock_list))
+        except Exception:
+            tick_df = None
+        for code in stock_list:
+            t = (tick_df or {}).get(code) or {}
+            p = t.get('lastPrice') if hasattr(t, 'get') else getattr(t, 'lastPrice', None)
+            try:
+                pf = float(p) if p else 0.0
+            except (TypeError, ValueError):
+                pf = 0.0
+            if pf > 0:
+                out[code] = pf
+        return out
+    period = getattr(ContextInfo, 'period', '1d')
+    is_daily = str(period).lower() in ('1d', 'day', 'daily')
+    use_period = '1d' if is_daily else period
+    end_time = es[:8] if is_daily else es
+    try:
+        kw = dict(
+            fields=['close', 'lastPrice'],
+            stock_code=list(stock_list),
+            end_time=end_time,
+            count=1,
+            period=use_period,
+            dividend_type='none',
+            fill_data=False,
+            subscribe=False,
+        )
+        data = ContextInfo.get_market_data_ex(**kw)
+    except Exception as e:
+        log_info('_get_asof_prices: %s' % e)
+        return out
+    for code in stock_list:
+        df = _pick_code_df(data, code)
+        px = _pick_bar_price(df, prefer_lastprice=(not is_daily))
+        if px and px > 0:
+            out[code] = float(px)
+    return out
+
+
+def get_history_closes(ContextInfo, stock_list, count, end_date=None, endtime_str=None):
+    '''日线收盘序列，最后一点改为截至当前分钟价格 {code: [oldest,..., asof]}'''
     try:
         kw = dict(fields=['close'], stock_code=stock_list, period='1d', count=count, dividend_type='none', fill_data=False)
         if end_date:
@@ -674,25 +755,40 @@ def get_history_closes(ContextInfo, stock_list, count, end_date=None):
         if data is None:
             return None
         out = {}
+        last_ymd = {}
         for code in stock_list:
-            if code not in data or data[code] is None:
-                continue
-            df = data[code]
+            df = _pick_code_df(data, code)
             if df is None or not hasattr(df, 'columns'):
                 continue
             if 'close' in df.columns:
-                closes = df['close'].dropna().tolist()
+                closes = [float(x) for x in df['close'].dropna().tolist() if x == x]
             else:
                 closes = []
             if len(closes) >= 4:
                 out[code] = closes
-        return out if out else None
+                last_ymd[code] = _last_bar_ymd(df)
+        if not out:
+            return None
+        today = _to_ymd_dash(end_date) or _yymmdd_str_from_endtime(endtime_str)
+        asof_map = _get_asof_prices(ContextInfo, list(out.keys()), endtime_str)
+        period = str(getattr(ContextInfo, 'period', '1d')).lower()
+        is_daily = period in ('1d', 'day', 'daily')
+        for code, closes in list(out.items()):
+            last_d = last_ymd.get(code)
+            # 分钟/实盘：丢掉当天日 K（回测里常已是 15:00 收盘）；日期解析失败时同样丢掉末根再改挂截至价
+            strip_today = bool(today) and (last_d == today or (last_d is None and not is_daily))
+            if strip_today and closes:
+                closes.pop()
+            px = asof_map.get(code)
+            if px and px > 0:
+                closes.append(px)
+        return out
     except Exception as e:
         log_info('get_history_closes: %s' % e)
         return None
 
 def calc_momentum_rank(hist, list_etfs):
-    '''10日动量排名：(close_latest / close_Nd_ago) - 1，返回 [(momentum, code), ...] 降序'''
+    '''10日动量排名：(截至价 / 10日前收盘) - 1，返回 [(momentum, code), ...] 降序'''
     scores = []
     for code in list_etfs:
         closes = hist.get(code)

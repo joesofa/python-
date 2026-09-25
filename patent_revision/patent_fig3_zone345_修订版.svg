@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="170mm" height="120mm" viewBox="0 0 170 120">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#000" stroke-width="1"/>
+    </marker>
+    <style>
+      .box { fill: none; stroke: #000; stroke-width: 0.5; }
+      .line { fill: none; stroke: #000; stroke-width: 0.45; }
+      .dash { fill: none; stroke: #000; stroke-width: 0.4; stroke-dasharray: 2 1.5; }
+      .txt { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 3.2px; fill: #000; }
+      .small { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 2.7px; fill: #000; }
+      .num { font-family: "Times New Roman", SimSun, serif; font-size: 3.2px; font-weight: bold; fill: #000; }
+      .title { font-family: SimSun, "Microsoft YaHei", sans-serif; font-size: 4.2px; font-weight: bold; fill: #000; }
+    </style>
+  </defs>
+
+  <text x="85" y="8" text-anchor="middle" class="title">图3 第三区域、第四区域及第五区域结构示意图</text>
+  <rect x="10" y="16" width="150" height="34" class="box"/><text x="13" y="21" class="num">3</text><text x="23" y="21" class="txt">第三区域</text>
+  <rect x="24" y="29" width="34" height="12" class="box"/><text x="37" y="27" class="num">31</text><text x="27" y="38" class="small">壳聚糖通道</text>
+  <rect x="75" y="29" width="30" height="12" class="box"/><text x="86" y="27" class="num">32</text><text x="77" y="38" class="small">SiO₂ SPE膜</text>
+  <rect x="123" y="29" width="23" height="12" class="box"/><text x="130" y="27" class="num">33</text><text x="119" y="46" class="small">第二废液腔</text>
+  <line x1="58" y1="35" x2="75" y2="35" class="line" marker-end="url(#arrow)"/>
+  <line x1="105" y1="35" x2="123" y2="35" class="line" marker-end="url(#arrow)"/>
+  <rect x="10" y="58" width="150" height="24" class="box"/><text x="13" y="63" class="num">4</text><text x="23" y="63" class="txt">第四区域</text>
+  <rect x="25" y="68" width="24" height="8" class="box"/><text x="26" y="67" class="num">41</text><text x="25" y="80" class="small">洗脱液入口</text>
+  <rect x="64" y="68" width="30" height="8" class="box"/><text x="66" y="67" class="num">42</text><text x="61" y="80" class="small">RT-dPCR母液入口</text>
+  <path d="M108 72 h8 v-4 h8 v8 h8 v-8 h8 v8 h8" class="line"/><text x="119" y="67" class="num">43</text><text x="116" y="80" class="small">微混合器</text>
+  <line x1="49" y1="72" x2="108" y2="72" class="line" marker-end="url(#arrow)"/>
+  <line x1="94" y1="72" x2="108" y2="72" class="line" marker-end="url(#arrow)"/>
+  <rect x="10" y="90" width="150" height="22" class="box"/><text x="13" y="95" class="num">5</text><text x="23" y="95" class="txt">第五区域</text>
+  <rect x="34" y="100" width="25" height="7" class="box"/><text x="39" y="99" class="num">51</text><text x="32" y="111" class="small">鲁尔接口</text>
+  <rect x="75" y="100" width="25" height="7" class="box"/><text x="80" y="99" class="num">52</text><text x="69" y="111" class="small">平口密封接口</text>
+  <rect x="116" y="100" width="25" height="7" class="box"/><text x="121" y="99" class="num">53</text><text x="111" y="111" class="small">内建微滴发生器</text>
+  <line x1="148" y1="72" x2="148" y2="101" class="line" marker-end="url(#arrow)"/>
+  <text x="15" y="117" class="small">第三区域完成抑制剂去除和核酸纯化，第四区域完成洗脱液与RT-dPCR反应液混合，第五区域与下游dPCR平台对接。</text>
+
+</svg>

@@ -30,6 +30,11 @@ import numpy as np
 import pandas as pd
 
 try:
+    sys.stdout.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
+try:
     import xgboost as xgb
 except ImportError:
     print("请先安装: pip install xgboost pandas numpy")
@@ -48,6 +53,9 @@ FEATURES_CSV_LEGACY = os.path.join(_HERE, "stock_xgb_60m_opt_features.csv")
 META_JSON = os.path.join(_HERE, "stock_xgb_60m_opt_param_search_meta.json")
 RAW_OHLCV_CSV = os.path.join(_HERE, "15994960m.csv")
 OUTPUT_JSON = os.path.join(_HERE, "xgb_60m_opt_param_search_best.json")
+# 可选：510300 等基准 60m CSV（列结构同 15994960m）；缺失时超额=相对 159949 买入持有
+BENCHMARK_OHLCV_CSV = os.path.join(_HERE, "51030060m.csv")
+BENCHMARK_FALLBACK = "buy_hold_159949"  # 无基准文件时用标的自身买入持有
 
 # 与优化版 build_features 输出列一致（训练集 CSV 中的特征列）
 OPT_FEATURE_COLS = [
@@ -103,8 +111,8 @@ XGB_PARAMS = {
 # 搜参阶段轻量模型（与满配排序通常接近，快很多）
 SEARCH_XGB_PARAMS = {
     "max_depth": 3,
-    "n_estimators": 40,
-    "learning_rate": 0.1,
+    "n_estimators": 28,
+    "learning_rate": 0.12,
     "subsample": 0.85,
     "colsample_bytree": 0.85,
     "min_child_weight": 4,
@@ -113,21 +121,29 @@ SEARCH_XGB_PARAMS = {
     "eval_metric": "logloss",
 }
 
-# True：默认走「极速」配置；False：走下面 QUICK_MODE + PARAM_GRID_QUICK/WIDE + 全样本 + 满配 XGB
+# True：走扩展网格 + 轻量 XGB 快搜，再 Top-K 满配复核；False：全样本满配慢搜
 FAST_PROFILE = True
-# 极速专用：网格小、走步大、可选只取尾部样本
-PARAM_GRID_ULTRA = {
-    "train_window_bars": [450, 600],
-    "train_min_bars": [110, 130],
-    "long_signal_min_proba": [0.54, 0.58],
+# 扩展网格（相对旧 ULTRA 16 组；约束 exit < long - 0.06 在 main 里过滤）
+# 扩展网格（4×3×2×2=48 组，单组约 15–25s；全量复核 Top-K）
+PARAM_GRID_EXPANDED = {
+    "train_window_bars": [450, 500, 600, 700],
+    "train_min_bars": [100, 120, 140],
+    "long_signal_min_proba": [0.52, 0.56, 0.58],
     "exit_signal_max_proba": [0.40, 0.44],
 }
-FAST_WALK_EVERY_N = 12
-SEARCH_RECENT_BARS = 1800
-REFINE_TOP_K = 5
-REFINE_WALK_EVERY_N = 5
+PARAM_GRID_ULTRA = PARAM_GRID_EXPANDED
+FAST_WALK_EVERY_N = 30
+SEARCH_RECENT_BARS = 2500
+REFINE_TOP_K = 6
+REFINE_WALK_EVERY_N = 10
 REFINE_USE_FULL_DF = True
-N_JOBS = -1
+N_JOBS = 1
+PARALLEL_BACKEND = "threading"
+# 超额 score 权重：score = excess_total - w_dd*excess_dd + w_sharpe*excess_sharpe - w_hold*max(0,hold-bh)
+SCORE_W_DD = 0.7
+SCORE_W_SHARPE = 0.12
+SCORE_W_HOLD_PENALTY = 0.04
+SCORE_HOLD_TARGET = 0.55
 
 QUICK_MODE = True
 WALK_EVERY_N = 5
@@ -271,6 +287,35 @@ def _load_feature_columns():
     return list(OPT_FEATURE_COLS)
 
 
+def _align_benchmark_bar_returns(df):
+    """
+    与 df 行对齐的「下一根 K 基准收益率」序列（长度 len(df)-1 有效，末行 NaN）。
+    有 BENCHMARK_OHLCV_CSV 时用基准 close；否则用标的买入持有（与 close 相同）。
+    """
+    close_s = df["close"].astype(float)
+    n = len(df)
+    out = pd.Series(np.nan, index=df.index, dtype=float)
+    if os.path.isfile(BENCHMARK_OHLCV_CSV):
+        try:
+            bench = read_raw_ohlcv(BENCHMARK_OHLCV_CSV)
+            merged = pd.merge(
+                df[["date"]].copy(),
+                bench[["date", "close"]].rename(columns={"close": "bench_close"}),
+                on="date",
+                how="left",
+            )
+            bc = merged["bench_close"].astype(float)
+            out = bc.shift(-1) / bc - 1.0
+            mode = "benchmark_csv"
+        except Exception:
+            out = close_s.shift(-1) / close_s - 1.0
+            mode = BENCHMARK_FALLBACK
+    else:
+        out = close_s.shift(-1) / close_s - 1.0
+        mode = BENCHMARK_FALLBACK
+    return out, mode
+
+
 def prepare_base_dataframe():
     if os.path.isfile(FEATURES_CSV_SEARCH):
         path = FEATURES_CSV_SEARCH
@@ -323,9 +368,11 @@ def calc_drawdown(equity_curve):
     return float(dd.min())
 
 
-def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n):
+def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n, bench_fwd_ret=None):
     close_s = df["close"].astype(float)
     y_all = build_label_series(close_s, ret_th_fixed)
+    if bench_fwd_ret is None:
+        bench_fwd_ret, _ = _align_benchmark_bar_returns(df)
     use_cols = [c for c in feat_cols if c in df.columns]
     if len(use_cols) < 10:
         return None
@@ -343,6 +390,8 @@ def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n):
     y_true = []
     y_pred = []
     bar_returns = []
+    bench_returns = []
+    excess_returns = []
     trade_count = 0
     we = max(int(walk_every_n), 1)
 
@@ -391,10 +440,14 @@ def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n):
         prev_signal = signal
 
         actual_ret = float(close_s.iloc[i + 1] / close_s.iloc[i] - 1.0)
+        bench_ret = float(bench_fwd_ret.iloc[i]) if pd.notna(bench_fwd_ret.iloc[i]) else actual_ret
         actual_y = 1 if actual_ret > ret_th_fixed else 0
         y_true.append(actual_y)
         y_pred.append(signal)
-        bar_returns.append(signal * actual_ret)
+        strat_ret = signal * actual_ret
+        bar_returns.append(strat_ret)
+        bench_returns.append(bench_ret)
+        excess_returns.append(strat_ret - bench_ret)
 
     if len(y_true) < 20:
         return None
@@ -402,7 +455,11 @@ def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n):
     y_true = np.array(y_true, dtype=int)
     y_pred = np.array(y_pred, dtype=int)
     bar_returns = np.array(bar_returns, dtype=float)
+    bench_returns = np.array(bench_returns, dtype=float)
+    excess_returns = np.array(excess_returns, dtype=float)
     equity = np.cumprod(1.0 + bar_returns)
+    bench_equity = np.cumprod(1.0 + bench_returns)
+    excess_equity = equity / np.where(bench_equity == 0, 1.0, bench_equity)
 
     tp = int(((y_pred == 1) & (y_true == 1)).sum())
     fp = int(((y_pred == 1) & (y_true == 0)).sum())
@@ -413,12 +470,24 @@ def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n):
     acc = float((y_true == y_pred).mean())
 
     total_return = float(equity[-1] - 1.0)
+    bench_total_return = float(bench_equity[-1] - 1.0)
+    excess_total_return = float(excess_equity[-1] - 1.0)
     max_dd = abs(calc_drawdown(equity))
+    excess_max_dd = abs(calc_drawdown(excess_equity))
     avg_ret = float(bar_returns.mean())
     std_ret = float(bar_returns.std())
     sharpe_like = avg_ret / (std_ret + 1e-12) * np.sqrt(252.0 * 4.0 / max(we, 1))
+    excess_avg = float(excess_returns.mean())
+    excess_std = float(excess_returns.std())
+    excess_sharpe_like = excess_avg / (excess_std + 1e-12) * np.sqrt(252.0 * 4.0 / max(we, 1))
     hold_ratio = float(y_pred.mean())
-    score = total_return - 0.8 * max_dd + 0.05 * sharpe_like
+    hold_penalty = max(0.0, hold_ratio - SCORE_HOLD_TARGET)
+    score = (
+        excess_total_return
+        - SCORE_W_DD * excess_max_dd
+        + SCORE_W_SHARPE * excess_sharpe_like
+        - SCORE_W_HOLD_PENALTY * hold_penalty
+    )
 
     return {
         "n": int(len(y_true)),
@@ -429,8 +498,12 @@ def evaluate_combo(df, params, xgb_kw, feat_cols, ret_th_fixed, walk_every_n):
         "trade_count": int(trade_count),
         "hold_ratio": hold_ratio,
         "total_return": total_return,
+        "bench_total_return": bench_total_return,
+        "excess_total_return": excess_total_return,
         "max_drawdown": max_dd,
+        "excess_max_drawdown": excess_max_dd,
         "sharpe_like": float(sharpe_like),
+        "excess_sharpe_like": float(excess_sharpe_like),
         "score": float(score),
     }
 
@@ -449,8 +522,8 @@ def _json_sanitize(obj):
 
 def _run_single_combo(args):
     """joblib 子进程入口（单参数便于 pickle）。"""
-    df_sub, params, xgb_kw, feat_cols, ret_th, walk_n = args
-    m = evaluate_combo(df_sub, params, xgb_kw, feat_cols, ret_th, walk_n)
+    df_sub, params, xgb_kw, feat_cols, ret_th, walk_n, bench_fwd = args
+    m = evaluate_combo(df_sub, params, xgb_kw, feat_cols, ret_th, walk_n, bench_fwd)
     return params, m
 
 
@@ -462,7 +535,7 @@ def main():
         df_full["ma30_raw"] = df_full["close"].astype(float).rolling(30).mean()
 
     if FAST_PROFILE:
-        grid = PARAM_GRID_ULTRA
+        grid = PARAM_GRID_EXPANDED
         walk_n = FAST_WALK_EVERY_N
         xgb_search_kw = _xgb_fit_params(SEARCH_XGB_PARAMS)
         if SEARCH_RECENT_BARS and len(df_full) > SEARCH_RECENT_BARS:
@@ -471,7 +544,7 @@ def main():
         else:
             df_work = df_full
             recent_note = "全样本"
-        profile_note = "FAST_PROFILE"
+        profile_note = "FAST_EXPANDED_EXCESS"
     else:
         grid = PARAM_GRID_QUICK if QUICK_MODE else PARAM_GRID_WIDE
         walk_n = WALK_EVERY_N
@@ -480,9 +553,17 @@ def main():
         recent_note = "全样本"
         profile_note = "FULL_QUICK" if QUICK_MODE else "FULL_WIDE"
 
+    bench_fwd_work, bench_mode = _align_benchmark_bar_returns(df_work)
+    bench_fwd_full, _ = _align_benchmark_bar_returns(df_full)
+
     keys = list(grid.keys())
     combos = list(itertools.product(*[grid[k] for k in keys]))
-    param_dicts = [dict(zip(keys, vals)) for vals in combos]
+    param_dicts = []
+    for vals in combos:
+        cfg = dict(zip(keys, vals))
+        if cfg["exit_signal_max_proba"] >= cfg["long_signal_min_proba"] - 0.06:
+            continue
+        param_dicts.append(cfg)
 
     print("数据来源: %s" % source_meta["path"])
     print(
@@ -499,15 +580,25 @@ def main():
     )
     print("样本说明: %s  joblib=%s  N_JOBS=%s" % (recent_note, HAS_JOBLIB, N_JOBS))
     print("搜参 XGB: %s" % ("SEARCH_XGB_PARAMS(轻量)" if FAST_PROFILE else "XGB_PARAMS(满配)"))
-    print("参数组合数=%d" % len(param_dicts))
+    print("超额基准: %s" % bench_mode)
+    print("score = excess_total - %.2f*excess_dd + %.2f*excess_sharpe - %.2f*max(0,hold-%.2f)" % (
+        SCORE_W_DD, SCORE_W_SHARPE, SCORE_W_HOLD_PENALTY, SCORE_HOLD_TARGET))
+    print("参数组合数=%d（已过滤 exit 过近 long）" % len(param_dicts))
 
     tasks = [
-        (df_work, p, xgb_search_kw, feat_cols, RETURN_THRESHOLD_FIXED, walk_n) for p in param_dicts
+        (df_work, p, xgb_search_kw, feat_cols, RETURN_THRESHOLD_FIXED, walk_n, bench_fwd_work)
+        for p in param_dicts
     ]
     if HAS_JOBLIB and N_JOBS != 1:
-        results = Parallel(n_jobs=N_JOBS, backend="loky")(delayed(_run_single_combo)(t) for t in tasks)
+        results = Parallel(n_jobs=N_JOBS, backend=PARALLEL_BACKEND)(
+            delayed(_run_single_combo)(t) for t in tasks
+        )
     else:
-        results = [_run_single_combo(t) for t in tasks]
+        results = []
+        for idx, t in enumerate(tasks, 1):
+            results.append(_run_single_combo(t))
+            if idx % 10 == 0 or idx == len(tasks):
+                print("progress %d/%d" % (idx, len(tasks)), flush=True)
 
     rows = []
     for params, metrics in results:
@@ -517,13 +608,14 @@ def main():
         row.update(metrics)
         rows.append(row)
         print(
-            "done window=%d train_min=%d long=%.2f exit=%.2f score=%.4f ret=%.4f dd=%.4f"
+            "done window=%d train_min=%d long=%.2f exit=%.2f score=%.4f excess=%.4f ret=%.4f dd=%.4f"
             % (
                 params["train_window_bars"],
                 params["train_min_bars"],
                 params["long_signal_min_proba"],
                 params["exit_signal_max_proba"],
                 metrics["score"],
+                metrics["excess_total_return"],
                 metrics["total_return"],
                 metrics["max_drawdown"],
             )
@@ -534,7 +626,7 @@ def main():
         sys.exit(1)
 
     out = pd.DataFrame(rows).sort_values(
-        ["score", "total_return", "sharpe_like", "accuracy"],
+        ["score", "excess_total_return", "excess_sharpe_like", "total_return"],
         ascending=[False, False, False, False],
     )
     best = out.iloc[0].to_dict()
@@ -564,15 +656,18 @@ def main():
                 "long_signal_min_proba": key[2],
                 "exit_signal_max_proba": key[3],
             }
-            m = evaluate_combo(df_ref, rp, xgb_full, feat_cols, RETURN_THRESHOLD_FIXED, REFINE_WALK_EVERY_N)
+            m = evaluate_combo(
+                df_ref, rp, xgb_full, feat_cols, RETURN_THRESHOLD_FIXED,
+                REFINE_WALK_EVERY_N, bench_fwd_full,
+            )
             if m:
                 rr = dict(rp)
                 rr.update(m)
                 rr["phase"] = "refine_full_xgb"
                 refine_rows.append(rr)
                 print(
-                    "refine window=%d train_min=%d long=%.2f exit=%.2f score=%.4f"
-                    % (key[0], key[1], key[2], key[3], m["score"])
+                    "refine window=%d train_min=%d long=%.2f exit=%.2f score=%.4f excess=%.4f"
+                    % (key[0], key[1], key[2], key[3], m["score"], m["excess_total_return"])
                 )
             if len(refine_rows) >= REFINE_TOP_K:
                 break
@@ -590,7 +685,14 @@ def main():
         "search_recent_bars": SEARCH_RECENT_BARS if FAST_PROFILE else None,
         "refine_top_k": REFINE_TOP_K if FAST_PROFILE else 0,
         "refine_rows": _json_sanitize(refine_rows) if refine_rows else [],
-        "trend_filter_enabled": TREND_FILTER_ENABLED,
+        "benchmark_mode": bench_mode,
+        "score_formula": {
+            "excess_vs": bench_mode,
+            "w_dd": SCORE_W_DD,
+            "w_sharpe": SCORE_W_SHARPE,
+            "w_hold_penalty": SCORE_W_HOLD_PENALTY,
+            "hold_target": SCORE_HOLD_TARGET,
+        },
         "xgb_params_full": _json_sanitize(XGB_PARAMS),
         "search_xgb_params": _json_sanitize(SEARCH_XGB_PARAMS),
         "best": _json_sanitize(best),
@@ -604,7 +706,8 @@ def main():
             "LONG_SIGNAL_MIN_PROBA": float(best["long_signal_min_proba"]),
             "EXIT_SIGNAL_MAX_PROBA": float(best["exit_signal_max_proba"]),
         },
-        "note": "FAST_PROFILE 时先轻量快搜再复核；设 FAST_PROFILE=False 可全网格慢搜。RETURN_THRESHOLD 固定 0。",
+        "trend_filter_enabled": TREND_FILTER_ENABLED,
+        "note": "score 以超额收益为主（默认相对159949买入持有；可放51030060m.csv）。FAST_PROFILE 轻量快搜+满配复核。",
     }
 
     with open(OUTPUT_JSON, "w", encoding="utf-8") as f:

@@ -23,7 +23,7 @@ import pandas as pd
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 OHLCV_CSV = os.path.join(_HERE, '15994960m.csv')
-OUTPUT_JSON = os.path.join(_HERE, 'rumi_adv_60m_best_params.json')
+OUTPUT_JSON = os.path.join(_HERE, 'rumi_adv_60m_qmt_optimize_result.json')
 
 INIT_CASH = 100000.0
 COMMISSION_RATE = 0.0001
@@ -35,7 +35,9 @@ ER_PERIOD = 10
 RSI_PERIOD = 14
 RSI_OVERBOUGHT = 70.0
 RSI_OVERSOLD = 30.0
-ER_RSI_WEIGHT = 0.35
+ER_RSI_WEIGHT = 0.25
+TRAIL_ER_SCALE = 2.8
+TRAIL_DIST_FLOOR = 1.3
 
 QUICK_GRID = {
     'LENGTH_S': [5, 10, 15, 20],
@@ -43,8 +45,8 @@ QUICK_GRID = {
     'LENGTH_OS': [15, 25, 30],
     'HI_AOS_PERIOD': [15, 20],
     'LO_AOS_PERIOD': [25, 30],
-    'ATR_INIT_MULT': [1.5],
-    'ATR_TRAIL_MULT': [2.0],
+    'ATR_INIT_MULT': [2.0, 2.5],
+    'ATR_TRAIL_MULT': [3.0, 3.5],
 }
 
 FULL_GRID = {
@@ -53,20 +55,51 @@ FULL_GRID = {
     'LENGTH_OS': [15, 20, 25, 30],
     'HI_AOS_PERIOD': [10, 15, 20, 25],
     'LO_AOS_PERIOD': [20, 25, 30, 35],
-    'ATR_INIT_MULT': [1.0, 1.5, 2.0],
-    'ATR_TRAIL_MULT': [1.5, 2.0, 2.5],
+    'ATR_INIT_MULT': [1.5, 2.0, 2.5],
+    'ATR_TRAIL_MULT': [2.5, 3.0, 3.5],
 }
 
 
-def load_ohlcv():
-    if not os.path.isfile(OHLCV_CSV):
-        print('找不到 CSV: %s' % OHLCV_CSV)
+_COL_MAP_CN = {
+    "日期": "date",
+    "时间": "time",
+    "开盘": "open",
+    "最高": "high",
+    "最低": "low",
+    "收盘": "close",
+    "成交量": "volume",
+    "成交额": "amount",
+}
+QMT_SLOTS = ("1030", "1130", "1400", "1500")
+
+
+def load_ohlcv(csv_path=None):
+    path = csv_path or OHLCV_CSV
+    if not os.path.isfile(path):
+        print('找不到 CSV: %s' % path)
         sys.exit(1)
-    df = pd.read_csv(OHLCV_CSV, encoding='utf-8-sig')
+    try:
+        df = pd.read_csv(path, encoding='utf-8-sig')
+    except (UnicodeDecodeError, UnicodeError):
+        df = pd.read_csv(path, encoding='gbk')
+    if 'time' not in df.columns:
+        df = df.rename(columns=_COL_MAP_CN)
+    if 'time' not in df.columns:
+        raise ValueError('CSV 需含 time 或 日期+时间')
+    if 'date' in df.columns:
+        t = df['time'].astype(str).str.strip()
+        if not t.str.contains('/').any() and not t.str.contains('-').any():
+            df['time'] = df['date'].astype(str).str.strip() + ' ' + t
     df['time'] = pd.to_datetime(df['time'])
     for c in ('open', 'high', 'low', 'close'):
         df[c] = pd.to_numeric(df[c], errors='coerce')
     df = df.dropna(subset=['close', 'high', 'low']).sort_values('time').reset_index(drop=True)
+    hhmm = df['time'].dt.strftime('%H%M')
+    keep = hhmm.isin(QMT_SLOTS)
+    dropped = int((~keep).sum())
+    df = df.loc[keep].reset_index(drop=True)
+    if dropped:
+        print('已剔除非 QMT 60m 时点 %d 根' % dropped)
     print('数据: %d 根 60m  %s ~ %s' % (len(df), df['time'].iloc[0], df['time'].iloc[-1]))
     return df
 
@@ -189,7 +222,8 @@ def backtest_adv(df, ind, atr_init_mult, atr_trail_mult):
             a_val = atr[i]
             if not np.isnan(a_val) and a_val > 0:
                 adj = rsi_adjust_er(er[i], rsi[i])
-                dist = float(atr_trail_mult) * float(a_val) * (2.0 - adj)
+                er_factor = max(float(TRAIL_DIST_FLOOR), float(TRAIL_ER_SCALE) - adj)
+                dist = float(atr_trail_mult) * float(a_val) * er_factor
                 cand = float(close[i]) - dist
                 if trail_stop is None:
                     base = entry_bar_low if entry_bar_low else float(low[i])
@@ -309,6 +343,8 @@ def _init_worker(df_dict):
 def _eval_one(args):
     keys, combo = args
     params = dict(zip(keys, combo))
+    if int(params['LENGTH_S']) >= int(params['LENGTH_L']):
+        return None
     bk = (params['LENGTH_S'], params['LENGTH_L'], params['LENGTH_OS'])
     if bk not in _G_BASE_CACHE:
         _G_BASE_CACHE[bk] = build_base_indicators(
@@ -324,19 +360,59 @@ def _eval_one(args):
     return r
 
 
+CURRENT_DEFAULT = {
+    'LENGTH_S': 10,
+    'LENGTH_L': 20,
+    'LENGTH_OS': 15,
+    'HI_AOS_PERIOD': 15,
+    'LO_AOS_PERIOD': 25,
+    'ATR_INIT_MULT': 2.5,
+    'ATR_TRAIL_MULT': 3.5,
+}
+
+
+def eval_named(df, params):
+    ind = build_indicators(
+        df, params['LENGTH_S'], params['LENGTH_L'], params['LENGTH_OS'],
+        params['HI_AOS_PERIOD'], params['LO_AOS_PERIOD'])
+    r = backtest_adv(df, ind, params['ATR_INIT_MULT'], params['ATR_TRAIL_MULT'])
+    if r is None:
+        return None
+    r.update(params)
+    r['score'] = score_row(r)
+    return r
+
+
 def main():
+    global OHLCV_CSV, OUTPUT_JSON
     ap = argparse.ArgumentParser()
     ap.add_argument('--quick', action='store_true', help='粗网格快速搜索')
     ap.add_argument('--jobs', type=int, default=max(1, (mp.cpu_count() or 4) - 1), help='并行进程数')
+    ap.add_argument('--csv', default='', help='OHLCV CSV，默认脚本目录 15994960m.csv')
+    ap.add_argument('--out-json', default='', help='结果 JSON 路径')
     args = ap.parse_args()
+    if args.csv:
+        OHLCV_CSV = args.csv if os.path.isabs(args.csv) else os.path.join(_HERE, args.csv)
+    if args.out_json:
+        OUTPUT_JSON = args.out_json if os.path.isabs(args.out_json) else os.path.join(_HERE, args.out_json)
     grid = QUICK_GRID if args.quick else FULL_GRID
 
     t0 = time.time()
-    df = load_ohlcv()
+    df = load_ohlcv(OHLCV_CSV)
     keys = list(grid.keys())
-    combos = list(itertools.product(*[grid[k] for k in keys]))
+    combos = [
+        c for c in itertools.product(*[grid[k] for k in keys])
+        if int(c[keys.index('LENGTH_S')]) < int(c[keys.index('LENGTH_L')])
+    ]
     total = len(combos)
-    print('组合数: %d (%s)  jobs=%d' % (total, 'quick' if args.quick else 'full', args.jobs))
+    print('组合数: %d (%s)  jobs=%d  止损对齐 QMT TRAIL_ER_SCALE=%.1f FLOOR=%.1f ER_W=%.2f' % (
+        total, 'quick' if args.quick else 'full', args.jobs, TRAIL_ER_SCALE, TRAIL_DIST_FLOOR, ER_RSI_WEIGHT))
+    cur = eval_named(df, CURRENT_DEFAULT)
+    if cur:
+        print(
+            '当前默认 10/20/15/15/25 ATR=2.5/3.5 | 年化=%.2f%% 回撤=%.2f%% 夏普=%.2f 交易=%d 终值=%.0f'
+            % (100 * cur['ann_return'], 100 * cur['max_dd'], cur['sharpe'], cur['trades'], cur['end_value'])
+        )
 
     tasks = [(keys, c) for c in combos]
     results = []
@@ -390,6 +466,15 @@ def main():
         'total_combos': total,
         'valid_combos': len(results),
         'params_grid': grid,
+        'trail_fixed': {
+            'ER_RSI_WEIGHT': ER_RSI_WEIGHT,
+            'TRAIL_ER_SCALE': TRAIL_ER_SCALE,
+            'TRAIL_DIST_FLOOR': TRAIL_DIST_FLOOR,
+        },
+        'current_default': ({
+            k: (float(cur[k]) if k in ('ATR_INIT_MULT', 'ATR_TRAIL_MULT', 'ann_return', 'sharpe', 'max_dd', 'win_rate', 'score', 'end_value') else int(cur[k]))
+            for k in show
+        } if cur else None),
         'best': {k: (float(best[k]) if k in ('ATR_INIT_MULT', 'ATR_TRAIL_MULT', 'ann_return', 'sharpe', 'max_dd', 'win_rate', 'score', 'end_value', 'avg_hold_hours') else int(best[k])) for k in show},
         'top_20': df_res.head(20)[show].to_dict(orient='records'),
     }

@@ -89,7 +89,7 @@ OSS_STRATEGY_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
 # 虚拟托管格式：https://{bucket}.oss-{region}.aliyuncs.com（不要用 Access Point endpoint）
-OSS_BUCKET_NAME = 'quantstategy-fwh'
+OSS_BUCKET_NAME = 'quantlily'
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 # 默认直连 OSS（HTTPS 443）。仅当 QMT 拦截外网 requests 时再改为 True，并启动本机 oss_proxy。
 OSS_HTTP_PROXY_ENABLED = False

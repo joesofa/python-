@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿#encoding:gbk
 '''
 159949 枢轴区间带 · 日内二层马丁 — QMT 回测+实盘一体（OSS 账本）
 
@@ -85,7 +85,7 @@ OSS_ACCESS_KEY_SECRET = (
     or os.environ.get('ALIYUN_ACCESS_KEY_SECRET')
     or ''
 )
-OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantstategy-fwh')
+OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantlily')
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 OSS_OBJECT_PREFIX = '159949PivotZone2L/'
 PROXY_ENABLED = False

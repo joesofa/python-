@@ -34,11 +34,13 @@ cd oss_ETF*
 This path uses the official **`oss2`** SDK (see script header for exact variable names).
 
 ### Live strategy state: HTTP API + V1 signature (no `oss2`)
-Some QMT runtimes lack `oss2` or restrict local file I/O. Those strategies persist state with **`requests`** and the **OSS classic V1** Authorization scheme (see `version/**/*_OSS_HTTP.py`, `策略版本记录.md`, and root strategies that mention OSS HTTP in their header).
+Some QMT runtimes lack `oss2` or restrict local file I.O. Those strategies persist state with **`requests`** and the **OSS classic V1** Authorization scheme (see `version/**/*_OSS_HTTP.py`, `策略版本记录.md`, and root strategies that mention OSS HTTP in their header).
+
+**Bucket：** 所有策略 `OSS_BUCKET_NAME` 一律用 **`quantlily`**（含新建、另存、OSS 账本改造）。不要写 `quantstategy-fwh` 或其他 bucket。环境变量默认值也必须是 `quantlily`。策略之间用不同 `OSS_OBJECT_PREFIX` 隔离账本，不要换 bucket。
 
 | Topic | Convention |
 |--------|--------------|
-| Endpoint | Virtual-hosted style: `https://<bucket>.oss-<region>.aliyuncs.com` |
+| Endpoint | Virtual-hosted style: `https://quantlily.oss-cn-shanghai.aliyuncs.com` |
 | Object URL | `endpoint + '/' + urllib.parse.quote(object_key, safe='/')` so `/` in keys stays a path separator |
 | String to sign | Five lines joined with `\n`: HTTP verb, `Content-MD5` (often empty), `Content-Type`, `Date` (GMT, e.g. `%a, %d %b %Y %H:%M:%S GMT` in UTC), canonical resource `/<bucket>/<object_key>` |
 | Signature | `base64( HMAC-SHA1(access_key_secret, string_to_sign) )` |

@@ -1,4 +1,4 @@
-#encoding:gbk
+﻿#encoding:gbk
 '''
 159949 日内枢轴马丁 — QMT 回测+实盘一体（OSS 账本）
 
@@ -68,7 +68,7 @@ ORDER_STATUS = {
 OSS_STATE_ENABLED = True
 OSS_ACCESS_KEY_ID = ''
 OSS_ACCESS_KEY_SECRET = ''
-OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantstategy-fwh')
+OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantlily')
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 OSS_OBJECT_PREFIX = '159949PivotMartin/'
 PROXY_ENABLED = False

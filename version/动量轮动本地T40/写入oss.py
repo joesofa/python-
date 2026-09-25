@@ -9,7 +9,7 @@ if not AK or not SK:
     raise SystemExit("请设置 OSS_ACCESS_KEY_ID 与 OSS_ACCESS_KEY_SECRET（或 ALIYUN_ACCESS_KEY_*）。")
 
 auth = oss2.Auth(AK, SK)
-bucket = oss2.Bucket(auth, "https://oss-cn-shanghai.aliyuncs.com", "quantstategy-fwh")
+bucket = oss2.Bucket(auth, "https://oss-cn-shanghai.aliyuncs.com", "quantlily")
 
 OBJECT_KEY = "ETF动量轮动5m/tradelog.txt"
 # 正规 JSON UTF-8 文本（与 .txt + json 语义一致）

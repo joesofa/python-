@@ -37,8 +37,8 @@ BAR_PERIOD = '5m'
 PIVOT_PERIOD = '1d'
 
 MAX_LAYERS = 2
-LAYER1_RATIO = 0.40
-LAYER2_RATIO = 0.60
+LAYER1_RATIO = 0.60
+LAYER2_RATIO = 0.40
 POSITION_BUDGET_PCT = 0.95
 COMPOUND_POSITION_BUDGET = True
 PP_PULLBACK_ENTRY = True
@@ -85,7 +85,7 @@ OSS_ACCESS_KEY_SECRET = (
     or os.environ.get('ALIYUN_ACCESS_KEY_SECRET')
     or ''
 )
-OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantstategy-fwh')
+OSS_BUCKET_NAME = os.environ.get('OSS_BUCKET_NAME', 'quantlily')
 OSS_ENDPOINT = 'https://' + OSS_BUCKET_NAME + '.oss-cn-shanghai.aliyuncs.com'
 OSS_OBJECT_PREFIX = '159949PivotZone2L/'
 PROXY_ENABLED = False

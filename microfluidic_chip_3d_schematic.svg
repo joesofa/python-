@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1050" viewBox="0 0 1800 1050" role="img" aria-labelledby="title desc">
+  <title id="title">微流控前处理芯片3D立体示意图</title>
+  <desc id="desc">包含预过滤膜截留、反向冲洗、裂解、抑制剂去除、SPE、微混合和标准化接口的微流控芯片立体示意图。</desc>
+  <defs>
+    <linearGradient id="chipTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8feff" stop-opacity="0.86"/>
+      <stop offset="0.55" stop-color="#d8eef2" stop-opacity="0.68"/>
+      <stop offset="1" stop-color="#b7d6dc" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="chipSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9cbd2" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#789fa8" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.74"/>
+      <stop offset="1" stop-color="#cdeff5" stop-opacity="0.34"/>
+    </linearGradient>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#1477c9"/>
+    </marker>
+    <marker id="arrowGrey" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#6d7882"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#cb4b35"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#208a5a"/>
+    </marker>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#20313a" flood-opacity="0.18"/>
+    </filter>
+    <style>
+      .title { font: 700 34px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #102331; }
+      .subtitle { font: 400 18px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #405260; }
+      .zoneTitle { font: 700 18px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #142a38; }
+      .label { font: 500 15px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #1b2d38; }
+      .small { font: 400 13px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #344b58; }
+      .tiny { font: 400 11px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; fill: #405260; }
+      .callout { fill: #ffffff; stroke: #aab7c1; stroke-width: 1.2; }
+      .leader { fill: none; stroke: #74838d; stroke-width: 1.4; stroke-dasharray: 4 4; }
+      .channel { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .channelFill { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+      .cutaway { fill: rgba(255,255,255,0.72); stroke: #8ea9b2; stroke-width: 1.2; }
+      .zoneBox { fill: rgba(255,255,255,0.16); stroke: #7fa2ad; stroke-width: 1; stroke-dasharray: 6 6; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1050" fill="#f5f8fa"/>
+  <text x="90" y="72" class="title">微流控前处理芯片 3D 立体示意图</text>
+  <text x="92" y="104" class="subtitle">五区串联：预过滤/膜截留 → 裂解 → 抑制剂去除/SPE → 微混合 → 标准化输出接口</text>
+
+  <!-- Isometric chip body -->
+  <g filter="url(#softShadow)">
+    <polygon points="190,350 1410,220 1610,640 395,805" fill="url(#chipTop)" stroke="#6c97a2" stroke-width="2"/>
+    <polygon points="395,805 1610,640 1610,704 395,875" fill="url(#chipSide)" stroke="#6c97a2" stroke-width="2"/>
+    <polygon points="190,350 395,805 395,875 190,420" fill="#9ebfc7" opacity="0.82" stroke="#6c97a2" stroke-width="2"/>
+    <polygon points="190,350 1410,220 1610,640 395,805" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="6"/>
+  </g>
+
+  <!-- Functional region bounds -->
+  <g opacity="0.85">
+    <polygon class="zoneBox" points="260,385 488,360 655,715 430,746"/>
+    <polygon class="zoneBox" points="510,358 720,335 892,686 684,716"/>
+    <polygon class="zoneBox" points="742,333 1010,304 1182,654 914,688"/>
+    <polygon class="zoneBox" points="1035,302 1222,282 1391,628 1208,653"/>
+    <polygon class="zoneBox" points="1248,279 1403,263 1562,594 1410,620"/>
+  </g>
+
+  <!-- Main sample channel -->
+  <path class="channel" d="M250,503 C330,494 376,488 435,482 C520,473 574,467 642,461 C734,453 770,449 831,443 C920,435 971,430 1048,423 C1134,415 1198,408 1272,400 C1340,393 1394,388 1452,381"
+        stroke="#1477c9" stroke-width="34" opacity="0.14"/>
+  <path class="channel" d="M250,503 C330,494 376,488 435,482 C520,473 574,467 642,461 C734,453 770,449 831,443 C920,435 971,430 1048,423 C1134,415 1198,408 1272,400 C1340,393 1394,388 1452,381"
+        stroke="#1477c9" stroke-width="9" marker-end="url(#arrowBlue)"/>
+  <text x="222" y="480" class="label" fill="#1477c9">样本入口</text>
+  <circle cx="250" cy="503" r="24" fill="#dff0ff" stroke="#1477c9" stroke-width="4"/>
+
+  <!-- Zone labels on chip -->
+  <text x="318" y="358" class="zoneTitle">1 预过滤/膜截留</text>
+  <text x="568" y="333" class="zoneTitle">2 裂解</text>
+  <text x="823" y="305" class="zoneTitle">3 去抑制剂/SPE</text>
+  <text x="1073" y="277" class="zoneTitle">4 微混合</text>
+  <text x="1275" y="256" class="zoneTitle">5 标准接口</text>
+
+  <!-- Zone 1 micropillar array -->
+  <g transform="translate(318 440) skewY(-6) rotate(-6)">
+    <rect x="-12" y="-30" width="150" height="126" rx="10" fill="#ffffff" opacity="0.45" stroke="#8ca9b2"/>
+    <g fill="#7fc2d5" stroke="#317d92" stroke-width="1.1">
+      <circle cx="0" cy="0" r="8"/><circle cx="32" cy="0" r="8"/><circle cx="64" cy="0" r="8"/><circle cx="96" cy="0" r="8"/>
+      <circle cx="16" cy="22" r="8"/><circle cx="48" cy="22" r="8"/><circle cx="80" cy="22" r="8"/><circle cx="112" cy="22" r="8"/>
+      <circle cx="0" cy="44" r="8"/><circle cx="32" cy="44" r="8"/><circle cx="64" cy="44" r="8"/><circle cx="96" cy="44" r="8"/>
+      <circle cx="16" cy="66" r="8"/><circle cx="48" cy="66" r="8"/><circle cx="80" cy="66" r="8"/><circle cx="112" cy="66" r="8"/>
+      <circle cx="0" cy="88" r="8"/><circle cx="32" cy="88" r="8"/><circle cx="64" cy="88" r="8"/><circle cx="96" cy="88" r="8"/>
+    </g>
+  </g>
+
+  <!-- Porous membrane -->
+  <g transform="translate(505 430) rotate(-6)">
+    <rect x="-10" y="-48" width="118" height="96" rx="7" fill="#e9f2f3" stroke="#566a72" stroke-width="2"/>
+    <g fill="#566a72" opacity="0.65">
+      <circle cx="8" cy="-30" r="2"/><circle cx="28" cy="-30" r="2"/><circle cx="48" cy="-30" r="2"/><circle cx="68" cy="-30" r="2"/><circle cx="88" cy="-30" r="2"/>
+      <circle cx="18" cy="-13" r="2"/><circle cx="38" cy="-13" r="2"/><circle cx="58" cy="-13" r="2"/><circle cx="78" cy="-13" r="2"/><circle cx="98" cy="-13" r="2"/>
+      <circle cx="8" cy="4" r="2"/><circle cx="28" cy="4" r="2"/><circle cx="48" cy="4" r="2"/><circle cx="68" cy="4" r="2"/><circle cx="88" cy="4" r="2"/>
+      <circle cx="18" cy="21" r="2"/><circle cx="38" cy="21" r="2"/><circle cx="58" cy="21" r="2"/><circle cx="78" cy="21" r="2"/><circle cx="98" cy="21" r="2"/>
+      <circle cx="8" cy="38" r="2"/><circle cx="28" cy="38" r="2"/><circle cx="48" cy="38" r="2"/><circle cx="68" cy="38" r="2"/><circle cx="88" cy="38" r="2"/>
+    </g>
+    <text x="-6" y="68" class="tiny">PCTE/AAO膜</text>
+  </g>
+
+  <!-- Waste 1 and reverse flush -->
+  <path class="channel" d="M552,448 C584,514 610,565 631,610" stroke="#6d7882" stroke-width="7" marker-end="url(#arrowGrey)"/>
+  <circle cx="640" cy="632" r="19" fill="#f1f3f4" stroke="#6d7882" stroke-width="3"/>
+  <text x="594" y="670" class="small">第一废液出口</text>
+  <path class="channel" d="M641,528 C598,514 575,494 553,458" stroke="#cb4b35" stroke-width="6" fill="none" marker-end="url(#arrowRed)"/>
+  <text x="622" y="545" class="small" fill="#cb4b35">反向冲洗</text>
+
+  <!-- Zone 2 lysis chamber -->
+  <g transform="translate(670 430) rotate(-6)">
+    <ellipse cx="0" cy="0" rx="85" ry="56" fill="#ffd9cc" stroke="#c85f3a" stroke-width="3"/>
+    <ellipse cx="0" cy="0" rx="69" ry="43" fill="#fff0e9" opacity="0.8"/>
+    <g fill="#c6cfd2" stroke="#68777d">
+      <circle cx="-44" cy="-12" r="10"/><circle cx="-8" cy="-23" r="7"/><circle cx="34" cy="-7" r="12"/>
+      <circle cx="-22" cy="18" r="13"/><circle cx="18" cy="21" r="8"/><circle cx="53" cy="19" r="10"/>
+    </g>
+    <text x="-59" y="78" class="tiny">GuSCN + PK + 微珠</text>
+  </g>
+  <g transform="translate(636 540) rotate(-6)">
+    <rect x="0" y="0" width="112" height="28" rx="4" fill="#f1c232" stroke="#a87900" stroke-width="2"/>
+    <text x="13" y="20" class="tiny">PZT 20-50 kHz</text>
+  </g>
+  <path d="M703,340 q22,-25 45,0 q22,25 45,0" fill="none" stroke="#c85f3a" stroke-width="4"/>
+  <path d="M713,356 q20,-18 40,0 q20,18 40,0" fill="none" stroke="#c85f3a" stroke-width="3"/>
+  <text x="748" y="382" class="small" fill="#c85f3a">60-70°C</text>
+
+  <!-- Reagent reservoirs -->
+  <g>
+    <circle cx="614" cy="244" r="32" fill="#ffe08a" stroke="#b88700" stroke-width="3"/>
+    <text x="568" y="202" class="small">裂解缓冲液</text>
+    <path class="channel" d="M614,276 C636,320 654,356 665,394" stroke="#b88700" stroke-width="5" marker-end="url(#arrowGrey)"/>
+    <circle cx="941" cy="218" r="30" fill="#bfe7c6" stroke="#22864c" stroke-width="3"/>
+    <text x="906" y="178" class="small">洗涤液</text>
+    <path class="channel" d="M941,248 C948,292 957,331 970,375" stroke="#22864c" stroke-width="5" marker-end="url(#arrowGreen)"/>
+    <circle cx="1045" cy="207" r="30" fill="#d8c5ff" stroke="#7155b7" stroke-width="3"/>
+    <text x="1007" y="166" class="small">洗脱液</text>
+    <path class="channel" d="M1045,237 C1035,288 1025,332 1014,377" stroke="#7155b7" stroke-width="5" marker-end="url(#arrowGrey)"/>
+  </g>
+
+  <!-- Zone 3 chitosan serpentine -->
+  <g transform="translate(836 388) rotate(-6)">
+    <path d="M0,0 h68 q25,0 25,25 q0,25 -25,25 h-46 q-25,0 -25,25 q0,25 25,25 h68 q25,0 25,25 q0,25 -25,25 h-68" fill="none" stroke="#c7f4d5" stroke-width="24" stroke-linecap="round"/>
+    <path d="M0,0 h68 q25,0 25,25 q0,25 -25,25 h-46 q-25,0 -25,25 q0,25 25,25 h68 q25,0 25,25 q0,25 -25,25 h-68" fill="none" stroke="#208a5a" stroke-width="7" stroke-linecap="round"/>
+    <text x="-12" y="183" class="tiny">壳聚糖修饰通道</text>
+  </g>
+  <g transform="translate(1030 388) rotate(-6)">
+    <rect x="-10" y="-38" width="94" height="78" rx="6" fill="#efe8ff" stroke="#7155b7" stroke-width="3"/>
+    <g stroke="#7155b7" stroke-width="1.3">
+      <line x1="8" y1="-25" x2="66" y2="-25"/><line x1="8" y1="-12" x2="66" y2="-12"/><line x1="8" y1="1" x2="66" y2="1"/>
+      <line x1="8" y1="14" x2="66" y2="14"/><line x1="8" y1="27" x2="66" y2="27"/>
+    </g>
+    <text x="-5" y="61" class="tiny">硅胶SPE膜 5-10 nm</text>
+  </g>
+  <path class="channel" d="M1081,454 C1108,510 1127,554 1150,607" stroke="#6d7882" stroke-width="7" marker-end="url(#arrowGrey)"/>
+  <circle cx="1157" cy="625" r="18" fill="#f1f3f4" stroke="#6d7882" stroke-width="3"/>
+  <text x="1114" y="662" class="small">第二废液出口</text>
+
+  <!-- Zone 4 micro mixer -->
+  <g transform="translate(1138 366) rotate(-6)">
+    <path d="M0,0 L38,0 L38,34 L78,34 L78,0 L118,0 L118,34 L158,34 L158,0 L198,0 L198,34 L238,34" fill="none" stroke="#e9ddff" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M0,0 L38,0 L38,34 L78,34 L78,0 L118,0 L118,34 L158,34 L158,0 L198,0 L198,34 L238,34" fill="none" stroke="#7155b7" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="none" stroke="#7155b7" stroke-width="2">
+      <path d="M45,20 c14,-18 28,18 42,0"/><path d="M125,20 c14,-18 28,18 42,0"/><path d="M205,20 c14,-18 28,18 42,0"/>
+    </g>
+    <text x="35" y="74" class="tiny">10-15弯道 Dean涡流</text>
+  </g>
+
+  <!-- Zone 5 Luer lock connector -->
+  <g transform="translate(1450 357) rotate(-6)">
+    <ellipse cx="0" cy="0" rx="58" ry="33" fill="#e8eef1" stroke="#526571" stroke-width="3"/>
+    <rect x="-4" y="-33" width="118" height="66" fill="#e8eef1" stroke="#526571" stroke-width="3"/>
+    <ellipse cx="114" cy="0" rx="58" ry="33" fill="#f9fdff" stroke="#526571" stroke-width="3"/>
+    <ellipse cx="114" cy="0" rx="26" ry="15" fill="#d5e4e8" stroke="#526571" stroke-width="2"/>
+    <path d="M77,-35 l30,-20 M85,36 l32,20" stroke="#526571" stroke-width="4" stroke-linecap="round"/>
+    <text x="-17" y="76" class="tiny">Luer-Lock female → QX200</text>
+  </g>
+
+  <!-- Detail callouts -->
+  <g>
+    <rect x="80" y="160" width="365" height="154" rx="10" class="callout"/>
+    <text x="102" y="190" class="zoneTitle">第一区域（1）</text>
+    <text x="102" y="218" class="small">微柱阵列：直径 60-100 μm</text>
+    <text x="102" y="242" class="small">间距 40-60 μm；六边形交错排列</text>
+    <text x="102" y="266" class="small">排数 8-12 排</text>
+    <text x="102" y="290" class="small">膜：PCTE/AAO，0.1-0.45 μm，2×2至5×5 mm</text>
+    <path class="leader" d="M445,260 C488,300 510,355 515,414"/>
+
+    <rect x="500" y="790" width="362" height="154" rx="10" class="callout"/>
+    <text x="522" y="820" class="zoneTitle">第二区域（2）</text>
+    <text x="522" y="848" class="small">化学裂解剂：GuSCN 4-6 M</text>
+    <text x="522" y="872" class="small">Proteinase K 0.2-1.0 mg/mL</text>
+    <text x="522" y="896" class="small">ZrO₂/SiO₂ 微珠：100-600 μm</text>
+    <text x="522" y="920" class="small">PZT：20-50 kHz，5-20 μm；加热 60-70°C</text>
+    <path class="leader" d="M682,790 C672,697 668,558 670,430"/>
+
+    <rect x="910" y="768" width="430" height="176" rx="10" class="callout"/>
+    <text x="932" y="798" class="zoneTitle">第三区域（3）</text>
+    <text x="932" y="826" class="small">壳聚糖层：脱乙酰度 &gt;85%，共价键合</text>
+    <text x="932" y="850" class="small">通道：宽 400-600 μm，深 150-250 μm</text>
+    <text x="932" y="874" class="small">蛇形展开长度 15-30 mm</text>
+    <text x="932" y="898" class="small">去除胆盐、多酚类 PCR 抑制剂</text>
+    <text x="932" y="922" class="small">下游含洗涤/洗脱入口和第二废液出口</text>
+    <path class="leader" d="M1030,768 C1015,672 1008,522 1016,392"/>
+
+    <rect x="1335" y="730" width="380" height="154" rx="10" class="callout"/>
+    <text x="1357" y="760" class="zoneTitle">第四/第五区域（4/5）</text>
+    <text x="1357" y="788" class="small">微混合：方波形或之字形蛇形结构</text>
+    <text x="1357" y="812" class="small">10-15 个弯道；150-250 μm × 150-250 μm</text>
+    <text x="1357" y="836" class="small">层流下通过 Dean 涡流被动混合</text>
+    <text x="1357" y="860" class="small">输出：Luer-Lock female 标准接口</text>
+    <path class="leader" d="M1440,730 C1394,640 1346,505 1326,384"/>
+  </g>
+
+  <!-- Legend -->
+  <g transform="translate(85 930)">
+    <rect x="0" y="0" width="460" height="62" rx="10" fill="#ffffff" stroke="#c0cbd1"/>
+    <line x1="24" y1="22" x2="82" y2="22" stroke="#1477c9" stroke-width="8" marker-end="url(#arrowBlue)"/>
+    <text x="96" y="27" class="small">正向过滤/样本流</text>
+    <line x1="236" y1="22" x2="294" y2="22" stroke="#cb4b35" stroke-width="7" marker-end="url(#arrowRed)"/>
+    <text x="308" y="27" class="small">反向冲洗</text>
+    <line x1="24" y1="47" x2="82" y2="47" stroke="#6d7882" stroke-width="7" marker-end="url(#arrowGrey)"/>
+    <text x="96" y="52" class="small">废液流路</text>
+    <line x1="236" y1="47" x2="294" y2="47" stroke="#208a5a" stroke-width="7" marker-end="url(#arrowGreen)"/>
+    <text x="308" y="52" class="small">洗涤/处理试剂</text>
+  </g>
+
+  <text x="1202" y="990" class="tiny">芯片基体材料：COC / PMMA / PC（优选 COC）；整体尺寸约 70-80 mm × 20-30 mm × 2-5 mm</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg viewBox="0 0 680 480" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <text style="font: 400 15px sans-serif; fill: #1a1a1a;" x="340" y="20" text-anchor="middle">图 2 — Zone 1 前过滤与 Zone 2 裂解腔结构详图</text>
+
+  <!-- Zone 1 box -->
+  <rect x="20" y="36" width="640" height="190" rx="10" fill="none" stroke="#4A7DCC" stroke-width="1.5"/>
+  <text style="font: 500 13px sans-serif; fill: #2C5A99;" x="36" y="54">Zone 1</text>
+
+  <!-- Sample inlet -->
+  <rect x="40" y="68" width="120" height="36" rx="6" fill="#E8EEF8" stroke="#4A7DCC" stroke-width="0.8"/>
+  <text style="font: 400 12px sans-serif; fill: #2C5A99;" x="100" y="90" text-anchor="middle">粪便悬液</text>
+  <text style="font: 400 10px sans-serif; fill: #5A8ACC;" x="100" y="102" text-anchor="middle">入口 A</text>
+
+  <line x1="160" y1="86" x2="200" y2="86" stroke="#4A7DCC" stroke-width="1" marker-end="url(#arr)"/>
+
+  <!-- Micro-pillar filter -->
+  <rect x="210" y="60" width="180" height="52" rx="6" fill="#E8EEF8" stroke="#4A7DCC" stroke-width="0.8"/>
+  <text style="font: 400 12px sans-serif; fill: #2C5A99;" x="300" y="80" text-anchor="middle">微柱阵列预滤器</text>
+  <text style="font: 400 10px sans-serif; fill: #5A8ACC;" x="300" y="96" text-anchor="middle">柱径 80 μm, 间距 50 μm</text>
+  <text style="font: 400 10px sans-serif; fill: #5A8ACC;" x="300" y="108" text-anchor="middle">8–12 排六边形交错排列</text>
+
+  <!-- Small pillar visualization -->
+  <circle cx="230" cy="72" r="3" fill="none" stroke="#4A7DCC" stroke-width="0.5"/>
+  <circle cx="250" cy="72" r="3" fill="none" stroke="#4A7DCC" stroke-width="0.5"/>
+  <circle cx="270" cy="72" r="3" fill="none" stroke="#4A7DCC" stroke-width="0.5"/>
+  <circle cx="240" cy="82" r="3" fill="none" stroke="#4A7DCC" stroke-width="0.5"/>
+  <circle cx="260" cy="82" r="3" fill="none" stroke="#4A7DCC" stroke-width="0.5"/>
+
+  <!-- Waste branch -->
+  <line x1="390" y1="78" x2="430" y2="78" stroke="#E05050" stroke-width="0.8"/>
+  <line x1="430" y1="78" x2="430" y2="50" stroke="#E05050" stroke-width="0.8" marker-end="url(#arr)"/>
+  <rect x="420" y="42" width="55" height="20" rx="4" fill="#FDEAEA" stroke="#E05050" stroke-width="0.5"/>
+  <text style="font: 400 9px sans-serif; fill: #C03030;" x="447" y="56" text-anchor="middle">大颗粒废液</text>
+
+  <line x1="390" y1="94" x2="440" y2="94" stroke="#4A7DCC" stroke-width="1" marker-end="url(#arr)"/>
+
+  <!-- Membrane capture -->
+  <rect x="450" y="68" width="130" height="52" rx="6" fill="#E8EEF8" stroke="#4A7DCC" stroke-width="0.8"/>
+  <text style="font: 400 12px sans-serif; fill: #2C5A99;" x="515" y="86" text-anchor="middle">多孔膜截留区</text>
+  <text style="font: 400 10px sans-serif; fill: #5A8ACC;" x="515" y="100" text-anchor="middle">PCTE/AAO 膜</text>
+  <text style="font: 400 10px sans-serif; fill: #5A8ACC;" x="515" y="114" text-anchor="middle">孔径 0.22 μm</text>
+
+  <!-- Membrane visualization -->
+  <line x1="460" y1="92" x2="570" y2="92" stroke="#4A7DCC" stroke-width="2" stroke-dasharray="6,3"/>
+
+  <!-- Waste outlet below membrane -->
+  <line x1="520" y1="120" x2="520" y2="150" stroke="#E05050" stroke-width="0.8"/>
+  <text style="font: 400 9px sans-serif; fill: #C03030;" x="525" y="142" text-anchor="start">废液</text>
+
+  <!-- Back-flush -->
+  <line x1="560" y1="86" x2="590" y2="86" stroke="#2A9A4A" stroke-width="0.8" stroke-dasharray="4,3"/>
+  <text style="font: 400 9px sans-serif; fill: #2A9A4A;" x="560" y="78" text-anchor="start">反冲回收</text>
+
+  <!-- Arrow to Zone 2 -->
+  <line x1="520" y1="160" x2="520" y2="230" stroke="#D47C3A" stroke-width="1" marker-end="url(#arr)"/>
+  <text style="font: 400 10px sans-serif; fill: #D47C3A;" x="530" y="198" text-anchor="start">裂解缓冲液</text>
+  <text style="font: 400 10px sans-serif; fill: #D47C3A;" x="530" y="212" text-anchor="start">携带病原体</text>
+
+  <!-- Zone 2 box -->
+  <rect x="20" y="238" width="640" height="228" rx="10" fill="none" stroke="#D47C3A" stroke-width="1.5"/>
+  <text style="font: 500 13px sans-serif; fill: #A85520;" x="36" y="256">Zone 2 — 双模式裂解腔</text>
+
+  <!-- Lysis buffer inlets -->
+  <rect x="40" y="268" width="140" height="30" rx="5" fill="#FDF0E2" stroke="#D47C3A" stroke-width="0.8"/>
+  <text style="font: 400 11px sans-serif; fill: #A85520;" x="110" y="286" text-anchor="middle">GuSCN 5M + PK 溶液</text>
+
+  <rect x="40" y="308" width="140" height="30" rx="5" fill="#FDF0E2" stroke="#D47C3A" stroke-width="0.8"/>
+  <text style="font: 400 11px sans-serif; fill: #A85520;" x="110" y="326" text-anchor="middle">磁珠悬浮液</text>
+
+  <line x1="180" y1="283" x2="220" y2="283" stroke="#D47C3A" stroke-width="0.8" marker-end="url(#arr)"/>
+  <line x1="180" y1="323" x2="220" y2="323" stroke="#D47C3A" stroke-width="0.8" marker-end="url(#arr)"/>
+
+  <!-- Pre-heat serpentine -->
+  <rect x="228" y="260" width="180" height="40" rx="5" fill="#FDF0E2" stroke="#D47C3A" stroke-width="0.8"/>
+  <text style="font: 400 11px sans-serif; fill: #A85520;" x="318" y="276" text-anchor="middle">预热蛇形通道</text>
+  <text style="font: 400 9px sans-serif; fill: #C47C3A;" x="318" y="292" text-anchor="middle">65°C ± 1°C</text>
+
+  <!-- Main lysis chamber -->
+  <rect x="430" y="260" width="200" height="100" rx="8" fill="#FDF0E2" stroke="#D47C3A" stroke-width="1.2"/>
+  <text style="font: 500 12px sans-serif; fill: #A85520;" x="530" y="284" text-anchor="middle">主裂解腔</text>
+  <text style="font: 400 10px sans-serif; fill: #A85520;" x="530" y="302" text-anchor="middle">容积 ~150 μL</text>
+  <text style="font: 400 10px sans-serif; fill: #A85520;" x="530" y="318" text-anchor="middle">65°C 恒温</text>
+  <text style="font: 400 10px sans-serif; fill: #A85520;" x="530" y="334" text-anchor="middle">磁珠 100–600 μm</text>
+  <text style="font: 400 10px sans-serif; fill: #A85520;" x="530" y="350" text-anchor="middle">PZT 20–50 kHz</text>
+
+  <!-- PZT -->
+  <rect x="460" y="365" width="140" height="20" rx="4" fill="#FFD599" stroke="#D47C3A" stroke-width="0.6"/>
+  <text style="font: 400 9px sans-serif; fill: #A85520;" x="530" y="379" text-anchor="middle">压电陶瓷振荡器 (PZT)</text>
+
+  <line x1="408" y1="290" x2="430" y2="290" stroke="#D47C3A" stroke-width="0.8" marker-end="url(#arr)"/>
+
+  <!-- Beads visual -->
+  <circle cx="460" cy="280" r="5" fill="none" stroke="#D47C3A" stroke-width="0.6"/>
+  <circle cx="478" cy="290" r="3" fill="none" stroke="#D47C3A" stroke-width="0.6"/>
+  <circle cx="495" cy="278" r="4" fill="none" stroke="#D47C3A" stroke-width="0.6"/>
+  <circle cx="512" cy="288" r="5" fill="none" stroke="#D47C3A" stroke-width="0.6"/>
+  <circle cx="535" cy="282" r="3" fill="none" stroke="#D47C3A" stroke-width="0.6"/>
+
+  <!-- Outlet to Zone 3 -->
+  <line x1="530" y1="390" x2="530" y2="420" stroke="#D47C3A" stroke-width="1" marker-end="url(#arr)"/>
+  <text style="font: 400 9px sans-serif; fill: #D47C3A;" x="545" y="408" text-anchor="start">+ EtOH → Zone 3</text>
+
+  <!-- timeline bar -->
+  <rect x="50" y="440" width="580" height="22" rx="4" fill="#F5F0E5" stroke="#CCC" stroke-width="0.5"/>
+  <text style="font: 400 10px sans-serif; fill: #A85520;" x="340" y="455" text-anchor="middle">裂解时序: 预热2 min → 65°C孵育10 min → PZT振荡3 min → 加EtOH混匀 → 2 min后进入Zone 3</text>
+
+  <text style="font: 400 10px sans-serif; fill: #999;" x="340" y="476" text-anchor="middle">图 2 — Zone 1 &amp; Zone 2 详细结构及流路连接</text>
+</svg>

@@ -1,0 +1,105 @@
+<svg viewBox="0 0 680 400" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1" stroke-linecap="round"/>
+    </marker>
+  </defs>
+
+  <text style="font: 400 15px sans-serif; fill: #1a1a1a;" x="340" y="20" text-anchor="middle">图 3 — Zone 3 多级抑制剂去除 + Zone 4/5 结构与对接</text>
+
+  <!-- Zone 3 box -->
+  <rect x="12" y="32" width="656" height="160" rx="8" fill="none" stroke="#7B4FCC" stroke-width="1.3"/>
+  <text style="font: 500 12px sans-serif; fill: #5A30A0;" x="26" y="50">Zone 3 — 多级抑制剂去除</text>
+
+  <!-- Chitosan channel -->
+  <rect x="26" y="62" width="150" height="70" rx="6" fill="#F3EEFF" stroke="#7B4FCC" stroke-width="0.8"/>
+  <text style="font: 500 11px sans-serif; fill: #5A30A0;" x="101" y="80" text-anchor="middle">壳聚糖修饰通道</text>
+  <text style="font: 400 9px sans-serif; fill: #7A5ACC;" x="101" y="96" text-anchor="middle">蛇形 500 μm × 200 μm</text>
+  <text style="font: 400 9px sans-serif; fill: #7A5ACC;" x="101" y="110" text-anchor="middle">长度 ~20 mm</text>
+  <text style="font: 400 9px sans-serif; fill: #7A5ACC;" x="101" y="126" text-anchor="middle">靶标: 胆盐/多酚</text>
+
+  <!-- Chitosan structure -->
+  <text style="font: 400 8px sans-serif; fill: #9A7ACC;" x="36" y="140" text-anchor="start">CHI: -NH₃⁺ 静电 + -OH 氢键</text>
+
+  <line x1="176" y1="97" x2="210" y2="97" stroke="#7B4FCC" stroke-width="0.8" marker-end="url(#arr3)"/>
+
+  <!-- SiO2 membrane SPE -->
+  <rect x="218" y="60" width="140" height="74" rx="6" fill="#F3EEFF" stroke="#7B4FCC" stroke-width="1"/>
+  <text style="font: 500 11px sans-serif; fill: #5A30A0;" x="288" y="78" text-anchor="middle">硅胶膜 SPE</text>
+  <text style="font: 400 9px sans-serif; fill: #7A5ACC;" x="288" y="94" text-anchor="middle">SiO₂ 纤维膜</text>
+  <text style="font: 400 9px sans-serif; fill: #7A5ACC;" x="288" y="110" text-anchor="middle">孔隙 5–10 nm</text>
+  <text style="font: 400 9px sans-serif; fill: #7A5ACC;" x="288" y="126" text-anchor="middle">核酸可逆结合</text>
+
+  <line x1="358" y1="97" x2="392" y2="97" stroke="#7B4FCC" stroke-width="0.8" marker-end="url(#arr3)"/>
+
+  <!-- Wash stages -->
+  <rect x="400" y="48" width="120" height="30" rx="5" fill="#F3EEFF" stroke="#7B4FCC" stroke-width="0.6"/>
+  <text style="font: 400 10px sans-serif; fill: #5A30A0;" x="460" y="66" text-anchor="middle">70% EtOH × 2 洗涤</text>
+
+  <rect x="400" y="86" width="120" height="28" rx="5" fill="#F3EEFF" stroke="#7B4FCC" stroke-width="0.6"/>
+  <text style="font: 400 10px sans-serif; fill: #5A30A0;" x="460" y="103" text-anchor="middle">空气干燥 30 s</text>
+
+  <rect x="400" y="120" width="120" height="28" rx="5" fill="#F3EEFF" stroke="#7B4FCC" stroke-width="0.6"/>
+  <text style="font: 400 10px sans-serif; fill: #5A30A0;" x="460" y="137" text-anchor="middle">TE Buffer 洗脱</text>
+
+  <text style="font: 400 8px sans-serif; fill: #9A7ACC;" x="440" y="158" text-anchor="start">核酸释放</text>
+
+  <!-- Waste ports -->
+  <rect x="550" y="60" width="80" height="22" rx="4" fill="#FDEAEA" stroke="#E05050" stroke-width="0.6"/>
+  <text style="font: 400 9px sans-serif; fill: #C03030;" x="590" y="75" text-anchor="middle">废液出口</text>
+
+  <line x1="520" y1="63" x2="550" y2="68" stroke="#E05050" stroke-width="0.6" stroke-dasharray="3,2"/>
+  <line x1="520" y1="101" x2="550" y2="71" stroke="#E05050" stroke-width="0.6" stroke-dasharray="3,2"/>
+
+  <!-- inhibitor list -->
+  <rect x="550" y="100" width="108" height="80" rx="5" fill="#FFF8F8" stroke="#E08080" stroke-width="0.5"/>
+  <text style="font: 400 8px sans-serif; fill: #C03030;" x="555" y="114">去除抑制剂:</text>
+  <text style="font: 400 8px sans-serif; fill: #C03030;" x="555" y="128">• 胆盐 (CA, DCA)</text>
+  <text style="font: 400 8px sans-serif; fill: #C03030;" x="555" y="142">• 腐殖酸/多酚</text>
+  <text style="font: 400 8px sans-serif; fill: #C03030;" x="555" y="156">• 多糖/纤维</text>
+  <text style="font: 400 8px sans-serif; fill: #C03030;" x="555" y="170">• 血红素/血红蛋白</text>
+
+  <!-- Zone 4 -->
+  <rect x="12" y="200" width="656" height="72" rx="8" fill="none" stroke="#4CAA4C" stroke-width="1.3"/>
+  <text style="font: 500 12px sans-serif; fill: #2A7A2A;" x="26" y="218">Zone 4 — 洗脱与 dPCR 反应液混合</text>
+
+  <rect x="26" y="230" width="100" height="28" rx="5" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="0.6"/>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="76" y="248" text-anchor="middle">TE Buffer 入口</text>
+
+  <line x1="126" y1="244" x2="160" y2="244" stroke="#4CAA4C" stroke-width="0.8" marker-end="url(#arr3)"/>
+
+  <rect x="166" y="228" width="150" height="32" rx="5" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="0.8"/>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="241" y="248" text-anchor="middle">蛇形微混合器 (Dean 涡流)</text>
+
+  <line x1="316" y1="244" x2="350" y2="244" stroke="#4CAA4C" stroke-width="0.8" marker-end="url(#arr3)"/>
+
+  <rect x="356" y="228" width="110" height="32" rx="5" fill="#EEF8EE" stroke="#4CAA4C" stroke-width="0.8"/>
+  <text style="font: 400 10px sans-serif; fill: #2A7A2A;" x="411" y="248" text-anchor="middle">Master Mix 入口</text>
+
+  <text style="font: 400 9px sans-serif; fill: #6AAA6A;" x="340" y="268" text-anchor="middle">总体积 ~40 μL (20 μL 核酸 + 20 μL 2× MM)</text>
+
+  <!-- Zone 5 -->
+  <rect x="12" y="280" width="656" height="108" rx="8" fill="none" stroke="#CCAA22" stroke-width="1.3"/>
+  <text style="font: 500 12px sans-serif; fill: #A08820;" x="26" y="298">Zone 5 — dPCR 芯片对接端口</text>
+
+  <!-- 3 platform options -->
+  <rect x="26" y="310" width="170" height="66" rx="6" fill="#FFFDF0" stroke="#CCAA22" stroke-width="0.7"/>
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="111" y="326" text-anchor="middle">方案 A — Luer 对接</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="111" y="342" text-anchor="middle">Bio-Rad QX200</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="111" y="356" text-anchor="middle">DG8 微滴发生卡</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="111" y="370" text-anchor="middle">Luer-Lock 接口</text>
+
+  <rect x="220" y="310" width="170" height="66" rx="6" fill="#FFFDF0" stroke="#CCAA22" stroke-width="0.7"/>
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="305" y="326" text-anchor="middle">方案 B — 平口密封</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="305" y="342" text-anchor="middle">Stilla Naica</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="305" y="356" text-anchor="middle">Qiagen QIAcuity</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="305" y="370" text-anchor="middle">硅胶垫圈+夹具</text>
+
+  <rect x="414" y="310" width="170" height="66" rx="6" fill="#FFFDF0" stroke="#EF9F27" stroke-width="1"/>
+  <text style="font: 500 10px sans-serif; fill: #A08820;" x="499" y="326" text-anchor="middle">方案 C — 芯片内建</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="499" y="342" text-anchor="middle">流动聚焦微滴发生器</text>
+  <text style="font: 400 9px sans-serif; fill: #CCA822;" x="499" y="356" text-anchor="middle">100–120 μm 微滴</text>
+  <text style="font: 400 9px sans-serif; fill: #EFA027;" x="499" y="370" text-anchor="middle">★ 最有利保护范围</text>
+
+  <text style="font: 400 10px sans-serif; fill: #999;" x="340" y="396" text-anchor="middle">图 3 — Zone 3 抑制剂去除 + Zone 4 混合 + Zone 5 对接 (三方案)</text>
+</svg>

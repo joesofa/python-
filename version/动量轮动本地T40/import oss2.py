@@ -40,7 +40,7 @@ USE_PATH_STYLE = os.environ.get("OSS_USE_PATH_STYLE", "").strip().lower() in (
     "yes",
 )
 
-BUCKET_NAME = os.environ.get("OSS_BUCKET", "quantstategy-fwh")
+BUCKET_NAME = os.environ.get("OSS_BUCKET", "quantlily")
 OBJECT_KEY = os.environ.get("OSS_OBJECT_KEY", "ETF动量轮动5m/position.json")
 
 AK = os.environ.get("OSS_ACCESS_KEY_ID") or os.environ.get("ALIYUN_ACCESS_KEY_ID")
