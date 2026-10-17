@@ -503,6 +503,7 @@ def _run_combo(arrs, params, train_mask, valid_mask):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default="15994960m.csv")
+    ap.add_argument("--code", default="159949")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--top", type=int, default=15)
@@ -600,7 +601,7 @@ def main():
     out_path = args.out_json if os.path.isabs(args.out_json) else os.path.join(root, args.out_json)
     payload = {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "code": "159949",
+        "code": str(args.code),
         "csv": csv_path,
         "bars": len(df),
         "range": [str(times.iloc[0]), str(times.iloc[-1])],
