@@ -1,0 +1,276 @@
+{
+  "nodes": [
+    {
+      "id": "a1eba51832c3f0bf",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 460,
+      "height": 1120,
+      "label": "一、核心交易标的池 (ETF)",
+      "color": "5"
+    },
+    {
+      "id": "bc20fd7a94c489af",
+      "type": "group",
+      "x": 580,
+      "y": 0,
+      "width": 520,
+      "height": 1120,
+      "label": "二、主力实盘与候选策略家族",
+      "color": "4"
+    },
+    {
+      "id": "b91556f16dcc8fb2",
+      "type": "group",
+      "x": 1220,
+      "y": 0,
+      "width": 520,
+      "height": 640,
+      "label": "三、QMT 实盘与 Aliyun OSS 基础设施",
+      "color": "6"
+    },
+    {
+      "id": "5b976480ddd422bd",
+      "type": "group",
+      "x": 1220,
+      "y": 700,
+      "width": 520,
+      "height": 420,
+      "label": "四、本次自动审计发现（实盘高危预警）",
+      "color": "1"
+    },
+    {
+      "id": "dd2e9c67bcadad44",
+      "type": "file",
+      "x": 40,
+      "y": 60,
+      "width": 380,
+      "height": 220,
+      "file": "03-标的档案/159622.SZ.md",
+      "color": "5"
+    },
+    {
+      "id": "e51cb719bb713ae3",
+      "type": "file",
+      "x": 40,
+      "y": 320,
+      "width": 380,
+      "height": 220,
+      "file": "03-标的档案/159949.SZ.md",
+      "color": "5"
+    },
+    {
+      "id": "3fba5354a6185505",
+      "type": "file",
+      "x": 40,
+      "y": 580,
+      "width": 380,
+      "height": 220,
+      "file": "03-标的档案/588200.SH.md",
+      "color": "5"
+    },
+    {
+      "id": "5e927bf239952b68",
+      "type": "file",
+      "x": 40,
+      "y": 840,
+      "width": 380,
+      "height": 220,
+      "file": "03-标的档案/多标的ETF轮动池.md",
+      "color": "5"
+    },
+    {
+      "id": "c43a81be43c4d997",
+      "type": "file",
+      "x": 620,
+      "y": 60,
+      "width": 440,
+      "height": 180,
+      "file": "01-策略家族/159622vwap30m.md",
+      "color": "4"
+    },
+    {
+      "id": "f927a98a2d79e87c",
+      "type": "file",
+      "x": 620,
+      "y": 270,
+      "width": 440,
+      "height": 180,
+      "file": "01-策略家族/趋势线策略_159622_60m买2条.md",
+      "color": "4"
+    },
+    {
+      "id": "9a9cd2cc0775de74",
+      "type": "file",
+      "x": 620,
+      "y": 480,
+      "width": 440,
+      "height": 180,
+      "file": "01-策略家族/XGBoost159949策略60m再预测覆盖.md",
+      "color": "4"
+    },
+    {
+      "id": "3f4ee19561592f64",
+      "type": "file",
+      "x": 620,
+      "y": 690,
+      "width": 440,
+      "height": 180,
+      "file": "01-策略家族/vwap58820030m.md",
+      "color": "1"
+    },
+    {
+      "id": "a6ae5e5f09b70181",
+      "type": "file",
+      "x": 620,
+      "y": 900,
+      "width": 440,
+      "height": 180,
+      "file": "01-策略家族/ETF动量轮动5m.md",
+      "color": "4"
+    },
+    {
+      "id": "fc1793bf227d2889",
+      "type": "file",
+      "x": 1260,
+      "y": 60,
+      "width": 440,
+      "height": 250,
+      "file": "04-实盘运维与规范/Aliyun OSS 账本与隔离规范.md",
+      "color": "6"
+    },
+    {
+      "id": "1cc7b1a898baaa6a",
+      "type": "file",
+      "x": 1260,
+      "y": 350,
+      "width": 440,
+      "height": 250,
+      "file": "04-实盘运维与规范/QMT 实盘防坑手册.md",
+      "color": "6"
+    },
+    {
+      "id": "934f569697fcdde6",
+      "type": "text",
+      "x": 1260,
+      "y": 760,
+      "width": 440,
+      "height": 320,
+      "text": "## OSS 前缀冲突预警\n\n- `159622K01230m/`：\n  159622vwap30m vs vwap58820030m\n- `ETFMomentumRotationStrategyV3/`：\n  ETF动量轮动5m vs ETF轮动二阶 (工作版 version/ETF轮动二阶.py)\n\n**处置建议**：上线前立即拆分独立 `OSS_OBJECT_PREFIX` 与 `STRATEGY_NAME`，杜绝双写 `position.json`。",
+      "color": "1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "3b29cb1da25979b9",
+      "fromNode": "dd2e9c67bcadad44",
+      "fromSide": "right",
+      "toNode": "c43a81be43c4d997",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "30m K012",
+      "color": "5"
+    },
+    {
+      "id": "6e7f673ca58814a6",
+      "fromNode": "dd2e9c67bcadad44",
+      "fromSide": "right",
+      "toNode": "f927a98a2d79e87c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "60m 趋势线 S11",
+      "color": "5"
+    },
+    {
+      "id": "7532f19f689b7c60",
+      "fromNode": "e51cb719bb713ae3",
+      "fromSide": "right",
+      "toNode": "9a9cd2cc0775de74",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "60m 滚动预测",
+      "color": "5"
+    },
+    {
+      "id": "8911b2b9b60f4e2a",
+      "fromNode": "3fba5354a6185505",
+      "fromSide": "right",
+      "toNode": "3f4ee19561592f64",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "30m K012",
+      "color": "5"
+    },
+    {
+      "id": "c8fae94ccfc96b1e",
+      "fromNode": "5e927bf239952b68",
+      "fromSide": "right",
+      "toNode": "a6ae5e5f09b70181",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "5m 效率动量",
+      "color": "5"
+    },
+    {
+      "id": "ba26a8b8eb92b2bc",
+      "fromNode": "c43a81be43c4d997",
+      "fromSide": "right",
+      "toNode": "fc1793bf227d2889",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "159622K01230m/",
+      "color": "6"
+    },
+    {
+      "id": "0c51281cc3f0682b",
+      "fromNode": "f927a98a2d79e87c",
+      "fromSide": "right",
+      "toNode": "fc1793bf227d2889",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "159622Trendline60m/",
+      "color": "6"
+    },
+    {
+      "id": "709f18b4113d332b",
+      "fromNode": "9a9cd2cc0775de74",
+      "fromSide": "right",
+      "toNode": "1cc7b1a898baaa6a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "60s 延迟 PUT + T+1",
+      "color": "6"
+    },
+    {
+      "id": "fb5b5d330ea5d411",
+      "fromNode": "a6ae5e5f09b70181",
+      "fromSide": "right",
+      "toNode": "1cc7b1a898baaa6a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "AppendObject 日志",
+      "color": "6"
+    },
+    {
+      "id": "021f828a2f7d8f26",
+      "fromNode": "3f4ee19561592f64",
+      "fromSide": "right",
+      "toNode": "934f569697fcdde6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "前缀撞车 159622K01230m/",
+      "color": "1"
+    },
+    {
+      "id": "4c25af5134b9b263",
+      "fromNode": "a6ae5e5f09b70181",
+      "fromSide": "right",
+      "toNode": "934f569697fcdde6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "V3 前缀与二阶轮动撞车",
+      "color": "1"
+    }
+  ]
+}

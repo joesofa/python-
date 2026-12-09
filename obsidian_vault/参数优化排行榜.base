@@ -1,0 +1,133 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'type == "optimization-result"'
+
+formulas:
+  calmar: 'if(cagr_pct && max_dd_pct && max_dd_pct > 0, (cagr_pct / max_dd_pct).round(2), "")'
+  alpha_vs_bh: 'if(cagr_pct && bh_cagr_pct, (cagr_pct - bh_cagr_pct).round(2), "")'
+  valid_calmar: 'if(cagr_valid_pct && max_dd_valid_pct && max_dd_valid_pct > 0, (cagr_valid_pct / max_dd_valid_pct).round(2), "")'
+  tier: 'if(cagr_pct && max_dd_pct && max_dd_pct > 0 && (cagr_pct / max_dd_pct) >= 2.0, "A级", if(cagr_pct && max_dd_pct && max_dd_pct > 0 && (cagr_pct / max_dd_pct) >= 1.0, "B级", "观察"))'
+
+properties:
+  note.symbol:
+    displayName: "标的"
+  note.category:
+    displayName: "策略类别"
+  note.period:
+    displayName: "周期"
+  note.run_date:
+    displayName: "运行日期"
+  note.cagr_pct:
+    displayName: "全样本 CAGR (%)"
+  note.max_dd_pct:
+    displayName: "全样本 MaxDD (%)"
+  note.cagr_valid_pct:
+    displayName: "验证集 CAGR (%)"
+  note.max_dd_valid_pct:
+    displayName: "验证集 MaxDD (%)"
+  note.sharpe:
+    displayName: "Sharpe"
+  note.n_trades:
+    displayName: "交易笔数"
+  note.bh_cagr_pct:
+    displayName: "B&H CAGR (%)"
+  formula.calmar:
+    displayName: "Calmar"
+  formula.alpha_vs_bh:
+    displayName: "超额 CAGR (%)"
+  formula.valid_calmar:
+    displayName: "验证 Calmar"
+  formula.tier:
+    displayName: "评级"
+
+views:
+  - type: table
+    name: "全量优化排行榜"
+    sort:
+      - property: formula.calmar
+        direction: DESC
+      - property: cagr_pct
+        direction: DESC
+    order:
+      - file.name
+      - symbol
+      - category
+      - period
+      - formula.tier
+      - cagr_pct
+      - max_dd_pct
+      - formula.calmar
+      - sharpe
+      - formula.alpha_vs_bh
+      - n_trades
+    summaries:
+      cagr_pct: Average
+      max_dd_pct: Min
+      sharpe: Max
+
+  - type: table
+    name: "高卡玛策略榜"
+    filters:
+      and:
+        - 'cagr_pct >= 20'
+        - 'max_dd_pct <= 25'
+    sort:
+      - property: formula.calmar
+        direction: DESC
+    order:
+      - file.name
+      - symbol
+      - period
+      - cagr_pct
+      - max_dd_pct
+      - formula.calmar
+      - cagr_valid_pct
+      - max_dd_valid_pct
+      - sharpe
+    summaries:
+      cagr_pct: Average
+      max_dd_pct: Average
+      sharpe: Average
+
+  - type: table
+    name: "按标的分组对比"
+    groupBy:
+      property: symbol
+      direction: ASC
+    sort:
+      - property: cagr_pct
+        direction: DESC
+    order:
+      - file.name
+      - category
+      - period
+      - cagr_pct
+      - max_dd_pct
+      - formula.calmar
+      - bh_cagr_pct
+      - formula.alpha_vs_bh
+    summaries:
+      cagr_pct: Max
+      max_dd_pct: Min
+
+  - type: table
+    name: "样本外验证榜"
+    filters:
+      and:
+        - 'cagr_valid_pct > 0'
+    sort:
+      - property: cagr_valid_pct
+        direction: DESC
+    order:
+      - file.name
+      - symbol
+      - period
+      - cagr_valid_pct
+      - max_dd_valid_pct
+      - formula.valid_calmar
+      - cagr_pct
+      - sharpe
+    summaries:
+      cagr_valid_pct: Average
+      max_dd_valid_pct: Min

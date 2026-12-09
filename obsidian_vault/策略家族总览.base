@@ -1,0 +1,115 @@
+filters:
+  and:
+    - 'file.ext == "md"'
+    - 'type == "strategy-family"'
+
+formulas:
+  oss_badge: 'if(oss_prefix_conflict, "[冲突]", if(oss_enabled, "[独立]", "[本地]"))'
+  hardening_score: '(if(oss_enabled, 1, 0) + if(append_tradelog, 1, 0) + if(delayed_put, 1, 0) + if(t1_guard, 1, 0) + if(after_hours_49, 1, 0)).toString() + "/5"'
+  calmar_est: 'if(best_cagr_pct && best_max_dd_pct && best_max_dd_pct > 0, (best_cagr_pct / best_max_dd_pct).round(2), "")'
+
+properties:
+  note.category:
+    displayName: "策略类别"
+  note.symbol:
+    displayName: "标的"
+  note.period:
+    displayName: "周期"
+  note.status:
+    displayName: "状态"
+  note.snapshot_count:
+    displayName: "快照数"
+  note.latest_date:
+    displayName: "最近更新"
+  note.oss_prefix:
+    displayName: "OSS 前缀"
+  note.best_cagr_pct:
+    displayName: "最优 CAGR (%)"
+  note.best_max_dd_pct:
+    displayName: "最低回撤 (%)"
+  formula.oss_badge:
+    displayName: "OSS 审计"
+  formula.hardening_score:
+    displayName: "实盘完备度"
+  formula.calmar_est:
+    displayName: "最优 Calmar"
+
+views:
+  - type: table
+    name: "全部策略家族"
+    groupBy:
+      property: category
+      direction: ASC
+    sort:
+      - property: snapshot_count
+        direction: DESC
+      - property: latest_date
+        direction: DESC
+    order:
+      - file.name
+      - symbol
+      - period
+      - status
+      - snapshot_count
+      - latest_date
+      - formula.oss_badge
+      - formula.hardening_score
+      - best_cagr_pct
+    summaries:
+      snapshot_count: Sum
+      best_cagr_pct: Max
+
+  - type: table
+    name: "OSS 账本与冲突审计"
+    filters:
+      and:
+        - 'oss_enabled == true'
+    sort:
+      - property: oss_prefix_conflict
+        direction: DESC
+      - property: oss_prefix
+        direction: ASC
+    order:
+      - file.name
+      - symbol
+      - oss_prefix
+      - formula.oss_badge
+      - append_tradelog
+      - delayed_put
+      - t1_guard
+      - after_hours_49
+      - formula.hardening_score
+    summaries:
+      oss_prefix_conflict: Checked
+      append_tradelog: Checked
+      delayed_put: Checked
+
+  - type: kanban
+    name: "生命周期看板"
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - "实盘主力"
+      - "实盘候选"
+      - "实验验证"
+      - "研究归档"
+    order:
+      - file.name
+      - symbol
+      - period
+      - formula.oss_badge
+      - snapshot_count
+
+  - type: cards
+    name: "策略画廊"
+    sort:
+      - property: snapshot_count
+        direction: DESC
+    order:
+      - file.name
+      - category
+      - symbol
+      - status
+      - formula.oss_badge
+      - formula.calmar_est
