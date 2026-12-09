@@ -9,6 +9,7 @@ artifacts (`version/`, `策略版本记录.md`, and root `*_optimize_result.json
 Usage:
     python3 sync_obsidian_vault.py
     python3 sync_obsidian_vault.py --validate
+    python3 sync_obsidian_vault.py --vault-dir "D:\\MyObsidianVault\\量化策略" --canvas-prefix "量化策略/"
 """
 
 import argparse
@@ -22,10 +23,14 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 REPO_ROOT = Path(__file__).resolve().parent
 VAULT_DIR = REPO_ROOT / "obsidian_vault"
+CANVAS_FILE_PREFIX = ""
 VERSION_DIR = REPO_ROOT / "version"
 VERSION_LOG_PATH = REPO_ROOT / "策略版本记录.md"
 
@@ -152,15 +157,49 @@ def read_text_auto(path: Path) -> str:
     return raw.decode("utf-8", errors="ignore")
 
 
+def _yaml_scalar(value: Any) -> str:
+    if value is None:
+        return '""'
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    text = str(value)
+    if text == "":
+        return '""'
+    needs_quote = (
+        text.startswith(("[", "{", "'", '"', "-", "?", ":", "@", "`", "!", "*", "&", "%", "#"))
+        or any(ch in text for ch in (": ", " #", "\n", '"', "'", "[", "]", "{", "}", ","))
+        or text.lower() in ("true", "false", "null", "yes", "no", "on", "off")
+        or bool(re.match(r"^\d{4}-\d{2}-\d{2}$", text))
+        or text.isdigit()
+    )
+    if needs_quote:
+        escaped = text.replace("'", "''")
+        return f"'{escaped}'"
+    return text
+
+
 def yaml_dump_frontmatter(data: Dict[str, Any]) -> str:
-    dumped = yaml.safe_dump(
-        data,
-        allow_unicode=True,
-        sort_keys=False,
-        default_flow_style=False,
-        width=120,
-    ).strip()
-    return f"---\n{dumped}\n---\n"
+    if yaml is not None:
+        dumped = yaml.safe_dump(
+            data,
+            allow_unicode=True,
+            sort_keys=False,
+            default_flow_style=False,
+            width=120,
+        ).strip()
+        return f"---\n{dumped}\n---\n"
+
+    lines: List[str] = []
+    for k, v in data.items():
+        if isinstance(v, list):
+            lines.append(f"{k}:")
+            for item in v:
+                lines.append(f"- {_yaml_scalar(item)}")
+        else:
+            lines.append(f"{k}: {_yaml_scalar(v)}")
+    return "---\n" + "\n".join(lines) + "\n---\n"
 
 
 def infer_category(name: str) -> str:
@@ -1400,64 +1439,65 @@ def write_canvases(conflicts: Dict[str, List[str]]) -> None:
     )
 
     # Column 1: ETF File Nodes (CJK width = 380)
+    fp = CANVAS_FILE_PREFIX
     etf_159622 = add_node(
         nodes_1,
         "c1_etf_159622",
-        {"type": "file", "x": 40, "y": 60, "width": 380, "height": 220, "file": "03-标的档案/159622.SZ.md", "color": "5"},
+        {"type": "file", "x": 40, "y": 60, "width": 380, "height": 220, "file": f"{fp}03-标的档案/159622.SZ.md", "color": "5"},
     )
     etf_159949 = add_node(
         nodes_1,
         "c1_etf_159949",
-        {"type": "file", "x": 40, "y": 320, "width": 380, "height": 220, "file": "03-标的档案/159949.SZ.md", "color": "5"},
+        {"type": "file", "x": 40, "y": 320, "width": 380, "height": 220, "file": f"{fp}03-标的档案/159949.SZ.md", "color": "5"},
     )
     etf_588200 = add_node(
         nodes_1,
         "c1_etf_588200",
-        {"type": "file", "x": 40, "y": 580, "width": 380, "height": 220, "file": "03-标的档案/588200.SH.md", "color": "5"},
+        {"type": "file", "x": 40, "y": 580, "width": 380, "height": 220, "file": f"{fp}03-标的档案/588200.SH.md", "color": "5"},
     )
     etf_multi = add_node(
         nodes_1,
         "c1_etf_multi",
-        {"type": "file", "x": 40, "y": 840, "width": 380, "height": 220, "file": "03-标的档案/多标的ETF轮动池.md", "color": "5"},
+        {"type": "file", "x": 40, "y": 840, "width": 380, "height": 220, "file": f"{fp}03-标的档案/多标的ETF轮动池.md", "color": "5"},
     )
 
     # Column 2: Strategy Family File Nodes (CJK width = 440)
     st_159622_vwap30 = add_node(
         nodes_1,
         "c1_st_159622_vwap30",
-        {"type": "file", "x": 620, "y": 60, "width": 440, "height": 180, "file": "01-策略家族/159622vwap30m.md", "color": "4"},
+        {"type": "file", "x": 620, "y": 60, "width": 440, "height": 180, "file": f"{fp}01-策略家族/159622vwap30m.md", "color": "4"},
     )
     st_159622_tl = add_node(
         nodes_1,
         "c1_st_159622_tl",
-        {"type": "file", "x": 620, "y": 270, "width": 440, "height": 180, "file": "01-策略家族/趋势线策略_159622_60m买2条.md", "color": "4"},
+        {"type": "file", "x": 620, "y": 270, "width": 440, "height": 180, "file": f"{fp}01-策略家族/趋势线策略_159622_60m买2条.md", "color": "4"},
     )
     st_159949_xgb = add_node(
         nodes_1,
         "c1_st_159949_xgb",
-        {"type": "file", "x": 620, "y": 480, "width": 440, "height": 180, "file": "01-策略家族/XGBoost159949策略60m再预测覆盖.md", "color": "4"},
+        {"type": "file", "x": 620, "y": 480, "width": 440, "height": 180, "file": f"{fp}01-策略家族/XGBoost159949策略60m再预测覆盖.md", "color": "4"},
     )
     st_588200_vwap30 = add_node(
         nodes_1,
         "c1_st_588200_vwap30",
-        {"type": "file", "x": 620, "y": 690, "width": 440, "height": 180, "file": "01-策略家族/vwap58820030m.md", "color": "1"},
+        {"type": "file", "x": 620, "y": 690, "width": 440, "height": 180, "file": f"{fp}01-策略家族/vwap58820030m.md", "color": "1"},
     )
     st_etf_rot = add_node(
         nodes_1,
         "c1_st_etf_rot",
-        {"type": "file", "x": 620, "y": 900, "width": 440, "height": 180, "file": "01-策略家族/ETF动量轮动5m.md", "color": "4"},
+        {"type": "file", "x": 620, "y": 900, "width": 440, "height": 180, "file": f"{fp}01-策略家族/ETF动量轮动5m.md", "color": "4"},
     )
 
     # Column 3: Infra File Nodes + Live Audit Text Node
     infra_oss = add_node(
         nodes_1,
         "c1_infra_oss",
-        {"type": "file", "x": 1260, "y": 60, "width": 440, "height": 250, "file": "04-实盘运维与规范/Aliyun OSS 账本与隔离规范.md", "color": "6"},
+        {"type": "file", "x": 1260, "y": 60, "width": 440, "height": 250, "file": f"{fp}04-实盘运维与规范/Aliyun OSS 账本与隔离规范.md", "color": "6"},
     )
     infra_qmt = add_node(
         nodes_1,
         "c1_infra_qmt",
-        {"type": "file", "x": 1260, "y": 350, "width": 440, "height": 250, "file": "04-实盘运维与规范/QMT 实盘防坑手册.md", "color": "6"},
+        {"type": "file", "x": 1260, "y": 350, "width": 440, "height": 250, "file": f"{fp}04-实盘运维与规范/QMT 实盘防坑手册.md", "color": "6"},
     )
 
     conflict_lines = ["## OSS 前缀冲突预警\n"]
@@ -1735,7 +1775,7 @@ def validate_vault() -> Tuple[bool, List[str], Dict[str, int]]:
             parts = txt.split("\n---\n", 1)
             if len(parts) < 2:
                 errors.append(f"[MD] Unclosed YAML frontmatter: {md_path.relative_to(VAULT_DIR)}")
-            else:
+            elif yaml is not None:
                 try:
                     fm = yaml.safe_load(parts[0][4:])
                     if not isinstance(fm, dict):
@@ -1749,12 +1789,13 @@ def validate_vault() -> Tuple[bool, List[str], Dict[str, int]]:
 
         for bm in inline_base_re.finditer(txt):
             inline_bases_checked += 1
-            try:
-                bdata = yaml.safe_load(bm.group(1))
-                if not isinstance(bdata, dict) or not bdata.get("views"):
-                    errors.append(f"[INLINE-BASE] Missing views in {md_path.relative_to(VAULT_DIR)}")
-            except yaml.YAMLError as exc:
-                errors.append(f"[INLINE-BASE] Invalid YAML in {md_path.relative_to(VAULT_DIR)}: {exc}")
+            if yaml is not None:
+                try:
+                    bdata = yaml.safe_load(bm.group(1))
+                    if not isinstance(bdata, dict) or not bdata.get("views"):
+                        errors.append(f"[INLINE-BASE] Missing views in {md_path.relative_to(VAULT_DIR)}")
+                except yaml.YAMLError as exc:
+                    errors.append(f"[INLINE-BASE] Invalid YAML in {md_path.relative_to(VAULT_DIR)}: {exc}")
 
         # Strip fenced code blocks before checking wikilinks
         body_no_code = re.sub(r"```[\s\S]*?```", "", txt)
@@ -1775,6 +1816,8 @@ def validate_vault() -> Tuple[bool, List[str], Dict[str, int]]:
     valid_view_types = {"table", "cards", "list", "map", "kanban"}
     for base_path in sorted(VAULT_DIR.rglob("*.base")):
         stats["base_files"] += 1
+        if yaml is None:
+            continue
         try:
             data = yaml.safe_load(base_path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
@@ -1854,7 +1897,8 @@ def validate_vault() -> Tuple[bool, List[str], Dict[str, int]]:
                 errors.append(f"[CANVAS] Text node '{nid}' missing 'text' in {canvas_path.name}")
             if ntype == "file":
                 fpath = n.get("file", "")
-                if fpath not in valid_rel_paths:
+                local_fpath = fpath[len(CANVAS_FILE_PREFIX):] if CANVAS_FILE_PREFIX and fpath.startswith(CANVAS_FILE_PREFIX) else fpath
+                if local_fpath not in valid_rel_paths:
                     errors.append(f"[CANVAS] File node '{nid}' references missing file '{fpath}' in {canvas_path.name}")
             if ntype == "link" and "url" not in n:
                 errors.append(f"[CANVAS] Link node '{nid}' missing 'url' in {canvas_path.name}")
@@ -1888,10 +1932,28 @@ def validate_vault() -> Tuple[bool, List[str], Dict[str, int]]:
 
 
 def main() -> int:
+    global VAULT_DIR, CANVAS_FILE_PREFIX
     parser = argparse.ArgumentParser(description="Build and validate the Obsidian quant vault.")
+    parser.add_argument(
+        "--vault-dir",
+        type=Path,
+        default=REPO_ROOT / "obsidian_vault",
+        help="Target local directory for the Obsidian vault (or a subfolder inside an existing vault).",
+    )
+    parser.add_argument(
+        "--canvas-prefix",
+        default="",
+        help="Vault-root relative folder prefix for Canvas file nodes when syncing into a subfolder of an existing vault (e.g. '量化策略/').",
+    )
     parser.add_argument("--validate", action="store_true", help="Run full Obsidian spec validation after syncing.")
-    parser.add_argument("--validate-only", action="store_true", help="Skip regeneration and only validate obsidian_vault/.")
+    parser.add_argument("--validate-only", action="store_true", help="Skip regeneration and only validate the target vault directory.")
     args = parser.parse_args()
+
+    VAULT_DIR = args.vault_dir.resolve()
+    prefix_clean = args.canvas_prefix.strip().replace("\\", "/")
+    if prefix_clean and not prefix_clean.endswith("/"):
+        prefix_clean += "/"
+    CANVAS_FILE_PREFIX = prefix_clean
 
     if not args.validate_only:
         VAULT_DIR.mkdir(parents=True, exist_ok=True)
