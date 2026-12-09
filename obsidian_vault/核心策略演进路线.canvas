@@ -1,0 +1,314 @@
+{
+  "nodes": [
+    {
+      "id": "3255a4170cf01edc",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 280,
+      "label": "路线 A：K012 VWAP（159622 / 588200）",
+      "color": "4"
+    },
+    {
+      "id": "b2ed70fac0d5b66c",
+      "type": "text",
+      "x": 40,
+      "y": 50,
+      "width": 410,
+      "height": 190,
+      "text": "### v1~v5 基础版\n\n文华 K012 60m\nOSS HTTP V1 账本\n15:00 prType=49 盘后定价",
+      "color": "4"
+    },
+    {
+      "id": "296509546f28e562",
+      "type": "text",
+      "x": 510,
+      "y": 50,
+      "width": 410,
+      "height": 190,
+      "text": "### v6~v7.4 实盘加固\n\nT+2 持仓与卖出当根不买\ntrs_stop 写 OSS\n修复 pandas/ast + 60s 延迟 PUT",
+      "color": "4"
+    },
+    {
+      "id": "d4d243e941110fa0",
+      "type": "text",
+      "x": 980,
+      "y": 50,
+      "width": 410,
+      "height": 190,
+      "text": "### 30m v1.2~v2.0\n\n网格最优 50/5/5/12\nCAGR 34.4% / MDD 10.8%\n深跌距离武装反弹通道",
+      "color": "4"
+    },
+    {
+      "id": "b7521673da57615b",
+      "type": "text",
+      "x": 1450,
+      "y": 50,
+      "width": 410,
+      "height": 190,
+      "text": "### 30m v2.4 最新版\n\nT+1 硬止损 3.0%\n3 档限价扫单降滑点\n3年年化 +43.4% / MDD -11.2%",
+      "color": "4"
+    },
+    {
+      "id": "b3f5764132a10c7d",
+      "type": "group",
+      "x": 0,
+      "y": 340,
+      "width": 1920,
+      "height": 280,
+      "label": "路线 B：趋势线 S11（159622 / 159949）",
+      "color": "5"
+    },
+    {
+      "id": "2e3b06d19810fa03",
+      "type": "text",
+      "x": 40,
+      "y": 390,
+      "width": 410,
+      "height": 190,
+      "text": "### v1~v2.3 波动窗\n\nATR% 弹性回看 24~160 根\n多触点 + 连续确认\n网格优 159949 CAGR 27.2%",
+      "color": "5"
+    },
+    {
+      "id": "a554722cae2e9859",
+      "type": "text",
+      "x": 510,
+      "y": 390,
+      "width": 410,
+      "height": 190,
+      "text": "### v2.5~v2.8 OSS 实盘\n\n只读 OSS 账本 + 人工线\n159622 60m CAGR 27.5% / MDD 12.8%\n五档覆盖 + T+1 冻结",
+      "color": "5"
+    },
+    {
+      "id": "e538a15653eeb47f",
+      "type": "text",
+      "x": 980,
+      "y": 390,
+      "width": 410,
+      "height": 190,
+      "text": "### 30m v2.5aj~ap\n\n结构位随高量柱下移\n左峰突破根量能 1.5x\n低于结构位禁买 + 紧邻孕线过滤",
+      "color": "5"
+    },
+    {
+      "id": "71846c56e10f949a",
+      "type": "text",
+      "x": 1450,
+      "y": 390,
+      "width": 410,
+      "height": 190,
+      "text": "### 30m v2.6e 干净版\n\nTRS 6% + T0 禁计\nFib 0.03/0.25 精调\n3年 +362.8% / MDD -7.7% / Calmar 8.69",
+      "color": "5"
+    },
+    {
+      "id": "dcedc19e40731e6a",
+      "type": "group",
+      "x": 0,
+      "y": 680,
+      "width": 1920,
+      "height": 280,
+      "label": "路线 C：XGBoost 60m 滚动预测（159949 / 159622）",
+      "color": "6"
+    },
+    {
+      "id": "b93dfff0b4c9e9d9",
+      "type": "text",
+      "x": 40,
+      "y": 730,
+      "width": 410,
+      "height": 190,
+      "text": "### v1~v4.2 账本化\n\n纯 OSS 账本 `_available_cash`\n净值预算 -> 一次性全仓买卖\n保留 5 元买满整手",
+      "color": "6"
+    },
+    {
+      "id": "869091615cf231b0",
+      "type": "text",
+      "x": 510,
+      "y": 730,
+      "width": 410,
+      "height": 190,
+      "text": "### v5~v5.4.6 防非法 IP\n\n增强 K 线/均线/波动特征\n`tradelog_a.txt` AppendObject\n成交后 60s 延迟 PUT",
+      "color": "6"
+    },
+    {
+      "id": "208f22d35454ff94",
+      "type": "text",
+      "x": 980,
+      "y": 730,
+      "width": 410,
+      "height": 190,
+      "text": "### v5.4.12~v5.4.14 稳态\n\n已训本根不重训不补单\n补齐实盘 T+1 `buy_date`\n早盘保留昨日 `last_trained`",
+      "color": "6"
+    },
+    {
+      "id": "16fb82e8516c9789",
+      "type": "text",
+      "x": 1450,
+      "y": 730,
+      "width": 410,
+      "height": 190,
+      "text": "### v5.5~v5.5.2 无覆盖分支\n\n关闭再预测覆盖 + 硬止损 8%\nLOOKBACK=80, WINDOW=150, p=0.55\n卖出只看 OSS 账本仓位",
+      "color": "6"
+    },
+    {
+      "id": "b7a2110895a338d3",
+      "type": "group",
+      "x": 0,
+      "y": 1020,
+      "width": 1920,
+      "height": 280,
+      "label": "路线 D：ETF 效率动量轮动 5m",
+      "color": "2"
+    },
+    {
+      "id": "998cb71481174af1",
+      "type": "text",
+      "x": 40,
+      "y": 1070,
+      "width": 410,
+      "height": 190,
+      "text": "### v1~v8 信号成型\n\n09:40 交易价 + 止损当日不买回\n持仓动量下降退出\n沪深 300 震荡空仓过滤",
+      "color": "2"
+    },
+    {
+      "id": "778f6558b6d43c7c",
+      "type": "text",
+      "x": 510,
+      "y": 1070,
+      "width": 410,
+      "height": 190,
+      "text": "### v9~v25 OSS 纯账本\n\n纯 HTTP V1 账本脱离柜台\n连续 2 根 5m 收盘破线止损\n卖单指定价 10s 超时重挂",
+      "color": "2"
+    },
+    {
+      "id": "729157ebd676ed45",
+      "type": "text",
+      "x": 980,
+      "y": 1070,
+      "width": 410,
+      "height": 190,
+      "text": "### v31~v36.7 实盘抗压\n\n等柜台资金覆盖再买\ntick 抬价 + 60s 延迟 PUT\n`tradelog_a.txt` 追加日志",
+      "color": "2"
+    },
+    {
+      "id": "09e631399eab076f",
+      "type": "text",
+      "x": 1450,
+      "y": 1070,
+      "width": 410,
+      "height": 190,
+      "text": "### v36.11~v36.12 进化\n\n换仓得分滞后 / 震荡持仓保护\n20 日波动率仓位缩放 25%~100%\n保持 V2 独立前缀隔离",
+      "color": "2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a83c265d5dae248c",
+      "fromNode": "b2ed70fac0d5b66c",
+      "fromSide": "right",
+      "toNode": "296509546f28e562",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "e1709f57828930da",
+      "fromNode": "296509546f28e562",
+      "fromSide": "right",
+      "toNode": "d4d243e941110fa0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "93946bceae0245b5",
+      "fromNode": "d4d243e941110fa0",
+      "fromSide": "right",
+      "toNode": "b7521673da57615b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "4f08853592d1a33f",
+      "fromNode": "2e3b06d19810fa03",
+      "fromSide": "right",
+      "toNode": "a554722cae2e9859",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "2e907cde8a186ad7",
+      "fromNode": "a554722cae2e9859",
+      "fromSide": "right",
+      "toNode": "e538a15653eeb47f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "c71d581a33ff0ed2",
+      "fromNode": "e538a15653eeb47f",
+      "fromSide": "right",
+      "toNode": "71846c56e10f949a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "c2a5736f31863f46",
+      "fromNode": "b93dfff0b4c9e9d9",
+      "fromSide": "right",
+      "toNode": "869091615cf231b0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "1157049fd2be63b5",
+      "fromNode": "869091615cf231b0",
+      "fromSide": "right",
+      "toNode": "208f22d35454ff94",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "6a1f9e7b23d555b8",
+      "fromNode": "208f22d35454ff94",
+      "fromSide": "right",
+      "toNode": "16fb82e8516c9789",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "5d1bf6fea98e9b79",
+      "fromNode": "998cb71481174af1",
+      "fromSide": "right",
+      "toNode": "778f6558b6d43c7c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "9f5d5ff72f391fd3",
+      "fromNode": "778f6558b6d43c7c",
+      "fromSide": "right",
+      "toNode": "729157ebd676ed45",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "b34534fc43959926",
+      "fromNode": "729157ebd676ed45",
+      "fromSide": "right",
+      "toNode": "09e631399eab076f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    }
+  ]
+}
